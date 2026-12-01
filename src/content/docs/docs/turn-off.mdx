@@ -6,6 +6,7 @@ sidebar:
   order: 4
 ---
 
+import Demo from '../../../components/Demo.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -13,6 +14,8 @@ import { Aside } from '@astrojs/starlight/components';
 You need OpenMoat out of the way right now, or you are removing it.
 
 </Aside>
+
+<Demo name="uninstall" caption={"A real `openmoat uninstall` in a throwaway home after `openmoat init --yes`: the agent's settings file before and after."} />
 
 ```bash
 openmoat uninstall

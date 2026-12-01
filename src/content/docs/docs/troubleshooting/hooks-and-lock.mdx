@@ -6,9 +6,12 @@ sidebar:
   order: 3
 ---
 
+import Demo from '../../../../components/Demo.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 ## Every call is denied with `kernel-integrity`
+
+<Demo name="doctor" caption={"A real `openmoat doctor` in a throwaway home after `openmoat init`, after a line was added to `~/.moat/policy.yaml` by hand; then `openmoat doctor --accept`."} />
 
 ```text
 moat: deny [kernel-integrity] — /Users/you/.moat/policy.yaml was modified;

@@ -1,0 +1,145 @@
+---
+title: "Every feature, by group"
+description: "Every OpenMoat feature in nine groups: what it does, the command that starts it, and the page with its demo and its limits."
+sidebar:
+  label: "All features, by group"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note" title="Read this when">
+
+You want to see everything OpenMoat does in one place, or find the page for a command.
+
+</Aside>
+
+Each feature page has the same four parts: **what it does**, **why it matters**, **try it** (the exact commands), and a **demo**: a terminal recording of a real `openmoat` run, which you can pause and copy text from. Where a feature needs an agent, the demo sends OpenMoat's hook the same payload the agent's own hook sends, and its caption says so.
+
+Words used below:
+
+- **Preview**: it works and is documented, but has had less real-world use; its page says what has been tried.
+- **Next release**: on OpenMoat's main branch, not in 0.30.0, the latest release.
+
+Every command runs in your own terminal. Agents are denied the commands that change OpenMoat ([Self-protection](/docs/self-protection/)).
+
+## 1. Decide
+
+OpenMoat checks each tool call an agent is about to make, before it runs: allow, leave it to the agent (defer), hold it for your review, or deny.
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Policy engine](/docs/how-it-decides/) | Decides each call the agent's hook reports, from what the call really does. Fails closed. | `openmoat demo` |
+| [Shell commands](/docs/shell-commands/) | Reads a command line as the shell would, including pipes, variables and commands hidden in other commands. | `openmoat policy check 'd=~/.ssh; cat $d/id_rsa'` |
+| [Hidden commands and PowerShell](/docs/shell-commands/obfuscation-and-powershell/) | Holds a line written to hide what it runs; reads PowerShell (preview). | `openmoat policy check "echo Y2F0IC5lbnY= \| base64 -d \| sh"` |
+| [Check a command](/docs/check-a-command/) | Shows the verdict, rule and reason for any action, without running it. | `openmoat policy check "cat ~/.ssh/id_rsa"` |
+| [Block messages and why](/docs/blocked/) | Every block says what was stopped and why; `why` explains any decision. | `openmoat why --last` |
+| [Allow and allowed](/docs/allow-reference/) | Lets one held call run, for the session or always; lists and removes grants. | `openmoat allow --last` |
+| [Self-protection and lock](/docs/self-protection/) | Pins the policy and hook files; an agent cannot change them or approve itself. | `openmoat policy check "openmoat allow --last"` |
+| [A code before loosening](/docs/self-protection/loosening-gate/) | Asks for a code from your authenticator app before anything is loosened. | `openmoat gate setup` |
+| [Approve from your phone](/docs/remote-approvals/) | Sends a held call to Telegram; your approval lets that exact call run once. | `openmoat approvals connect telegram` |
+| [Change the rules](/docs/change-the-rules/) | Edit, lint and upgrade your policy; every change is checked and shown first. | `openmoat edit` |
+
+## 2. Confine
+
+Code an allowed call runs is held by the operating system, not only by the hook.
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [OS sandboxes](/docs/sandboxes/) | Writes the agents' own sandbox settings from your policy. | `openmoat sandbox show` |
+| [openmoat run](/docs/sandboxes/openmoat-run/) | Starts any agent, and everything it runs, in one OS sandbox with the network through OpenMoat's proxy. | `openmoat run -- claude` |
+| [Confine agents by default](/docs/sandboxes/confine/) | Typing an agent's name starts it under `openmoat run`. | `openmoat confine gemini-cli` |
+| [Protection score and strict mode](/docs/sandboxes/protection-score/) | A score out of 100 for the boundary a run gets; strict mode refuses less. | `openmoat run --print-boundary -- claude` |
+| [Scrubbed environment](/docs/sandboxes/scrubbed-environment/) | Passes only an allowlist of your environment variables to the agent. | `openmoat run --scrub-env -- claude` |
+| [Linux tiers](/docs/sandboxes/linux-tiers/) | The Isolated tier: the agent sees only the project and the paths you name. | `openmoat run --isolate -- codex` |
+| [Snapshots and restore](/docs/snapshots/) | Snapshots the project's files and puts them back after an agent's damage. | `openmoat snapshot` · `openmoat restore` |
+| [Windows (preview)](/docs/sandboxes/windows/) | `openmoat run` on native Windows; the agent as its own account. | `openmoat agent-account setup` |
+| [macOS VM guest (preview, next release)](/docs/sandboxes/macos-vm/) | The agent in a Linux virtual machine on your Mac. | `openmoat run --isolate -- <agent>` |
+
+## 3. Network and secrets
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Egress proxy](/docs/egress-proxy/) | Network from the sandbox reaches only the hosts your policy lists. | `openmoat proxy` |
+| [Network allowlist](/docs/allow-a-site/) | Allows a host, for good or for a time. | `openmoat allow --site api.example.com --for 2h` |
+| [Token broker](/docs/keep-tokens-safe/) | The agent holds a placeholder; the proxy adds your real token for one host. | `openmoat secret add gh` |
+| [HTTPS injection](/docs/keep-tokens-safe/https-injection/) | Puts the token only into the HTTPS requests your rules name. | `openmoat proxy ca init` |
+| [Minted credentials (preview)](/docs/keep-tokens-safe/minted-credentials/) | Short-lived GitHub App, AWS and Google Cloud credentials under `openmoat run`. | `source: { mint: … }` in your policy |
+| [Request rules](/docs/keep-tokens-safe/token-egress/) | Method and path rules inside an allowed host, such as no new gists. | `openmoat policy check --kind fetch 'POST https://api.github.com/gists'` |
+| [Secrets and .env files](/docs/env-files/) | Keys, `.env` files and agent logins are denied to the agent's tools. | `openmoat policy check "cat .env"` |
+| [Decoy keys](/docs/env-files/decoy-keys/) | Fake keys whose read or send is always denied, so a hunt for keys shows. | `openmoat init`, answer `y` to "Decoy keys" |
+
+## 4. Session rules
+
+Rules that look at what the session did before the call.
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Session taint](/docs/session-taint/) | After a secret is read, sends and pushes from that session need review. | `openmoat report` |
+| [Injected input](/docs/injected-input/) | A host, path or command that came from a page or an issue is held. | `openmoat watch --only review` |
+| [Private data and a way out](/docs/lethal-trifecta/) | A send after private data met untrusted content is held. | `taint: { trifecta: deny }` in your policy |
+| [Data labels (preview)](/docs/session-taint/data-labels/) | Labels data by its source and holds the flows your rules name. | `openmoat policy check '@data-flow mcp:tickets mcp-send mcp:slack'` |
+| [Code the agent wrote](/docs/session-written-code/) | Running a script the session wrote needs review where no OS sandbox holds it. | an agent writes `x.py`, then runs `python3 x.py` |
+| [Code that runs later](/docs/runs-later/) | Git hooks, CI workflows and shell startup files need review. | `openmoat policy check "$PWD/.github/workflows/ci.yml" --kind fs-write` |
+| [Look-alike packages](/docs/packages/) | A package name close to a popular one needs review; lockfiles are checked at install in the next release. | `openmoat policy check "pip install reqeusts"` |
+
+## 5. MCP
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Tool pinning](/docs/mcp-servers/tool-pinning/) | A new or changed MCP server or tool waits until you accept it. | `openmoat mcp accept` |
+| [The gateway](/docs/mcp-servers/gateway/) | Runs stdio servers through OpenMoat: accepted definitions only, sandboxed where possible. | `openmoat mcp wrap github` |
+| [Remote servers (preview)](/docs/mcp-servers/remote-servers/) | The gateway for HTTP servers; the agent never holds the token. | `openmoat mcp login linear --url https://mcp.linear.app` |
+| [Between servers](/docs/mcp-servers/cross-server/) | Data carried from one server to another is held. | `openmoat mcp wrap <server>` |
+| [MCP 2026-07-28](/docs/mcp-servers/protocol-2026-07-28/) | Both protocol versions; sampling refused unless allowed. | `mcp.allow_sampling` in your policy |
+
+## 6. See what happened
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Audit log](/docs/see-what-happened/) | Every decision in a local, hash-chained log: `show`, `replay`, `report`. | `openmoat show --recent 10` |
+| [Watch and why](/docs/see-what-happened/watch-and-why/) | Follows the agents' calls live, one line each; explains any decision. | `openmoat watch` |
+| [Web console](/docs/see-what-happened/web-console/) | `status`, `show`, `report` and `why` in a browser tab on this machine. | `openmoat serve` |
+| [Provenance](/docs/see-what-happened/provenance/) | Which lines of a commit an agent wrote, and what it read first. | `openmoat provenance --range HEAD~5..HEAD` |
+| [Time per check](/docs/see-what-happened/guard-time/) | How long each decision took, per phase. | `openmoat audit stats` |
+
+## 7. Audit and compliance
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Export, verify, anchor](/docs/see-what-happened/) | Exports the log with its chain hashes and checks it later. | `openmoat audit export --since 7d` |
+| [Signed checkpoints](/docs/see-what-happened/signed-checkpoints/) | A signed checkpoint anyone with the public key can check; witnesses in the next release. | `openmoat audit checkpoint` |
+| [Live delivery to a SIEM](/docs/see-what-happened/siem-delivery/) | Sends each decision, masked, to OTLP or webhook sinks. | `openmoat audit deliver test` |
+| [Compliance evidence](/docs/compliance-evidence/) | Maps the log to OWASP LLM, SOC 2 and ISO 27001 controls. | `openmoat audit evidence --since 30d` |
+
+## 8. Teams and CI
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [Repository policy and trust](/docs/team-rules/repository-policy/) | A committed `.moat/policy.yaml` adds rules for everyone who clones the repository. | `openmoat trust` |
+| [Policy packs](/docs/team-rules/policy-packs/) | Signed rule files you install after their signature verifies. | `openmoat policy install pack.yaml --sig pack.yaml.sig` |
+| [Team mode and inventory](/docs/team-rules/team-mode/) | A signed team bundle that can only narrow; an inventory of each machine. | `openmoat inventory` |
+| [Required protection](/docs/team-rules/required-protection/) | Managed hooks a project cannot turn off. | `openmoat init --managed` |
+| [Other hooks the agents run](/docs/other-hooks/) | Lists the other hooks, plugins and git programs agents load. | `openmoat hooks list` |
+| [Is my agent still protected?](/docs/hook-liveness/) | Warns when an agent ran sessions and no call reached OpenMoat. | `openmoat status` |
+| [Merge check and GitHub Action](/docs/check-a-pull-request/) | Flags a pull request's CI and hook edits, look-alike packages, lockfiles and keys. | `openmoat policy check-diff --base main` |
+| [Auto-approve and CI](/docs/auto-approve-and-ci/) | Holds calls in modes where the agent asks no one. | `unattended: review` in your policy |
+
+## 9. Build on it
+
+| Feature | What it does | Try it |
+|---|---|---|
+| [SDK](/docs/sdk/) | The same decisions inside your own agent product. | `npm install @openmoat/sdk` |
+| [Plugin packages (preview)](/docs/agents/plugin-loading/) | Installs OpenMoat's hook through an agent's own plugin channel. | `claude plugin marketplace add ./plugins` |
+| [MoatBench and bench](/docs/benchmarks/) | The bundled attack and everyday scenarios, sent as each agent's hook payloads. | `openmoat bench` |
+
+## Set up, status and undo
+
+| Command | What it does |
+|---|---|
+| `openmoat init` | Writes the policy, lock and audit log, then asks per agent it finds. Every file is backed up first ([Get started](/get-started/)). |
+| `openmoat` | The home screen: what is protected and anything waiting for you. |
+| `openmoat status` | Each agent's protection level and score, and recent activity. |
+| `openmoat doctor` | Checks the lock, hooks and binary and names each fix ([Troubleshooting](/docs/troubleshooting/)). |
+| `openmoat uninstall` | Puts every file back from its backup ([Turn it off](/docs/turn-off/)). |
+
+Every command and flag: [Commands](/docs/commands/).

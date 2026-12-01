@@ -1,0 +1,116 @@
+---
+title: "See it work: demos"
+description: "Terminal recordings of OpenMoat's features, each a real run of OpenMoat 0.30.0."
+sidebar:
+  label: "See it work: demos"
+---
+
+import Demo from '../../../components/Demo.astro';
+
+Each recording below is a real run of OpenMoat 0.30.0 in a throwaway home folder, replayed as text: press play, pause, or select and copy any line. Where a demo needs an agent, OpenMoat's hook is called with that agent's real hook payload, as the agent itself calls it. Each one links to the page that explains the feature.
+
+## Set up
+
+### `openmoat init`: protect the agents on this machine
+
+<Demo name="init" caption={"`openmoat init` finds the agents, shows what it would change, and asks per agent. [Get started](/get-started/)"} />
+
+### `openmoat uninstall`: undo everything
+
+<Demo name="uninstall" caption={"`openmoat uninstall` puts back every file `init` changed. [Turn it off](/docs/turn-off/)"} />
+
+### `openmoat doctor`: check the setup
+
+<Demo name="doctor" caption={"`openmoat doctor` checks the hooks, the lock and what each agent does when the hook fails. [Hooks and lock](/docs/troubleshooting/hooks-and-lock/)"} />
+
+## Decide
+
+### `openmoat demo`: what the default policy decides
+
+<Demo name="demo" caption={"A few agent calls and the default policy's verdict for each; nothing runs. [How it decides](/docs/how-it-decides/)"} />
+
+### `openmoat policy check`: try a command first
+
+<Demo name="policy-check" caption={"The verdict for any command without running it. [Check a command](/docs/check-a-command/)"} />
+
+### `openmoat watch`: decisions as they happen
+
+<Demo name="watch" caption={"`openmoat watch` shows each decision as an agent's hook asks for it: an allow, a deny and a review. [Watch and why](/docs/see-what-happened/watch-and-why/)"} />
+
+### `openmoat why`: why a call was blocked
+
+<Demo name="why" caption={"`openmoat why` explains the last block and what you can do. [Why it was blocked](/docs/blocked/)"} />
+
+### `openmoat allow`: allow something on purpose
+
+<Demo name="allow" caption={"`openmoat allow` shows the change and asks before it applies it. [Allow it](/docs/allow-reference/)"} />
+
+## Session rules
+
+### A command planted in a fetched page
+
+<Demo name="injected-input" caption={"A web page plants a command; OpenMoat holds the planted command for your review. [Injected input](/docs/injected-input/)"} />
+
+### Decoy keys
+
+<Demo name="decoy-keys" caption={"`openmoat init` plants decoy key files, and a read of one is denied and recorded. [Decoy keys](/docs/env-files/decoy-keys/)"} />
+
+## Network and secrets
+
+### `openmoat secret add`: a token the agent never sees
+
+<Demo name="secret" caption={"The agent holds a placeholder; OpenMoat's proxy puts the value in, for the host you named. [Token broker](/docs/keep-tokens-safe/)"} />
+
+## Confine and undo
+
+### `openmoat restore`: put files back
+
+<Demo name="restore" caption={"A snapshot, an agent's bad edit, and `openmoat restore`. [Snapshots](/docs/snapshots/)"} />
+
+## Self-protection and teams
+
+### `openmoat gate`: a code before anything is loosened
+
+<Demo name="gate" caption={"Loosening the policy needs the authenticator app's next code. The key shown is a throwaway one. [Loosening gate](/docs/self-protection/loosening-gate/)"} />
+
+### `openmoat trust`: a repository's own policy
+
+<Demo name="trust" caption={"`openmoat trust` shows what a repository's policy adds before you accept it. [Repository policy](/docs/team-rules/repository-policy/)"} />
+
+### `openmoat hooks`: hooks other tools add
+
+<Demo name="hooks" caption={"A program git runs on every `git status`, found and listed before you keep it. [Other hooks](/docs/other-hooks/)"} />
+
+### `openmoat policy check-diff`: the merge check
+
+<Demo name="check-diff" caption={"An agent's branch checked before the merge. [CI and pull requests](/docs/solutions/ci-and-pull-requests/)"} />
+
+### `openmoat policy diff --widen`: what a policy change opens
+
+<Demo name="policy-diff" caption={"Every case a policy change moves toward allow. [Never widen](/docs/policy-file/never-widen/)"} />
+
+## See what happened
+
+### `openmoat serve`: the web console
+
+<Demo name="serve" caption={"The read-only console on this machine, and the same views as JSON. [Web console](/docs/see-what-happened/web-console/)"} />
+
+### `openmoat report`
+
+<Demo name="report" caption={"What the agents did and what OpenMoat decided. [Audit and diagnostics](/docs/commands/audit-and-diagnostics/)"} />
+
+### `openmoat audit stats`
+
+<Demo name="audit-stats" caption={"The numbers per agent. [Audit and diagnostics](/docs/commands/audit-and-diagnostics/)"} />
+
+### `openmoat inventory`
+
+<Demo name="inventory" caption={"What OpenMoat protects on this machine. [Audit evidence](/docs/solutions/audit-evidence/)"} />
+
+### `openmoat bench`: how fast it decides
+
+<Demo name="bench" caption={"OpenMoat's own benchmark on this machine. [MoatBench and bench](/docs/benchmarks/)"} />
+
+## Still to record
+
+`openmoat run` (the OS sandbox for any agent) needs macOS 13 or later or Linux, and these recordings were made on macOS 12; its demos come next. The signed audit checkpoints and `openmoat bench --calls` are in the next release, and their demos come with it.

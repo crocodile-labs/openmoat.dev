@@ -54,6 +54,10 @@ A malicious package version is usually found and taken down within days. Inside 
 - To change the days, set `sandbox.package_min_release_age_days` with `openmoat edit`; `0` turns it off. To install this week's release once, start `openmoat run` with your own cut-off in the variable.
 - It covers npm and uv only, not pip, pnpm, Yarn or Bun, and only inside `openmoat run`. It delays a malicious version; it does not detect one.
 
+## Lockfiles checked before an install (next release)
+
+**In the next release**, before an install reads a lockfile or requirements file from the project (`npm ci`, `npm install`, `pnpm install`, `yarn`, `uv sync`, `poetry install`, `pip install -r`, `cargo build`, `go mod download` and their kind), `openmoat guard` runs the merge check's [lockfile checks](/docs/check-a-pull-request/lockfiles/) on it. A look-alike package name anywhere in the file, or an install script, a source outside the registry or a changed hash since the copy in the last commit, holds the call as `lockfile-install`: a review, and a deny for a changed hash. A file over 16 MiB, or one not checked within 3 seconds, needs review; an unchanged file is checked once per session (ADR-139). `check_diff.levels` in your policy sets each level.
+
 ## Install scripts
 
 An install runs code from the package (`postinstall`, `build.rs`, `setup.py`). When the agent runs the install, that code runs inside the agent's OS sandbox (Claude Code, Codex, Cursor, or any agent under `openmoat run`; for a hook-only agent it runs with your permissions):

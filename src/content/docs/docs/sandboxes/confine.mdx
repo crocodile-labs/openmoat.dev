@@ -72,7 +72,7 @@ The sandboxed-start shim confines `openclaw gateway` alone. Every other `opencla
 
 ## Limits
 
-- **Confining stays your choice.** `init` asks per agent with the default no; until you confine an agent, its row says `protection 0/100`.
+- **Confining stays your choice.** `init` asks per agent with the default no (in the next release, yes for goose and GitHub Copilot CLI on Linux and macOS and for Gemini CLI on Linux, where the real agents passed OpenMoat's weekly run under `openmoat run`); until you confine an agent, its row says `protection 0/100`.
 - **The `openmoat run` commands are proved with a stand-in program, not the real agent.** A directory an agent writes that its documentation does not name shows up as a refused write; add it with another `--write`.
 - **OpenClaw: the Gateway only, preview.** Its browser tool's own control port is not granted, so the browser tool does not start in the sandbox, and a Gateway installed as a launchd or systemd service does not go through the shim. Linux without a network namespace, macOS and Windows refuse `--listen`.
 

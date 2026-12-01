@@ -6,6 +6,7 @@ sidebar:
   order: 1
 ---
 
+import Demo from '../../../../components/Demo.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -17,6 +18,8 @@ You maintain a repository and want rules for everyone who works in it, or you re
 A repository's committed `.moat/policy.yaml` adds `deny` and `review` rules for everyone who works in it, whatever agent they use; its `allow` rules apply only for a person who trusted that exact file, or where a key they trusted signed it. How it combines with each person's policy: [Repository policies](/docs/policy-file/repositories/).
 
 ## Example
+
+<Demo name="trust" caption={"A real repository policy in a throwaway git repository after `openmoat init`: its deny rule applies at once, and `openmoat trust` shows the file and asks before it may also allow (the demo answers no)."} />
 
 <Steps>
 

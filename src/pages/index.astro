@@ -5,6 +5,7 @@
 // Release checklist: the NEW line below (its link and text) and the footer's version.
 import Page from '../layouts/Page.astro';
 import MoatMark from '../components/MoatMark.astro';
+import Transcript from '../components/Transcript.astro';
 import { agents as logos } from '../data/logos';
 import { agents as supported, agentList } from '../data/agents';
 import { scenes, checks, feed, feedAgents, injectedAgents, still as stillSet } from '../data/scenes';
@@ -23,18 +24,23 @@ const three = [
   { cls: 'review', icon: '?', title: 'Asks you when it smells a trick', text: 'A host, path or command that came from a page or an issue waits for your answer. So does code that runs later, like a git hook or a CI workflow, and a command written to hide what it runs.', cmd: '? review · injected-input · runs-later · obfuscated' },
   { cls: 'allow', icon: '✓', title: 'Lets your work run', text: 'Project files and dev commands go straight through. What it has no rule for is your agent’s call, as before.', cmd: '✓ allow · project-fs · dev-shell' },
 ];
-// Release checklist: the newest release's features, each with the command that starts it and
-// its page's how-to; as the openmoat README's "New in X, and how to start each" table.
-// Each release also updates: the NEW line below (its link and text), the footer's version
-// (components/SiteFooter.astro), data/features.ts, and the docs' release and upgrade pages.
-const newest = {
-  version: '0.30.0',
-  href: '/docs/releases/v0-30-0/',
-  items: [
-    { name: 'Faster decisions, the same answers', does: 'Each pattern’s matcher is built only when a check first needs it. On one developer Mac, the median check went from 77 to 41 ms, and the time 95 checks in 100 stay under from 123 to 67 ms.', cmd: 'openmoat bench', href: '/docs/see-what-happened/guard-time/#the-same-line-in-openmoat-bench' },
-    { name: 'Folder names matched as written', does: 'A home or project folder whose name holds *, ?, [, ], {, } or , is no longer read as a wildcard, and such a project gets its ${project} rules.', cmd: "openmoat policy check --project '<dir>' '<command>'", href: '/docs/policy-file/patterns/#names-with-glob-characters' },
-  ],
-};
+// What it does: one feature group per row, each with its terminal story
+// (src/data/transcripts.ts), as mercury-style rows: a label, a short title, three facts.
+const features = [
+  { demo: 'watch', label: 'Control', title: 'It checks before anything runs.', points: ['Every command, file read and fetch your agent makes goes to OpenMoat first.', 'Normal work runs; reading your keys is denied.', 'Anything that needs you waits for your answer.'], href: '/docs/how-it-decides/' },
+  { demo: 'why', label: 'Clarity', title: 'It tells you why.', points: ['Every block names the rule and the reason.', 'It says what you can do next.', 'The agent is told the same, so it can change course.'], href: '/docs/blocked/' },
+  { demo: 'injected-input', label: 'Injection', title: 'It won’t take orders from a web page.', points: ['A command that came from a fetched page, an issue or a tool’s output waits for you.', 'You approve only what you asked for.', 'Nothing runs while it waits.'], href: '/docs/injected-input/' },
+  { demo: 'secret', label: 'Secrets', title: 'Your tokens never reach the agent.', points: ['The agent holds a placeholder, not the token.', 'OpenMoat’s proxy puts the value in, only for the host you named.', 'Sent anywhere else, it is denied.'], href: '/docs/keep-tokens-safe/' },
+  { demo: 'run', label: 'Sandbox', title: 'What runs stays in the box.', points: ['`openmoat run` starts any agent in an OS sandbox made from the same policy.', 'It sees only the project, with network only through OpenMoat’s proxy.', 'macOS and Linux; Windows as a preview.'], href: '/docs/sandboxes/openmoat-run/' },
+  { demo: 'mcp', label: 'MCP', title: 'It notices when a tool changes.', points: ['Every MCP server and tool is pinned when you first trust it.', 'A tool that changes waits for you.', 'A server that changes is stopped.'], href: '/docs/mcp-servers/tool-pinning/' },
+  { demo: 'restore', label: 'Undo', title: 'One command puts it back.', points: ['A snapshot before the agent starts.', '`openmoat restore` brings back every file it changed.', 'The restore can be undone too.'], href: '/docs/snapshots/' },
+  { demo: 'check-diff', label: 'Merge check', title: 'It checks the branch before you merge.', points: ['CI workflows, install scripts and git hooks an agent changed are flagged.', 'Run it locally or in CI on every pull request.', 'The same policy, before anything reaches main.'], href: '/docs/solutions/ci-and-pull-requests/' },
+  { demo: 'gate', label: 'Lock', title: 'Nothing loosens without you.', points: ['The agent cannot edit OpenMoat’s policy or switch it off.', 'Loosening a rule can ask for your authenticator code.', 'Every change is recorded.'], href: '/docs/self-protection/loosening-gate/' },
+  { demo: 'audit', label: 'Record', title: 'Every decision is on the record.', points: ['A local, hash-chained log of every call and verdict.', '`openmoat report` and `replay` show what happened.', 'Secrets are masked before anything is written.'], href: '/docs/see-what-happened/' },
+];
+// Release checklist: each release updates the NEW line below (its link and text), the
+// footer's version (components/SiteFooter.astro), data/features.ts, and the docs' release
+// and upgrade pages.
 const os = [
   { name: 'macOS', href: '/get-started/#macos' },
   { name: 'Linux', href: '/get-started/#linux' },
@@ -160,22 +166,28 @@ const os = [
     ))}
   </section>
 
-  <section id="newest" class="newest wrap" aria-labelledby="newest-title">
+  <section id="features" class="features wrap" aria-labelledby="features-title">
     <div class="center">
-      <p class="kicker">New in {newest.version}</p>
-      <h2 id="newest-title" class="display h2">What’s new, and how to start each</h2>
+      <p class="kicker">What it does</p>
+      <h2 id="features-title" class="display h2">Built so you can trust your agent</h2>
+      <p class="sub">Ten things OpenMoat does while your agent works. Its verdicts, rules and messages below are its real ones; what the agent is asked is an example.</p>
     </div>
-    <ul class="new-grid">
-      {newest.items.map((f) => (
-        <li class="new-card card">
-          <h3><a href={f.href}>{f.name}</a></h3>
-          <p>{f.does}</p>
-          <code>{f.cmd}</code>
-          <a class="how" href={f.href}>How to use it →</a>
+    <ol class="feature-rows">
+      {features.map((f, i) => (
+        <li class:list={['feature-row', { flip: i % 2 === 1 }]}>
+          <div class="feature-text">
+            <span class="num">{String(i + 1).padStart(2, '0')} · {f.label}</span>
+            <h3>{f.title}</h3>
+            <ul class="points">
+              {f.points.map((p) => <li set:html={p.replace(/`([^`]+)`/g, '<code>$1</code>')} />)}
+            </ul>
+            <a class="more" href={f.href}>How it works →</a>
+          </div>
+          <div class="feature-demo"><Transcript name={f.demo} /></div>
         </li>
       ))}
-    </ul>
-    <p class="small center-text">All of it: <a href={newest.href}>the {newest.version} release notes</a> · every feature and where it works: <a href="/docs/supported-features/">Supported features</a></p>
+    </ol>
+    <p class="small center-text"><a href="/docs/demos/">The full, unedited runs</a> · <a href="/docs/features/">All features</a></p>
   </section>
 
   <section id="break" class="wrap">
@@ -410,8 +422,7 @@ const os = [
   .more:hover { border-color: var(--accent-line); }
 
   /* scenes */
-  .see { padding-top: 24px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }
-  .h2 { font-size: clamp(36px, 5.5vw, 56px); line-height: 1; letter-spacing: -0.035em; }
+  .see { padding-top: 24px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }  .h2 { font-size: clamp(36px, 5.5vw, 56px); line-height: 1; letter-spacing: -0.035em; }
   .scene-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .scene-tab { min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); text-align: left; }
   .scene-tab .where { font-size: 12px; font-weight: 500; color: var(--muted-2); }
@@ -467,14 +478,6 @@ const os = [
   .note code { font-size: 12px; }
 
   /* three cards */
-  .newest { padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }
-  .new-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .new-card { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
-  .new-card h3 { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.15; letter-spacing: -0.01em; }
-  .new-card h3 a { color: inherit; text-decoration: none; }
-  .new-card p { margin: 0; font-size: 15px; line-height: 1.5; }
-  .new-card code { margin-top: auto; font-size: 12px; overflow-wrap: anywhere; }
-  .new-card .how { font-size: 14px; font-weight: 600; }
   .center-text { text-align: center; }
   .three { padding-bottom: 96px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .card3 { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 300px; }
@@ -487,6 +490,24 @@ const os = [
   .card3.deny code { color: var(--t-deny); }
   .card3.review { background: var(--amber); color: var(--on-amber); }
   .card3.allow { background: var(--button); color: #fff; }
+
+  /* what it does: one feature per row, its recording beside it, sides alternating */
+  .features { padding-bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
+  .features .sub { margin: 0; font-size: 17px; color: var(--muted); }
+  .feature-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 64px; }
+  .feature-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+  .feature-row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .feature-row.flip .feature-text { order: 2; }
+  .feature-text { display: flex; flex-direction: column; gap: 12px; }
+  .feature-text .num { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--t-allow); }
+  .feature-text h3 { margin: 0; font-weight: 800; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+  .feature-text .num { text-transform: uppercase; letter-spacing: 0.08em; }
+  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .points li { position: relative; padding-left: 22px; font-size: 16.5px; line-height: 1.5; color: var(--muted); }
+  .points li::before { content: '✓'; position: absolute; left: 0; color: var(--t-allow); font-weight: 700; }
+  .points code { font-size: 14px; }
+  .feature-text .more { font-weight: 600; font-size: 15px; }
+  .feature-demo { min-width: 0; }
 
   /* break it */
   .break { padding: 40px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; border-radius: 28px; }
@@ -519,7 +540,9 @@ const os = [
 
   @media (max-width: 860px) {
     .three { grid-template-columns: 1fr; }
-    .new-grid { grid-template-columns: 1fr; }
+    .feature-row, .feature-row.flip { grid-template-columns: 1fr; gap: 20px; }
+    .feature-row.flip .feature-text { order: 0; }
+    .feature-text h3 { font-size: 24px; }
     .card3 { min-height: 0; }
     .hero-art { height: 420px; }
     .stage { padding: 16px; border-radius: 22px; }

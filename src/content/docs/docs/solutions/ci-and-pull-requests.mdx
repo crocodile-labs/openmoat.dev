@@ -5,6 +5,10 @@ sidebar:
   label: "CI and pull requests"
 ---
 
+import Demo from '../../../../components/Demo.astro';
+
+<Demo name="check-diff" caption={"A real run (OpenMoat 0.30.0): `openmoat policy check-diff` on an agent's branch flags a `pull_request_target` CI change and a `package.json` change for review before the merge."} />
+
 ## The problem
 
 A pull request holds what an agent wrote, on a machine with OpenMoat or without it, and what people and forks wrote. The hook checks tool calls while an agent works, so it did not see work done elsewhere.

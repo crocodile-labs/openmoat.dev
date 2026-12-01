@@ -19,6 +19,8 @@ Since 0.26.0.
   change={"`sandbox.strict: true` in your own policy (`openmoat edit`) makes `openmoat run` start only with the whole score. A repository policy or a pack cannot set it."}
   limits={"A score compares runs on one system, not systems. On Linux strict mode needs the Isolated tier on Linux 7.2 or later; on other kernels it refuses every run."}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["The boundary record", "/docs/sandboxes/boundary-record/"], ["Linux tiers and Landlock", "/docs/sandboxes/linux-tiers/"], ["Required protection", "/docs/team-rules/required-protection/"], ["openmoat run on Windows", "/docs/sandboxes/windows/"]]}
+  demo="print-boundary"
+  demoCaption={"A real `openmoat run --print-boundary` in a throwaway home after `openmoat init`: the boundary a run would start with and its score, without starting anything."}
 />
 
 **Protects against** an `openmoat run` that starts with less of the boundary than you think: an older kernel, a missing bubblewrap, or a Landlock step the kernel does not have, which before showed only as several rows of the boundary record.

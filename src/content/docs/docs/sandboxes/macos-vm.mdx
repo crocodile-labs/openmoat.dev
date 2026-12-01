@@ -1,0 +1,73 @@
+---
+title: "The VM boundary on macOS"
+description: "In the next release, a preview: on macOS, openmoat run --isolate (or --vm) starts the agent in a Linux virtual machine of Apple's Virtualization framework, from a kernel and image you build and pin."
+sidebar:
+  label: "macOS VM guest (next release)"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import FeatureTop from '../../../../components/FeatureTop.astro';
+
+<Aside type="note" title="In the next release, as a preview">
+This is on OpenMoat's main branch (ADR-146), not in 0.30.0. In 0.30.0, `openmoat run --vm` refuses on every system and starts nothing ([OS sandboxes](/docs/sandboxes/)). It needs a binary you sign yourself and an image you build yourself; a real agent has not run in the guest yet.
+</Aside>
+
+<FeatureTop
+  does={"A virtual machine (VM) is a whole computer that your Mac's hypervisor emulates, with a Linux kernel of its own. On macOS, `openmoat run --isolate -- <agent>` (or `--vm`) starts the agent in such a guest, using Apple's Virtualization framework. The guest sees the project and the `--write` paths, but not your home folder or `~/.moat`. It has no network device: its only way out is a socket to OpenMoat's proxy on your Mac, and the agent's hook reaches `openmoat guard` on your Mac over a second one."}
+  why={"The Lightweight tier on macOS shares your kernel with the agent, so a hole in the kernel's own sandbox is a way out. In a guest, the agent runs on another kernel and sees only what is shared in. It is the same boundary the Isolated tier gives on Linux, with bubblewrap."}
+  whenText={"When you run an agent unattended on a Mac and want the strongest boundary OpenMoat has, and you can build a guest image."}
+  cmd={"openmoat run --isolate -- <agent>"}
+  outNote={"Needs `sandbox.vm` in your policy (the kernel and root image, each pinned by its SHA-256) and a binary signed with the Virtualization entitlement; without them the run refuses and says why."}
+  change={"`sandbox.vm` sets the image, the memory and the CPUs ([POLICY.md §9.8](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md)). Without `--isolate` or `--vm`, `openmoat run` uses the Lightweight tier, as before."}
+  limits={"A preview: the guest has booted with the reference image on an Intel Mac and run a test command; a real agent in it and Apple silicon Macs have not been tried. The release binaries do not carry the Virtualization entitlement yet. A resize of your terminal is not passed on, and `--listen` is not offered."}
+  related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["Linux tiers", "/docs/sandboxes/linux-tiers/"], ["Protection score", "/docs/sandboxes/protection-score/"], ["Boundary record", "/docs/sandboxes/boundary-record/"]]}
+/>
+
+**Protects against** an agent, or the code it runs, using a hole in the Mac's own sandbox to read your files or reach the network.
+
+## Where it starts
+
+| System | `openmoat run --vm` / `--isolate` |
+|---|---|
+| macOS | **Preview** (next release): both start the guest. `--isolate` is macOS's Isolated tier; `--vm` is the same boundary's name on every system. |
+| Linux | `--vm` refuses (exit 64) and names what it would use (KVM); `--isolate` stays bubblewrap ([Linux tiers](/docs/sandboxes/linux-tiers/)). |
+| Windows | Both refuse. |
+
+Neither starts by default, and neither falls back to another tier: where the guest cannot start, the run refuses (exit 64) and says why.
+
+## Try it
+
+On an Intel Mac, from a checkout of the OpenMoat repository, in your own terminal (not inside a command sandbox: the guest needs the Mac's hypervisor):
+
+```bash
+scripts/vm/build-image.sh ~/openmoat-vm --check    # checks the tools it needs, downloads nothing
+scripts/vm/build-image.sh ~/openmoat-vm            # builds the kernel and root image, prints the sandbox.vm block
+scripts/vm/boot-test.sh ~/openmoat-vm              # boots it once and prints PASS or FAIL
+```
+
+Then paste the printed `sandbox.vm` block into your policy (`openmoat edit`), sign the binary you run with the Virtualization entitlement, and start the agent:
+
+```bash
+codesign --force --sign - --entitlements crates/openmoat-cli/macos/openmoat.entitlements "$(command -v openmoat)"
+openmoat run --isolate -- <agent>
+```
+
+What `build-image.sh` does, step by step, and what the image must hold: [SANDBOX.md "The VM boundary"](https://github.com/crocodile-labs/openmoat/blob/main/docs/SANDBOX.md#the-vm-boundary).
+
+## What happens at the start
+
+1. Each image file's SHA-256 is compared with the one your policy pins; a missing file or a mismatch refuses, and nothing boots.
+2. The guest starts with the root image read-only, the project and each `--write` path shared in at the same paths, and no network device.
+3. Inside, OpenMoat's own Linux build is the first process. It hides the paths your policy denies inside the shared folders, as the Isolated tier on Linux does, and starts the agent under the Linux tier's Landlock rules and seccomp filter.
+4. Each of the agent's calls goes to `openmoat guard` on your Mac; a guard that cannot reach it denies the call.
+5. When the agent exits, the guest powers off and `openmoat run` exits with the agent's code.
+
+The boundary record (`openmoat run --verbose`, and the audit row) gains a `vm` section with the image digests, the shared folders and the ports, and the run is scored with the VM table ([Protection score](/docs/sandboxes/protection-score/)).
+
+## Limits
+
+- **A preview**, built on main after 0.30.0. It has booted on an Intel Mac and run a test command that wrote in the project and could not read the project's `.env`. A real agent has not run in it, and Apple silicon Macs have not been tried.
+- **You build and sign.** OpenMoat downloads no image, and the release binaries do not carry the entitlement yet.
+- A resize of your terminal is not passed on; `--listen` is not offered.
+
+Source: [SANDBOX.md "The VM boundary"](https://github.com/crocodile-labs/openmoat/blob/main/docs/SANDBOX.md#the-vm-boundary), ADR-146, and the changelog entries for #906 and #910.

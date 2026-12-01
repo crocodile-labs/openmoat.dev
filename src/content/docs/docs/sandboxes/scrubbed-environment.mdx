@@ -16,6 +16,8 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
   change={"`sandbox.env: scrubbed` in your own policy (`openmoat edit`) for every run, or `openmoat run --scrub-env` for one. Pass a name on with `--env NAME` once, or `sandbox.env_allow` for good."}
   limits={"Only what `openmoat run` starts is scrubbed. An agent started without it gets your whole environment, and the agent's own API key stays on its list, so its commands can read that key."}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["Token broker", "/docs/keep-tokens-safe/"], ["Secrets and .env files", "/docs/env-files/"], ["Required protection", "/docs/team-rules/required-protection/"]]}
+  demo="scrub-env"
+  demoCaption={"A real `openmoat run`, without and with `--scrub-env`, counting a made-up token variable inside the sandbox (macOS 13 or later, or Linux)."}
 />
 
 **Protects against** a secret in an environment variable being read by something the hook cannot see: an alias (`e = os.environ`), a script the agent wrote, a test runner that prints its environment when it fails, or any program that reads its own variables.

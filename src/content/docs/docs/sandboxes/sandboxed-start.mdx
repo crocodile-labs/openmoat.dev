@@ -47,6 +47,8 @@ export PATH="$HOME/.moat/bin:$PATH"
 | bash | `~/.bash_profile` on macOS, `~/.bashrc` elsewhere |
 | another shell | none: `init` writes the shims and prints the line for you to add |
 
+In 0.30.0 the question's default is no for every agent. In the next release it is yes for goose and GitHub Copilot CLI on Linux and macOS, and for Gemini CLI on Linux: there `openmoat run` scores 100/100 and the real agents passed OpenMoat's weekly run under it.
+
 Nothing changes how an agent starts until a new shell reads that line. The default policy's `shell-rc` rule keeps agents from writing these files; only `init`, run by you after the question, writes them.
 
 ## Which agents
