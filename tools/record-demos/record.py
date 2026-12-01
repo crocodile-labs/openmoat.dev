@@ -190,11 +190,19 @@ def d_secret(c):
 def d_restore(c):
     s = c.s
     small_project(s)
-    s.run('openmoat snapshot', after=1.5)
+    taken = {}
+
+    def snapshot_id(text):
+        m = re.search(r'snapshot ([0-9a-f]{12})', text)
+        if m:
+            taken['id'] = m.group(1)
+        return None
+    s.run('openmoat snapshot', respond=snapshot_id, after=1.5)
     s.note('an agent goes wrong: deletes src/ and overwrites the README')
     s.hidden('rm -rf src && echo "oops" > README.md')
     s.run('ls; cat README.md', after=1.5)
-    s.run('openmoat restore', respond=lambda t: 'y' if re.search(r'\[y/N\] $', t) else None, after=1.5)
+    s.run(f"openmoat restore {taken.get('id', '')}".strip(),
+          respond=lambda t: 'y' if re.search(r'\[y/N\] $', t) else None, after=1.5)
     s.run('ls src; cat README.md', after=3)
 
 
@@ -226,6 +234,9 @@ def d_gate(c):
         return None
     s.note('an authenticator app shows a code for the key; the recorder computes the same code')
     s.run('openmoat gate setup', respond=setup_answer, after=2)
+    # A code works once: the next change waits for the app's next code.
+    s.note('later: a loosening needs the app\'s next code (each code works once)')
+    time.sleep(31 - int(time.time()) % 30)
     s.run('openmoat allow --site example.com',
           respond=lambda t: totp(out['secret']) if re.search(r'(code|Code)[^\n]*: ?$', t) else None, after=2)
     s.run('openmoat show --session policy-changes', after=3)
@@ -234,7 +245,8 @@ def d_gate(c):
 @demo('check-diff', 'The merge check on a pull request', init=False)
 def d_check_diff(c):
     s = c.s
-    c.default_policy('../default.yaml')
+    # The check reads the policy as the base branch has it, so it is committed there.
+    c.default_policy('openmoat-policy.yaml')
     s.write_file(os.path.join(s.project, 'package.json'), '{\n  "name": "demo",\n  "version": "1.0.0",\n  "scripts": { "test": "node test.js" }\n}\n')
     s.write_file(os.path.join(s.project, '.github', 'workflows', 'ci.yml'), 'on: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - run: npm test\n')
     s.hidden('git init -q --template= -b main && git add -A && git commit -q -m "first commit" && git checkout -q -b agent/fix')
@@ -243,7 +255,7 @@ def d_check_diff(c):
     s.hidden('git add -A && git commit -q -m "fix the tests"')
     s.note('an agent\'s branch, checked before it is merged (the policy: the release default, as a file)')
     s.run('git diff --stat main', after=1.5)
-    s.run('openmoat policy check-diff --base main --policy ../default.yaml', after=4)
+    s.run('openmoat policy check-diff --base main --policy openmoat-policy.yaml', after=4)
 
 
 @demo('demo', 'openmoat demo', init=False)
