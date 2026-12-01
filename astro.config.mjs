@@ -58,6 +58,7 @@ const item = (entry) => {
   return entry;
 };
 const group = (label, entries) => ({ label, items: entries.map(item) });
+const section = (label, entries) => ({ label, collapsed: true, items: entries.map(item) });
 const sub = (label, overview, parts) => ({
   label,
   collapsed: true,
@@ -105,33 +106,42 @@ export default defineConfig({
       // its URL, so links from outside still work. A [label, slug] pair renames an entry
       // in the menu only.
       sidebar: [
-        group('Start', ['index', ['Get started in three steps', '/get-started/'], 'quickstart', 'how-it-decides', 'your-projects',
+        group('Start', ['index', ['Get started in three steps', '/get-started/'], 'quickstart', 'your-projects',
           sub('Upgrade', 'upgrade', ['ask-to-review'])]),
         group('By situation', [{ label: 'Overview', slug: 'docs/solutions' }, ['Where to use it: all at once', '/where-to-use-it/'],
           ...['on-a-laptop', 'unattended-agents', 'mcp-servers', 'team-policy', 'ci-and-pull-requests', 'audit-evidence', 'agent-products']
             .map((p) => `solutions/${p}`)]),
-        group('Features', [sub('Policy engine: shell commands', 'shell-commands', ['obfuscation-and-powershell']),
-          sub('OS sandboxes and run', 'sandboxes', ['openmoat-run', 'linux-tiers', 'boundary-record', 'project-files', 'scrubbed-environment', 'sandboxed-start', 'protection-score', 'windows', 'confine']),
-          sub('Egress proxy', 'egress-proxy', ['sessions']), ['Network allowlist', 'allow-a-site'],
-          sub('Token broker', 'keep-tokens-safe', ['token-egress', 'encoded-secrets', 'another-service', 'where-it-works', 'https-injection', 'short-lived-tokens', 'minted-credentials']),
-          sub('Secrets and .env files', 'env-files', ['agent-credentials', 'protected-contents', 'card-numbers', 'decoy-keys']),
-          sub('MCP pinning, gateway and browsers', 'mcp-servers', ['tool-pinning', 'gateway', 'cross-server', 'browser-pages', 'protocol-2026-07-28', 'remote-servers']),
-          sub('Session taint', 'session-taint', ['data-labels']), ['Private data and a way out', 'lethal-trifecta'], 'injected-input',
-          sub('Code the agent wrote', 'session-written-code', ['opaque-code']), 'runs-later', sub('Self-protection and lock', 'self-protection', ['loosening-gate']), ['Is my agent still protected?', 'hook-liveness'], ['A slow check is denied', 'hook-deadline'], 'other-hooks', 'snapshots',
-          sub('Audit log, watch and why', 'see-what-happened', ['watch-and-why', 'provenance', 'siem-delivery', 'signed-checkpoints', 'guard-time']),
-          sub('Merge check', 'check-a-pull-request', ['lockfiles']),
-          sub('Team rules and packs', 'team-rules', ['repository-policy', 'policy-packs', 'required-protection', 'team-mode']),
-          'compliance-evidence', 'auto-approve-and-ci', 'remote-approvals', 'sdk']),
-        group('Something blocked?', [['Why it was blocked', 'blocked'], 'check-a-command', ['Allow it: every allow and its impact', 'allow-reference'],
-          'work-across-repos', 'the-project', 'github', 'local-services', 'cloud-clis', 'packages',
+        // Features in the nine groups of the features overview (docs/features.mdx).
+        group('Features', [['All features, by group', 'features'],
+          section('Decide', [['Policy engine', 'how-it-decides'], sub('Shell commands', 'shell-commands', ['obfuscation-and-powershell']),
+            ['Check a command', 'check-a-command'], ['Block messages and why', 'blocked'], ['Allow and allowed', 'allow-reference'],
+            sub('Self-protection and lock', 'self-protection', ['loosening-gate']), ['Approve from your phone', 'remote-approvals'], ['Change the rules', 'change-the-rules']]),
+          section('Confine', [sub('OS sandboxes and run', 'sandboxes', ['openmoat-run', 'linux-tiers', 'boundary-record', 'project-files', 'scrubbed-environment', 'sandboxed-start', 'confine', 'protection-score', 'windows', 'macos-vm']),
+            ['Snapshots and restore', 'snapshots']]),
+          section('Network and secrets', [sub('Egress proxy', 'egress-proxy', ['sessions']), ['Network allowlist', 'allow-a-site'],
+            sub('Token broker', 'keep-tokens-safe', ['token-egress', 'encoded-secrets', 'another-service', 'where-it-works', 'https-injection', 'short-lived-tokens', 'minted-credentials']),
+            sub('Secrets and .env files', 'env-files', ['agent-credentials', 'protected-contents', 'card-numbers', 'decoy-keys'])]),
+          section('Session rules', [sub('Session taint', 'session-taint', ['data-labels']), 'injected-input', ['Private data and a way out', 'lethal-trifecta'],
+            sub('Code the agent wrote', 'session-written-code', ['opaque-code']), 'runs-later', ['Look-alike packages', 'packages']]),
+          section('MCP', [sub('MCP pinning, gateway and browsers', 'mcp-servers', ['tool-pinning', 'gateway', 'remote-servers', 'cross-server', 'browser-pages', 'protocol-2026-07-28'])]),
+          section('See what happened', [['Audit log', 'see-what-happened'], ['Watch and why', 'see-what-happened/watch-and-why'], ['Web console', 'see-what-happened/web-console'],
+            ['Provenance', 'see-what-happened/provenance'], ['Time per check', 'see-what-happened/guard-time']]),
+          section('Audit and compliance', [['Signed checkpoints', 'see-what-happened/signed-checkpoints'], ['Live delivery to a SIEM', 'see-what-happened/siem-delivery'], 'compliance-evidence']),
+          section('Teams and CI', [sub('Team rules and packs', 'team-rules', ['repository-policy', 'policy-packs', 'team-mode', 'required-protection']),
+            'other-hooks', ['Is my agent still protected?', 'hook-liveness'], ['A slow check is denied', 'hook-deadline'],
+            sub('Merge check', 'check-a-pull-request', ['lockfiles']), 'auto-approve-and-ci']),
+          section('Build on it', ['sdk', ['Plugin packages', 'agents/plugin-loading'], ['MoatBench and bench', 'benchmarks']]),
+        ]),
+        group('Something blocked?', [['Why it was blocked', 'blocked'], ['Allow it: every allow and its impact', 'allow-reference'],
+          'work-across-repos', 'the-project', 'github', 'local-services', 'cloud-clis',
           sub('Troubleshooting', 'troubleshooting', ['agent-messages', 'openmoat-messages', 'hooks-and-lock', 'policies-and-network']),
           ['Turn it off for a project', 'turn-off']]),
         group('Agents', [sub('Supported agents', 'agents', ['protection', 'plugin-loading', 'openclaw', 'opencode', 'cline', 'goose']),
           'supported-features', 'editors']),
         group('Reference', [
           sub('Commands', 'commands', ['setup', 'allow', 'policy', 'sandboxes', 'mcp-and-secrets', 'audit-and-diagnostics']),
-          sub('The policy file', 'policy-file', ['verdicts', 'patterns', 'other-keys', 'repositories', 'argument-conditions', 'never-widen']), 'change-the-rules',
-          'glossary', 'limits', 'benchmarks', 'break-openmoat']),
+          sub('The policy file', 'policy-file', ['verdicts', 'patterns', 'other-keys', 'repositories', 'argument-conditions', 'never-widen']),
+          'glossary', 'limits', 'break-openmoat']),
         {
           label: 'Releases',
           collapsed: true,
