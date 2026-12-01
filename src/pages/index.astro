@@ -5,6 +5,7 @@
 // Release checklist: the NEW line below (its link and text) and the footer's version.
 import Page from '../layouts/Page.astro';
 import MoatMark from '../components/MoatMark.astro';
+import Demo from '../components/Demo.astro';
 import { agents as logos } from '../data/logos';
 import { agents as supported, agentList } from '../data/agents';
 import { scenes, checks, feed, feedAgents, injectedAgents, still as stillSet } from '../data/scenes';
@@ -138,6 +139,14 @@ const os = [
       </div>
     ))}
     <p class="note">OpenMoat’s lines are its real messages: the block text, the review reason, the merge check, <code>openmoat why</code>. The agents’ own replies, prompts and window titles are examples. <a href="https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md">Where they come from</a></p>
+  </section>
+
+  <section id="live" class="live wrap" aria-labelledby="live-title">
+    <div class="center">
+      <p class="kicker">A real run</p>
+      <h2 id="live-title" class="display h2">Watch it decide, live</h2>
+    </div>
+    <Demo name="watch" caption={"`openmoat watch` as an agent works: a file read and `cargo test` allowed, a key read denied, a look-alike package held for review. Real OpenMoat 0.30.0 output. [Every feature, recorded](/docs/demos/)"} />
   </section>
 
   <section id="how" class="three wrap">
@@ -384,6 +393,7 @@ const os = [
 
   /* scenes */
   .see { padding-top: 24px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }
+  .live { padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; max-width: 980px; }
   .h2 { font-size: clamp(36px, 5.5vw, 56px); line-height: 1; letter-spacing: -0.035em; }
   .scene-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .scene-tab { min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); text-align: left; }

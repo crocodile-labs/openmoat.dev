@@ -107,7 +107,7 @@ export default defineConfig({
       // its URL, so links from outside still work. A [label, slug] pair renames an entry
       // in the menu only.
       sidebar: [
-        group('Start', ['index', ['Get started in three steps', '/get-started/'], 'quickstart', 'your-projects',
+        group('Start', ['index', ['Get started in three steps', '/get-started/'], ['See it work: demos', 'demos'], 'quickstart', 'your-projects',
           sub('Upgrade', 'upgrade', ['ask-to-review'])]),
         group('By situation', [{ label: 'Overview', slug: 'docs/solutions' }, ['Where to use it: all at once', '/where-to-use-it/'],
           ...['on-a-laptop', 'unattended-agents', 'mcp-servers', 'team-policy', 'ci-and-pull-requests', 'audit-evidence', 'agent-products']

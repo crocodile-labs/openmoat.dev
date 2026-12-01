@@ -5,6 +5,8 @@ sidebar:
   label: "Snapshots and restore"
 ---
 
+import Demo from '../../../components/Demo.astro';
+
 import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../components/FeatureTop.astro';
 
@@ -30,6 +32,8 @@ An agent session left the project's files broken, deleted or rewritten, and you 
 </Aside>
 
 **New in 0.20.0.** `openmoat run` takes a snapshot of the project's files before the agent starts and another after it exits, into OpenMoat's own store (`~/.moat/snapshots/`), outside the project. The agent can neither read nor change the store, and your project's `.git` is not touched. `openmoat restore` puts the files back.
+
+<Demo name="restore" caption={"A real run (OpenMoat 0.30.0): a snapshot, an agent's bad edit, and `openmoat restore` putting the files back, with the undo command it prints."} />
 
 ## Put the files back
 

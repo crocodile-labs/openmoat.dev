@@ -5,6 +5,8 @@ sidebar:
   label: "Other hooks the agents run"
 ---
 
+import Demo from '../../../components/Demo.astro';
+
 import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../components/FeatureTop.astro';
 
@@ -23,6 +25,8 @@ Since 0.26.0. Earlier releases record no other hooks, and their hook commands fo
 />
 
 **Protects against** a plugin update, a settings edit or a cloned repository adding a hook or a git program that runs with your permissions, without anyone noticing.
+
+<Demo name="hooks" caption={"A real run (OpenMoat 0.30.0): an agent sets a program git runs on every `git status` (`core.fsmonitor`); `openmoat hooks list` shows it, and `openmoat hooks accept` keeps it once you have looked."} />
 
 ## What it records
 

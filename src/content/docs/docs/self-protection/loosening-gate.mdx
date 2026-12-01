@@ -5,6 +5,8 @@ sidebar:
   label: "A code before loosening"
 ---
 
+import Demo from '../../../../components/Demo.astro';
+
 import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../../components/FeatureTop.astro';
 
@@ -23,6 +25,8 @@ Since 0.27.0. The gate is optional: without it, loosening commands work as befor
 />
 
 **Protects against** a program that can type into your terminal, or a stolen session at it, loosening the policy, accepting a changed hook or turning OpenMoat off.
+
+<Demo name="gate" caption={"A real run (OpenMoat 0.30.0): `openmoat gate setup`, then a loosening confirmed with the authenticator's next code, and the record of both. The key shown is a throwaway one."} />
 
 ## Try it
 

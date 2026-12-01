@@ -5,6 +5,8 @@ sidebar:
   label: "Web console"
 ---
 
+import Demo from '../../../../components/Demo.astro';
+
 import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../../components/FeatureTop.astro';
 
@@ -25,6 +27,8 @@ Since 0.18.0 (ADR-066). Nothing to install: it is part of the `openmoat` command
 />
 
 **Protects against** nothing by itself: it is a way to read the audit log. What keeps it safe to run is below.
+
+<Demo name="serve" caption={"A real run (OpenMoat 0.30.0): `openmoat serve` starts the read-only console on this machine; a request without the link's token is refused, and the same views come as JSON."} />
 
 ## Try it
 
