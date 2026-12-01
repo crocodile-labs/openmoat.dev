@@ -1,12 +1,13 @@
 ---
-// A terminal recording of a real `openmoat` run (public/demos/<name>.cast, made by
-// tools/record-demos/). It replays as text, with play and pause, in the site's terminal
-// colours. The text of the whole run is also in the page, under "Text of this demo", so
-// it can be read, searched and copied without JavaScript. A demo not recorded yet shows
-// the component's children instead (or nothing), and the build names it.
+// A feature's demo: its short terminal story (src/data/transcripts.ts, played line by
+// line as on the home page), and under it, folded, the full unedited text of the real
+// run it was made from (public/demos/<name>.cast, made by tools/record-demos/). A demo
+// not recorded yet, or without a story, shows the component's children instead (or
+// nothing), and the build names it.
 import fs from 'node:fs';
 import path from 'node:path';
-import 'asciinema-player/dist/bundle/asciinema-player.css';
+import Transcript from './Transcript.astro';
+import { transcripts } from '../data/transcripts';
 
 interface Props {
   name: string; // public/demos/<name>.cast
@@ -41,88 +42,22 @@ const render = (s: string) =>
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\[([^\]]+)\]\(((?:\/|#|https:\/\/)[^)\s"]*)\)/g, '<a href="$2">$1</a>');
 const src = `/demos/${name}.cast`;
+const story = transcripts[name];
+if (exists && !story) console.warn(`[demo] no story for ${name} in src/data/transcripts.ts`);
 ---
-{exists ? (<figure class="demo not-content" data-src={src} data-cols={header.width} data-rows={header.height} data-end={seconds}>
-  <div class="demo-player" aria-label={`Terminal recording: ${header.title ?? name}, ${seconds} seconds`}></div>
-  <figcaption>
-    <span class="demo-tag">Demo · {seconds} s</span>
-    <span set:html={render(caption)} />
-  </figcaption>
+{exists && story ? (<figure class="demo not-content">
+  <Transcript name={name} />
+  <figcaption set:html={render(caption)} />
   <details class="demo-text">
-    <summary>Text of this demo</summary>
+    <summary>The full run, unedited ({seconds} s)</summary>
     <pre>{text}</pre>
     <p><a href={src} download>Download the recording</a> (asciicast v2; play it with <code>asciinema play</code>)</p>
   </details>
 </figure>) : <slot />}
 
-<script>
-  import * as AsciinemaPlayer from 'asciinema-player';
-
-  const start = (fig: HTMLElement) => {
-    if (fig.dataset.ready) return;
-    fig.dataset.ready = '1';
-    const el = fig.querySelector<HTMLElement>('.demo-player');
-    if (!el) return;
-    AsciinemaPlayer.create(fig.dataset.src!, el, {
-      cols: Number(fig.dataset.cols),
-      rows: Number(fig.dataset.rows),
-      theme: 'openmoat',
-      fit: 'width',
-      idleTimeLimit: 2,
-      controls: true,
-      preload: true,
-      poster: `npt:${fig.dataset.end}`,
-      terminalFontFamily: "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-      terminalLineHeight: 1.3,
-    });
-  };
-
-  const figs = document.querySelectorAll<HTMLElement>('figure.demo');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          start(e.target as HTMLElement);
-          io.unobserve(e.target);
-        }
-      });
-    }, { rootMargin: '200px' });
-    figs.forEach((f) => io.observe(f));
-  } else {
-    figs.forEach(start);
-  }
-</script>
-
-<style is:global>
-  /* The site's terminal colours: dark in both themes, as every code block on the site. */
-  .asciinema-player-theme-openmoat {
-    --term-color-foreground: #dfe9e3;
-    --term-color-background: #13201a;
-    --term-color-0: #13201a;
-    --term-color-1: #f2777a;
-    --term-color-2: #7fe3b8;
-    --term-color-3: #f0c674;
-    --term-color-4: #8ab4f8;
-    --term-color-5: #d6a6f5;
-    --term-color-6: #8fd5d0;
-    --term-color-7: #dfe9e3;
-    --term-color-8: #8fa69a;
-    --term-color-9: #ff9a9c;
-    --term-color-10: #a5f0cf;
-    --term-color-11: #f6d891;
-    --term-color-12: #a9c7fb;
-    --term-color-13: #e3c0f8;
-    --term-color-14: #b0e5e1;
-    --term-color-15: #ffffff;
-  }
-</style>
-
 <style>
-  .demo { margin: 1.25rem 0 1.75rem; padding: 0.75rem; border: 1px solid var(--om-line, #e6dfd0); border-radius: 18px; background: var(--om-card, #fffdf8); display: flex; flex-direction: column; gap: 0.6rem; }
-  .demo-player { border-radius: 12px; overflow: hidden; background: #13201a; min-height: 120px; }
-  .demo-player :global(.ap-wrapper) { border-radius: 12px; }
-  figcaption { font-size: 0.85rem; line-height: 1.5; color: var(--sl-color-gray-2, #5b6660); display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: baseline; padding: 0 0.25rem; }
-  .demo-tag { font-family: var(--sl-font-mono, ui-monospace, monospace); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--sl-color-accent-high, #1f7a4f); }
+  .demo { margin: 1.25rem 0 1.75rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  figcaption { font-size: 0.85rem; line-height: 1.5; color: var(--sl-color-gray-2, #5b6660); padding: 0 0.25rem; }
   .demo-text { padding: 0 0.25rem; font-size: 0.85rem; }
   .demo-text summary { cursor: pointer; color: var(--sl-color-gray-2, #5b6660); }
   .demo-text pre { margin: 0.5rem 0; background: #13201a; color: #dfe9e3; border-radius: 12px; padding: 0.8rem 0.9rem; font-family: var(--sl-font-mono, ui-monospace, monospace); font-size: 0.78rem; line-height: 1.55; overflow-x: auto; white-space: pre; max-height: 28rem; }
