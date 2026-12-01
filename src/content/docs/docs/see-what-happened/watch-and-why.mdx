@@ -5,6 +5,7 @@ sidebar:
   label: "Watch and why"
 ---
 
+import Demo from '../../../../components/Demo.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -16,6 +17,8 @@ You want to see what your agents do while they work, or know exactly why a call 
 Both read the audit log only, in your own terminal. They never wait on the hook nor make it wait.
 
 ## Watch the agents live
+
+<Demo name="watch" caption={"A real `openmoat watch` in a throwaway home after `openmoat init`. While it runs, the recorder makes five calls sent with Claude Code's own hook payloads from OpenMoat's test fixtures, the way the agent's hook sends them: a file read and `cargo test` (allowed), a key read (denied), a look-alike package (review), and a download piped into a shell (denied). Each line appears as the call is decided. Then `openmoat why --last`."} />
 
 Run `openmoat watch` in a second terminal pane:
 

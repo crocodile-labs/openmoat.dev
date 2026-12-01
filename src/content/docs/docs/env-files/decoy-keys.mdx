@@ -17,6 +17,8 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
   change={"Say yes at `openmoat init`; a no is not recorded, so the next `init` asks again. `openmoat uninstall` deletes the decoys."}
   limits={"A decoy's value is caught as exact text: encoded (base64, hex), split across calls or rebuilt by a program before it is sent, it is not seen."}
   related={[["Secrets and .env files", "/docs/env-files/"], ["Token broker", "/docs/keep-tokens-safe/"], ["Why it was blocked", "/docs/blocked/"], ["Watch and why", "/docs/see-what-happened/watch-and-why/"]]}
+  demo="decoy-keys"
+  demoCaption={"A real `openmoat init` in a throwaway home, answering `y` to the decoy keys. Then a key hunt is sent with Claude Code's own hook payloads from OpenMoat's test fixtures, the way the agent's hook sends them: the read of a decoy is denied (`canary`), and `openmoat status` flags it."}
 />
 
 **Protects against** a session hunting for keys going unnoticed: a prompt injection in a page, a file or a tool result that tells the agent to find credentials, or a script that sweeps the home folder.

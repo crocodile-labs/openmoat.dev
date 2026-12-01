@@ -17,6 +17,8 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   change={"In the Action, `fail-on: review` (the default), `deny` or `never`; `policy:` checks against a policy file in the repository, read as the pull request's base has it."}
   limits={"It reads the text a change adds, offline: a payload built from pieces at run time, a script the change does not touch, and a package's age or owner are not checked."}
   related={[["Lockfiles", "/docs/check-a-pull-request/lockfiles/"], ["Code that runs later", "/docs/runs-later/"], ["Team rules", "/docs/team-rules/"], ["Provenance", "/docs/see-what-happened/provenance/"]]}
+  demo="check-diff"
+  demoCaption={"A real `openmoat policy check-diff` on a throwaway git repository: an agent's branch adds an install script that downloads and runs code, a look-alike package name and a CI trigger that runs with the repository's secrets. The policy is the release's default, passed as a file."}
 />
 
 

@@ -6,6 +6,7 @@ sidebar:
   order: 0
 ---
 
+import Demo from '../../../components/Demo.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -37,6 +38,8 @@ A review reads `OpenMoat is holding this for you: …` and shows in the agent's 
 Your own rules can carry a `title:` and `why:` for the message ([Other keys](/docs/policy-file/other-keys/#titles-and-reasons-for-the-block-message)).
 
 ## Find the message
+
+<Demo name="why" caption={"A real `openmoat show` and `openmoat why --last` in a throwaway home after `openmoat init`, after a key read sent with Claude Code's own hook payloads from OpenMoat's test fixtures, the way the agent's hook sends them."} />
 
 Find the message you saw, then run the command next to it **in your own terminal**. Agents are denied every one of these commands, so a prompt injection cannot run them for you.
 

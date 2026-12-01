@@ -19,6 +19,8 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   change={"`openmoat secret add <name> --host <host> --env <VAR>` brokers another service's token; `openmoat secret list` shows what is brokered."}
   limits={"HTTPS injection works through Claude Code's own sandbox broker, and inside `openmoat run` for a `tls: terminate` secret; elsewhere a request over HTTPS keeps the placeholder."}
   related={[["Tokens sent to the wrong host", "/docs/keep-tokens-safe/token-egress/"], ["Hidden by an encoding", "/docs/keep-tokens-safe/encoded-secrets/"], ["Where it works", "/docs/keep-tokens-safe/where-it-works/"], ["Minted credentials", "/docs/keep-tokens-safe/minted-credentials/"], ["Egress proxy", "/docs/egress-proxy/"], ["Secrets and .env files", "/docs/env-files/"], ["Scrubbed environment", "/docs/sandboxes/scrubbed-environment/"], ["Decoy keys", "/docs/env-files/decoy-keys/"]]}
+  demo="secret"
+  demoCaption={"A real `openmoat secret add` and `secret list` in a throwaway home after `openmoat init`, with a made-up key in an environment variable, then the same variable asked for inside `openmoat run` (macOS 13 or later, or Linux)."}
 />
 
 

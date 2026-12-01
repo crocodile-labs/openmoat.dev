@@ -6,6 +6,7 @@ sidebar:
   order: 2
 ---
 
+import Demo from '../../../components/Demo.astro';
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -27,6 +28,8 @@ Before the agent runs a command, reads or writes a file, opens a web page or cal
 | **Deny** | What must never happen: secrets read or sent, unknown hosts, destructive commands, changes to OpenMoat itself. | The agent is told the rule and the reason, and usually tells you. |
 
 ## Real verdicts from the default policy
+
+<Demo name="demo" caption={"A real `openmoat demo`: the default policy's verdicts for a fixed list of calls. Nothing runs."} />
 
 Every line is checked against the shipped policy on every change to OpenMoat.
 

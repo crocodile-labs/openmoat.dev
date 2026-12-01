@@ -18,6 +18,8 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   limits={"Only the project's files: network sends, `git push`, database writes and files outside the project are not undone, and an agent started without `openmoat run` gets no snapshot."}
   limitsHref={"#what-a-snapshot-leaves-out"}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["Unattended agents", "/docs/solutions/unattended-agents/"], ["Audit log", "/docs/see-what-happened/"]]}
+  demo="restore"
+  demoCaption={"A real `openmoat snapshot` and `openmoat restore` in a throwaway home after `openmoat init`: the project's files are deleted and overwritten between the two, and `restore` lists the changes and asks before putting them back."}
 />
 
 

@@ -6,6 +6,7 @@ sidebar:
   order: 1
 ---
 
+import Demo from '../../../../components/Demo.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -13,6 +14,8 @@ import { Aside } from '@astrojs/starlight/components';
 Your agent has no OS sandbox from OpenMoat (OpenClaw, GitHub Copilot CLI, pi, Gemini CLI, OpenCode, Hermes Agent, the Cline CLI, goose, Continue CLI), or you run one with auto-approve.
 
 </Aside>
+
+<Demo name="run" caption={"A real `openmoat run -- make test` in a throwaway home, where the build target reads a made-up key in `~/.ssh`: the operating system refuses the read (macOS 13 or later, or Linux)."} />
 
 ```bash
 openmoat run --write ~/.claude --write ~/.claude.json -- claude

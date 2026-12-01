@@ -1,16 +1,17 @@
 ---
 // Get started: install, protect your agents, see it work (the approved Setup design).
 // Install lines: the openmoat repo's docs/INSTALL.md ("Install"). The init output is a
-// real `openmoat init` run (0.24.0). The policy check output is a real run with the
+// recording of a real `openmoat init` run (public/demos/init.cast, tools/record-demos/). The policy check output is a real run with the
 // default policy; the doctor line is its last line when nothing needs you
 // (crates/openmoat-cli/src/commands/doctor/human.rs).
 import Page from '../layouts/Page.astro';
 import MoatMark from '../components/MoatMark.astro';
+import Demo from '../components/Demo.astro';
 
 const ways = [
   { id: 'macos', label: 'macOS', cmd: 'brew install crocodile-labs/tap/openmoat', note: 'Homebrew. To upgrade later: brew update && brew upgrade openmoat. On macOS 12 and earlier, where Homebrew may stop, use the Linux and macOS installer instead.' },
   { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/crocodile-labs/openmoat/releases/latest/download/openmoat-installer.sh | sh", note: 'Installs openmoat into ~/.cargo/bin; the same installer works on macOS. Homebrew works on Linux too: brew install crocodile-labs/tap/openmoat.' },
-  { id: 'windows', label: 'Windows', cmd: 'powershell -ExecutionPolicy Bypass -c "irm https://github.com/crocodile-labs/openmoat/releases/latest/download/openmoat-installer.ps1 | iex"', note: 'On native Windows the hooks apply the policy, and Codex’s own sandbox is set up as on other systems. For the OS sandbox with the other agents and openmoat run, use WSL2.' },
+  { id: 'windows', label: 'Windows', cmd: 'powershell -ExecutionPolicy Bypass -c "irm https://github.com/crocodile-labs/openmoat/releases/latest/download/openmoat-installer.ps1 | iex"', note: 'On native Windows the hooks apply the policy, and Codex’s own sandbox is set up as on other systems. openmoat run is a preview there: it holds writes and processes, and reads and the network after openmoat agent-account setup. For the full OS sandbox, use WSL2.' },
   { id: 'cargo', label: 'Rust', cmd: 'cargo install openmoat --locked', note: 'From crates.io, built from source (Rust 1.99).' },
 ];
 ---
@@ -42,7 +43,8 @@ const ways = [
     <li class="step card">
       <div class="step-head"><span class="num" aria-hidden="true">2</span><h2>Protect your agents</h2></div>
       <div class="cmd"><code><span class="p">$ </span><span class="text">openmoat init</span></code><button type="button" class="copy" aria-label="Copy openmoat init">Copy</button></div>
-      <div class="shell out" aria-label="openmoat init output, from a real run">
+      <Demo name="init" caption={"A real `openmoat init` in a throwaway home where Claude Code, Codex and Gemini CLI are set up: `d` shows the diff for the first agent, then `y` for each, then `openmoat status`."}>
+      <div class="shell out" aria-label="openmoat init output, from a real 0.24.0 run">
         <div class="hi">OpenMoat 0.24.0 · protecting the agents on this machine</div>
         <div class="dim pre">  Each file is backed up first · d shows the full diff · openmoat uninstall undoes it</div>
         <div class="pre">  Claude Code  ~/.claude    adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
@@ -55,6 +57,8 @@ const ways = [
         <div class="pre">  1. Try it: openmoat policy check "cat ~/.ssh/id_rsa"</div>
         <div class="dim">Backups saved · undo everything: openmoat uninstall · check any time: openmoat status</div>
       </div>
+      <p class="note">The output of a real 0.24.0 run. Since 0.25.0, <code>init</code> also asks whether to plant decoy keys and whether typing a hook-only agent’s name should start it sandboxed; both default to no.</p>
+      </Demo>
       <p class="note"><b>d</b> shows exactly what changes before you answer. <code>init</code> asks once per agent it finds, and lists the steps left to you only for agents you have: in Codex, trust OpenMoat’s hooks once in <code>/hooks</code>; for OpenClaw, restart the Gateway. Then start a new agent session.</p>
     </li>
 

@@ -6,6 +6,7 @@ sidebar:
   order: 10
 ---
 
+import Demo from '../../../components/Demo.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -27,6 +28,8 @@ openmoat policy check "git push origin main"
 `openmoat policy check` runs nothing. It parses the command the way the hook does and prints the answer, the rules that decided it and the reason.
 
 ## More examples
+
+<Demo name="policy-check" caption={"A real `openmoat policy check` of four commands. Nothing runs. The policy is the release's default, passed as a file because this home has no `openmoat init`."} />
 
 ```bash
 openmoat policy check "cat ~/.ssh/id_rsa"                      # deny: secrets-paths

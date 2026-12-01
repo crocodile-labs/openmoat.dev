@@ -18,6 +18,8 @@ Since 0.27.0. The gate is optional: without it, loosening commands work as befor
   change={"`openmoat gate remove` asks for a code, then turns it off. Without the gate, nothing asks for a code."}
   limits={"The code proves that whoever runs the command holds your authenticator, not who they are, and only while the gate's secret file stays hidden: a program running as you outside every hook and sandbox can read that file, or delete it and turn the gate off."}
   related={[["Self-protection and lock", "/docs/self-protection/"], ["Does a change widen?", "/docs/policy-file/never-widen/"], ["Audit log", "/docs/see-what-happened/"], ["Change the rules", "/docs/change-the-rules/"]]}
+  demo="gate"
+  demoCaption={"A real `openmoat gate setup` and `openmoat allow --site` in a throwaway home after `openmoat init`. The recorder computes the six-digit code from the key `gate setup` printed, as an authenticator app does, and types it."}
 />
 
 **Protects against** a program that can type into your terminal, or a stolen session at it, loosening the policy, accepting a changed hook or turning OpenMoat off.
