@@ -5,6 +5,7 @@
 // Release checklist: the NEW line below (its link and text) and the footer's version.
 import Page from '../layouts/Page.astro';
 import MoatMark from '../components/MoatMark.astro';
+import Demo from '../components/Demo.astro';
 import { agents as logos } from '../data/logos';
 import { agents as supported, agentList } from '../data/agents';
 import { scenes, checks, feed, feedAgents, injectedAgents, still as stillSet } from '../data/scenes';
@@ -22,6 +23,16 @@ const three = [
   { cls: 'deny', icon: '✕', title: 'Stops what must never happen', text: 'Reading your keys and .env files, piping a download into a shell, sending to hosts your policy does not list.', cmd: '✕ deny · secrets-paths · pipe-to-shell' },
   { cls: 'review', icon: '?', title: 'Asks you when it smells a trick', text: 'A host, path or command that came from a page or an issue waits for your answer. So does code that runs later, like a git hook or a CI workflow, and a command written to hide what it runs.', cmd: '? review · injected-input · runs-later · obfuscated' },
   { cls: 'allow', icon: '✓', title: 'Lets your work run', text: 'Project files and dev commands go straight through. What it has no rule for is your agent’s call, as before.', cmd: '✓ allow · project-fs · dev-shell' },
+];
+// What it does: one feature per row, each with its own real recording (public/demos/,
+// made by tools/record-demos/), as the docs pages show them.
+const features = [
+  { demo: 'watch', title: 'It checks every call before it runs', text: 'Each command, file read and fetch your agent makes goes to OpenMoat first. Normal work is allowed, a key read is denied, and a look-alike package waits for you.', cmd: 'openmoat watch', href: '/docs/see-what-happened/watch-and-why/', caption: 'A real `openmoat watch` (OpenMoat 0.30.0) while an agent works.' },
+  { demo: 'why', title: 'It tells you why, and what to do', text: 'Every block names the rule, the reason, and what you can do next, for you and for the agent.', cmd: 'openmoat why --last', href: '/docs/blocked/', caption: 'A real `openmoat why --last` (OpenMoat 0.30.0) after a blocked download.' },
+  { demo: 'injected-input', title: 'It catches instructions planted in web pages', text: 'When a page the agent fetched tells it to run something, that command waits for your answer instead of running.', cmd: 'review · injected-input', href: '/docs/injected-input/', caption: 'A real run (OpenMoat 0.30.0): a fetched page plants a command, and OpenMoat holds it for review.' },
+  { demo: 'secret', title: 'It keeps your tokens out of the agent’s hands', text: 'The agent holds a placeholder. OpenMoat’s proxy puts the real value in, only for the host you named.', cmd: 'openmoat secret add', href: '/docs/keep-tokens-safe/', caption: 'A real `openmoat secret add` (OpenMoat 0.30.0): the change, and the placeholder the agent will hold.' },
+  { demo: 'restore', title: 'It undoes an agent’s mistake', text: 'A snapshot before the agent starts, and one command puts every file back.', cmd: 'openmoat restore', href: '/docs/snapshots/', caption: 'A real run (OpenMoat 0.30.0): a snapshot, a bad edit, and `openmoat restore`.' },
+  { demo: 'check-diff', title: 'It checks the agent’s branch before you merge', text: 'CI workflows, install scripts and git hooks an agent changed are flagged on the pull request.', cmd: 'openmoat policy check-diff', href: '/docs/solutions/ci-and-pull-requests/', caption: 'A real `openmoat policy check-diff` (OpenMoat 0.30.0) on an agent’s branch.' },
 ];
 // Release checklist: each release updates the NEW line below (its link and text), the
 // footer's version (components/SiteFooter.astro), data/features.ts, and the docs' release
@@ -149,6 +160,29 @@ const os = [
         <code>{c.cmd}</code>
       </div>
     ))}
+  </section>
+
+  <section id="features" class="features wrap" aria-labelledby="features-title">
+    <div class="center">
+      <p class="kicker">What it does</p>
+      <h2 id="features-title" class="display h2">See each one work</h2>
+      <p class="sub">Every recording is a real run of OpenMoat. Press play.</p>
+    </div>
+    <ol class="feature-rows">
+      {features.map((f, i) => (
+        <li class:list={['feature-row', { flip: i % 2 === 1 }]}>
+          <div class="feature-text">
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+            <code>{f.cmd}</code>
+            <a class="more" href={f.href}>How it works →</a>
+          </div>
+          <div class="feature-demo"><Demo name={f.demo} caption={f.caption} /></div>
+        </li>
+      ))}
+    </ol>
+    <p class="small center-text"><a href="/docs/demos/">Every feature, recorded</a> · <a href="/docs/features/">All features</a></p>
   </section>
 
   <section id="break" class="wrap">
@@ -452,6 +486,20 @@ const os = [
   .card3.review { background: var(--amber); color: var(--on-amber); }
   .card3.allow { background: var(--button); color: #fff; }
 
+  /* what it does: one feature per row, its recording beside it, sides alternating */
+  .features { padding-bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
+  .features .sub { margin: 0; font-size: 17px; color: var(--muted); }
+  .feature-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 64px; }
+  .feature-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+  .feature-row.flip .feature-text { order: 2; }
+  .feature-text { display: flex; flex-direction: column; gap: 12px; }
+  .feature-text .num { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--t-allow); }
+  .feature-text h3 { margin: 0; font-weight: 800; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+  .feature-text p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+  .feature-text code { align-self: flex-start; font-size: 13px; }
+  .feature-text .more { font-weight: 600; font-size: 15px; }
+  .feature-demo { min-width: 0; }
+
   /* break it */
   .break { padding: 40px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; border-radius: 28px; }
   .break-text { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -483,6 +531,9 @@ const os = [
 
   @media (max-width: 860px) {
     .three { grid-template-columns: 1fr; }
+    .feature-row { grid-template-columns: 1fr; gap: 20px; }
+    .feature-row.flip .feature-text { order: 0; }
+    .feature-text h3 { font-size: 24px; }
     .card3 { min-height: 0; }
     .hero-art { height: 420px; }
     .stage { padding: 16px; border-radius: 22px; }
