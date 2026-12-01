@@ -23,18 +23,9 @@ const three = [
   { cls: 'review', icon: '?', title: 'Asks you when it smells a trick', text: 'A host, path or command that came from a page or an issue waits for your answer. So does code that runs later, like a git hook or a CI workflow, and a command written to hide what it runs.', cmd: '? review · injected-input · runs-later · obfuscated' },
   { cls: 'allow', icon: '✓', title: 'Lets your work run', text: 'Project files and dev commands go straight through. What it has no rule for is your agent’s call, as before.', cmd: '✓ allow · project-fs · dev-shell' },
 ];
-// Release checklist: the newest release's features, each with the command that starts it and
-// its page's how-to; as the openmoat README's "New in X, and how to start each" table.
-// Each release also updates: the NEW line below (its link and text), the footer's version
-// (components/SiteFooter.astro), data/features.ts, and the docs' release and upgrade pages.
-const newest = {
-  version: '0.30.0',
-  href: '/docs/releases/v0-30-0/',
-  items: [
-    { name: 'Faster decisions, the same answers', does: 'Each pattern’s matcher is built only when a check first needs it. On one developer Mac, the median check went from 77 to 41 ms, and the time 95 checks in 100 stay under from 123 to 67 ms.', cmd: 'openmoat bench', href: '/docs/see-what-happened/guard-time/#the-same-line-in-openmoat-bench' },
-    { name: 'Folder names matched as written', does: 'A home or project folder whose name holds *, ?, [, ], {, } or , is no longer read as a wildcard, and such a project gets its ${project} rules.', cmd: "openmoat policy check --project '<dir>' '<command>'", href: '/docs/policy-file/patterns/#names-with-glob-characters' },
-  ],
-};
+// Release checklist: each release updates the NEW line below (its link and text), the
+// footer's version (components/SiteFooter.astro), data/features.ts, and the docs' release
+// and upgrade pages.
 const os = [
   { name: 'macOS', href: '/get-started/#macos' },
   { name: 'Linux', href: '/get-started/#linux' },
@@ -158,24 +149,6 @@ const os = [
         <code>{c.cmd}</code>
       </div>
     ))}
-  </section>
-
-  <section id="newest" class="newest wrap" aria-labelledby="newest-title">
-    <div class="center">
-      <p class="kicker">New in {newest.version}</p>
-      <h2 id="newest-title" class="display h2">What’s new, and how to start each</h2>
-    </div>
-    <ul class="new-grid">
-      {newest.items.map((f) => (
-        <li class="new-card card">
-          <h3><a href={f.href}>{f.name}</a></h3>
-          <p>{f.does}</p>
-          <code>{f.cmd}</code>
-          <a class="how" href={f.href}>How to use it →</a>
-        </li>
-      ))}
-    </ul>
-    <p class="small center-text">All of it: <a href={newest.href}>the {newest.version} release notes</a> · every feature and where it works: <a href="/docs/supported-features/">Supported features</a></p>
   </section>
 
   <section id="break" class="wrap">
@@ -467,14 +440,6 @@ const os = [
   .note code { font-size: 12px; }
 
   /* three cards */
-  .newest { padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }
-  .new-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .new-card { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
-  .new-card h3 { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.15; letter-spacing: -0.01em; }
-  .new-card h3 a { color: inherit; text-decoration: none; }
-  .new-card p { margin: 0; font-size: 15px; line-height: 1.5; }
-  .new-card code { margin-top: auto; font-size: 12px; overflow-wrap: anywhere; }
-  .new-card .how { font-size: 14px; font-weight: 600; }
   .center-text { text-align: center; }
   .three { padding-bottom: 96px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .card3 { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 300px; }
@@ -519,7 +484,6 @@ const os = [
 
   @media (max-width: 860px) {
     .three { grid-template-columns: 1fr; }
-    .new-grid { grid-template-columns: 1fr; }
     .card3 { min-height: 0; }
     .hero-art { height: 420px; }
     .stage { padding: 16px; border-radius: 22px; }
