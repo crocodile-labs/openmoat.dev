@@ -81,7 +81,8 @@ export default defineConfig({
       disable404Route: true,
       expressiveCode,
       description: 'The security layer between your AI coding agents and your machine: checks every tool call before it runs, keeps secrets and network out of reach, confines the code that does run, and records every decision.',
-      logo: { src: './public/assets/logo.svg', alt: 'OpenMoat' },
+      // Moat's round mark, as in the site header (src/components/MoatMark.astro).
+      logo: { src: './public/assets/mark.svg', alt: 'OpenMoat' },
       favicon: '/assets/favicon.svg',
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/crocodile-labs/openmoat' },
