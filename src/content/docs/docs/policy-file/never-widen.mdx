@@ -19,7 +19,7 @@ Since 0.26.0. In 0.25.0 `policy diff` lists the changed rules only.
   limits={"File, host, fetch, environment and MCP rules are proven not to widen when the search finishes. Shell commands, request rules and whole calls are checked over cases only: a widening for a command none of the cases spells is not found."}
   related={[["Change the rules", "/docs/change-the-rules/"], ["Merge check", "/docs/check-a-pull-request/"], ["Repository policies", "/docs/policy-file/repositories/"], ["Policy packs", "/docs/team-rules/policy-packs/"]]}
   demo="policy-diff"
-  demoCaption={"A real `openmoat policy diff --widen`: `mine.yaml` is the release's default policy with one path taken out of `secrets-paths`, and the check lists the calls the change lets through."}
+  demoCaption={"A real `openmoat policy diff --widen` (OpenMoat 0.30.0): `mine.yaml` is the release's default policy with one path taken out of `secrets-paths`, and the check lists the calls the change lets through."}
 />
 
 **Protects against** a policy change that quietly lets something through: an edited rule, a pull request to `.moat/policy.yaml`, a pack or an upgrade that moves a call from deny or review toward allow without anyone seeing which call.
