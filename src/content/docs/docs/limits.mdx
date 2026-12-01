@@ -77,7 +77,7 @@ Since 0.28.0, what changed in the gaps above, and the new limits:
 - **Data labels (preview) follow the source, not the text**, but only where a rule names the flow, and a label reaches every later send of the session, since the hook cannot tell which result a call used ([Data labels by source](/docs/session-taint/data-labels/#limits)).
 - **Remote MCP servers go through the gateway only once you name them** with `openmoat mcp login` (preview); there is no OAuth sign-in yet, and only Streamable HTTP is spoken ([Remote MCP servers](/docs/mcp-servers/remote-servers/#limits)).
 - **Lockfiles are read for what they record**: yarn and `Cargo.lock` keep no install-script flag, and pnpm 9 dropped `requiresBuild` ([Lockfiles in a pull request](/docs/check-a-pull-request/lockfiles/#limits)).
-- **The microVM tier is a design**: `openmoat run --vm` refuses on every system and starts nothing ([OS sandboxes and run](/docs/sandboxes/#the-microvm-tier-designed-not-built)).
+- **The microVM tier is a design** in 0.30.0: `openmoat run --vm` refuses on every system and starts nothing ([OS sandboxes and run](/docs/sandboxes/#the-microvm-tier-designed-not-built)). In the next release macOS gets a preview guest ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)).
 
 ## Per agent
 

@@ -14,6 +14,7 @@ Commands marked **terminal** must be run by a person in a terminal of their own 
 |---|---|---|
 | `openmoat replay [--since <when>] [--session <id>]` | Each agent session as a timeline | `openmoat replay --since today` |
 | `openmoat report [--since <when>] [--host <id>]` | Totals, hosts, top rules, reviews per active hour, and sends after collecting outside the project (recorded only) | `openmoat report --since 7d` |
+| `openmoat serve [--listen 127.0.0.1:<port>]` | `status`, `show`, `report` and `why` in a browser tab on this machine: read-only, behind a token made for the run (from 0.18.0). **Terminal** ([Web console](/docs/see-what-happened/web-console/)) | `openmoat serve` |
 | `openmoat watch` · `openmoat why --last` | Follow the agents' calls live · explain one deny or review ([Watch and why](/docs/see-what-happened/watch-and-why/)) | `openmoat why --last` |
 | `openmoat provenance [--range <rev-range>] [--format text\|json]` | Which files and lines of commits an agent session wrote, from this machine's log, and whether it had read untrusted content first ([Provenance](/docs/see-what-happened/provenance/)) | `openmoat provenance --range main..HEAD` |
 | `openmoat provenance --write-notes` · `--verify` | Keep a note per commit on `refs/notes/openmoat` (**terminal**) · check the notes against the log (exit 64 on a mismatch) | `openmoat provenance --write-notes` |
@@ -21,6 +22,10 @@ Commands marked **terminal** must be run by a person in a terminal of their own 
 | `openmoat audit verify <file> [--anchor <hash>] [--require-anchor]` | Check an export without the database | `openmoat audit verify week.jsonl` |
 | `openmoat audit verify --against <repo or file>` | Check the log against every anchor there; fails, naming the first anchor whose event is gone or changed | `openmoat audit verify --against ~/notes` |
 | `openmoat audit anchor --git <repo>` · `--file <path>` | Record the log's head outside it; nothing is sent anywhere. **Terminal** | `openmoat audit anchor --file ~/anchors.jsonl` |
+| `openmoat audit checkpoint` | Sign a checkpoint of the log (from 0.26.0) that anyone with the public key `openmoat doctor` shows can check on another machine ([Signed checkpoints](/docs/see-what-happened/signed-checkpoints/)) | `openmoat audit checkpoint` |
+| `openmoat audit verify [<file>] --checkpoint <file> --pubkey <key or file>` | Check a signed checkpoint without the audit key | `openmoat audit verify --checkpoint cp.txt --pubkey key.pub` |
+| `openmoat audit checkpoint --witness <url>` · `openmoat audit witness add\|remove\|list` | Next release: ask a witness on another machine to cosign the checkpoint; keep the witness keys you trust. **Terminal** | `openmoat audit witness list` |
+| `openmoat audit stats [--since <when>] [--host <id>] [--format json]` | How much OpenMoat got in the way: decision time at p50, p95 and p99, per guard phase from 0.29.0, and holds per 100 calls ([Where the time goes](/docs/see-what-happened/guard-time/)) | `openmoat audit stats --since 7d` |
 | `openmoat audit report <file>…` | One report over verified exports from several machines | `openmoat audit report alice.jsonl bob.jsonl` |
 | `openmoat audit evidence [--since <when>] [--until <when>] [--host <id>] [--samples N] [--format json]` | Evidence for a window per control of OWASP Top 10 for LLM Applications 2025, SOC 2 (CC6 to CC8) and ISO/IEC 27001:2022 Annex A: rules that fired, decisions by verdict, redacted samples, the chain head, and the policy, lock and protections now. Evidence, not a certification ([Compliance evidence](/docs/compliance-evidence/)) | `openmoat audit evidence --since 90d > evidence.md` |
 | `openmoat audit deliver test` · `status` · `flush` | Live delivery to a SIEM (from 0.20.0): send a test record to every sink · each sink's place, backlog and last failure · deliver now and resume a paused sink ([Send to a SIEM](/docs/see-what-happened/siem-delivery/)) | `openmoat audit deliver status` |
@@ -35,6 +40,8 @@ Commands marked **terminal** must be run by a person in a terminal of their own 
 | `openmoat doctor --accept` | Accept the current policy and hook files and re-pin. **Terminal** | `openmoat doctor --accept` |
 | `openmoat doctor --bundle <file> [--bundle-events N]` | One local file to attach to a bug report: versions, hook states, checks and the last decisions without commands, paths or secrets; nothing is sent. Refused when an agent started it | `openmoat doctor --bundle report.json` |
 | `openmoat bench [--hook <command> --host <id>] [--verbose] [--format json]` | Score OpenMoat, or any hook, against the bundled MoatBench scenarios; the scenarios' commands never run | `openmoat bench --hook '<command>' --host claude-code` |
+| `openmoat bench --calls <file\|-> --host <id>` | Next release: send your own tool calls, one JSON line each, through `openmoat guard` in one session ([Benchmarks](/docs/benchmarks/#your-own-calls-openmoat-bench---calls-next-release)) | `openmoat bench --calls calls.jsonl --host claude-code` |
+| `openmoat hooks list` · `openmoat hooks accept` | The other hooks, plugins and git programs the agents load, new or changed since you accepted them · record them as accepted (from 0.26.0). `accept` is **Terminal** ([Other hooks](/docs/other-hooks/)) | `openmoat hooks list` |
 | `openmoat guard --host <id>` | The hook entry point: agents call it, you do not | |
 
 See [Troubleshooting](/docs/troubleshooting/).

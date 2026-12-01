@@ -95,6 +95,16 @@ deny:
     shell: ["@data-flow secret mcp-send *"]
 ```
 
+## Default rules (next release)
+
+In 0.30.0, labels hold a call only where a rule of yours names the flow, plus the one default `data-flow` review. **In the next release** the default policy has `data-egress` rules (ADR-140), each a review:
+
+- a send with a body (`curl -d`, `-F`, `-T`, `scp`, `gh gist create`) after the session read a web page, an MCP result or an issue's text;
+- a send with a body, or a publish, after the session read a secret or a private file;
+- an MCP tool that acts after the session read a private file.
+
+A publish of files (`git push`, `npm publish`, `cargo publish`, …) carries a label only once the session wrote a file or a commit after the read. A file a labelled session wrote keeps its labels, so a later session that reads it, sends it or pushes the project that holds it is held the same way. A new sink word, `upload <host>`, names a send with a body.
+
 ## Limits
 
 - **A preview.** The default policy names one flow; others need a rule of yours.

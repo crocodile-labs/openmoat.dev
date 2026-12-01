@@ -37,6 +37,8 @@ The hook decides each call, but an allowed `npm test` can run any code. So OpenM
 
 A fourth tier, the agent on a kernel of its own in a lightweight virtual machine, is a design only (ADR-128). `openmoat run --vm -- <agent>` refuses on every system (exit 64) and starts nothing; it never falls back to another tier. The refusal names the VM monitor this system would use (Apple Virtualization.framework on macOS, KVM on Linux) or why it has none, and the tier's score, 0 of 100. Use `openmoat run -- <agent>` for the tiers above ([SANDBOX.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/SANDBOX.md#the-microvm-tier-design)).
 
+**In the next release**, on macOS, `--vm` and `--isolate` start the agent in a Linux guest of Apple's Virtualization framework, as a preview, from an image you build and pin; Linux and Windows still refuse `--vm` ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)).
+
 
 What `openmoat init` writes:
 

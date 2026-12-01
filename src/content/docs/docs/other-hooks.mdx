@@ -18,6 +18,8 @@ Since 0.26.0. Earlier releases record no other hooks, and their hook commands fo
   change={"By default a new hook is a warning, and one whose command your policy denies denies the agent's calls. `hooks: { foreign: hold }` in your own policy holds the agent's calls for review while any of them is new or changed."}
   limits={"The program may already have run: a `SessionStart` hook runs as the session starts. Accepting records it; it does not undo what it did. Gemini CLI and Qwen Code extensions, Codex and GitHub Copilot CLI plugins, and some other places are not read yet."}
   related={[["Self-protection", "/docs/self-protection/"], ["Is my agent still protected?", "/docs/hook-liveness/"], ["Plugin loading", "/docs/agents/plugin-loading/"], ["Hooks, lock and binary", "/docs/troubleshooting/hooks-and-lock/"]]}
+  demo="hooks"
+  demoCaption={"A real `openmoat hooks list` in a throwaway home after `openmoat init`, after a git setting that makes git run a program on every `git status`. `hooks accept` shows it and asks; the demo answers no."}
 />
 
 **Protects against** a plugin update, a settings edit or a cloned repository adding a hook or a git program that runs with your permissions, without anyone noticing.
@@ -61,8 +63,10 @@ If you did not add the hook, do not accept it: remove it and look at what it did
 
 ```yaml
 hooks:
-  foreign: hold    # default warn
+  foreign: hold    # default warn in 0.30.0
 ```
+
+**In the next release** the default policy says `hooks.foreign: hold`. `openmoat init` records what is there when you set OpenMoat up, so nothing you already had is held, and `openmoat policy upgrade` offers the line to an existing policy under "New protections". A git program an agent adds (`core.fsmonitor`, `core.hooksPath`, a `filter`) then holds every agent's commands until you run `openmoat hooks accept`. `hooks.foreign: warn` keeps the 0.30.0 behaviour.
 
 Your own policy only: a repository policy or a pack with the key does not parse. A release from before this key refuses the policy, and its guard then denies every call: update every machine first. `warn` is the default because a plugin update or a project's git configuration that adds an ordinary command is common, and the program has usually run before any tool call anyway.
 

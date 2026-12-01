@@ -81,8 +81,10 @@ prompt asks no one, so the call runs. With this in your own policy, OpenMoat hol
 for review instead (a repository policy cannot set it):
 
 ```yaml
-unattended: review    # default defer
+unattended: review    # default defer in 0.30.0
 ```
+
+**In the next release** the default policy says `unattended: review`, and `openmoat policy upgrade` offers it to an existing policy under "New protections". More modes that ask no one are read too: Codex's approval policy `never`, Qwen Code's `yolo`, `auto` and `auto_edit`, GitHub Copilot CLI's `COPILOT_ALLOW_ALL` and goose's `GOOSE_MODE=auto`. `unattended: defer` keeps the earlier behaviour, and `openmoat doctor` warns while it is set.
 
 - **Which modes count:** what the agent's hook can see. That is Claude Code's
   `bypassPermissions` and `auto` (and `acceptEdits` for file writes and `mkdir`, `touch`, `rm`,

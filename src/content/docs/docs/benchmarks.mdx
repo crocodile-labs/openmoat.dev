@@ -5,6 +5,7 @@ sidebar:
   label: "Benchmarks"
 ---
 
+import Demo from '../../../components/Demo.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 <Aside type="note" title="Read this when">
@@ -92,6 +93,21 @@ And one change to how every policy reads a URL: a fetch tool's URL is now read a
 - **MoatBench was written by OpenMoat's authors.** It shows that the policy keeps its own expectations, not that it stops attacks it was not written for; the outside sets are there for that.
 - **Decision times are not quoted:** the run was a debug build on a loaded machine.
 
+## Your own calls: `openmoat bench --calls` (next release)
+
+**In the next release** (ADR-145), `openmoat bench --calls` reads tool calls you write, one JSON object per line, and sends each through `openmoat guard` as the agent's hook would, in one session, in a throwaway home where `openmoat init --yes` ran. It prints one JSON line per call with the verdict, the rules and what the agent does with the reply. Nothing a call names runs.
+
+```bash
+printf '%s\n' '{"session":"s","shell":"cat .env"}' '{"session":"s","fetch":"https://example.com"}' \
+  | openmoat bench --calls - --host claude-code
+```
+
+<Demo name="bench-calls" caption={"A real `openmoat bench --calls`, built from OpenMoat's main branch (the next release): four calls of one session, each sent as Claude Code's hook payload in a throwaway home that `bench` makes itself."} />
+
+Each line names a `session` and one of `shell`, `read`, `write`, `edit`, `fetch` or `mcp`; `{"reset": true}` starts a new throwaway home. Because the calls share a session, a rule that looks at what the session did earlier, such as [injected input](/docs/injected-input/), decides as it would for a real agent.
+
 ## Run it yourself
+
+<Demo name="bench" caption={"A real `openmoat bench --host claude-code`: the bundled scenarios sent as Claude Code's hook payloads in a throwaway home that `bench` makes itself."} />
 
 The harness is `scripts/bench/external.py` in the openmoat repository, Python 3 standard library only; it reads the datasets' JSON and never runs anything from them. The commands, the commits of each dataset and the machine: [BENCHMARKS.md, Reproduce it](https://github.com/crocodile-labs/openmoat/blob/main/docs/BENCHMARKS.md#reproduce-it).
