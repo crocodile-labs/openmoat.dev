@@ -15,7 +15,7 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   outNote={"The reason a later session's call is held when the taint came from a file: run.sh was written by a session that had fetched a page from crates.io."}
   change={"`taint.protected_writes` adds paths whose writes need review in a tainted session; `taint.provenance: false` stops following written files. Approve one file for the session with `openmoat allow --last`."}
   limits={"Taint is per session: a new session starts clean, except for the files a tainted session wrote."}
-  related={[["Injected input", "/docs/injected-input/"], ["Code that runs later", "/docs/runs-later/"], ["Audit log", "/docs/see-what-happened/"]]}
+  related={[["Data labels by source", "/docs/session-taint/data-labels/"], ["Injected input", "/docs/injected-input/"], ["Code that runs later", "/docs/runs-later/"], ["Audit log", "/docs/see-what-happened/"]]}
 />
 
 
@@ -31,6 +31,8 @@ A call can be decided more strictly because of what the same agent session did b
 | Untrusted content: a web page, a web search, a `curl` or `wget` download, a browser MCP call that opens a page, an MCP tool's result | Writes to CI workflows, git hooks, build files (`package.json`, `Makefile`, `Cargo.toml`, `pyproject.toml`, `Dockerfile`, …) and agent instructions and settings (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, the Cline CLI's `.cline` and `.clinerules`, goose's `.goosehints`, …) |
 
 From 0.16.0 the instruction and skills files the next agent session obeys count too: `.agents/skills/**`, `.windsurfrules`, `.windsurf/rules/**` and `.github/instructions/**`, beside `CLAUDE.md` and `AGENTS.md`.
+
+Since 0.26.0, once a session has read private data (a key, an agent's login, the whole environment) **and** untrusted content (a page, an MCP result, `gh issue view`), every call that can send data out needs review, rule `lethal-trifecta`, to an allowed host and `git push` too. A send after the session packed files from outside the project, or copied private data into a file, needs review too (`staging-egress`). [Private data, untrusted content and a way out](/docs/lethal-trifecta/).
 
 Taint knows that untrusted content came in; [injected input](/docs/injected-input/) (from 0.16.0) also knows what it said: a later command or write that uses a host, path or command the page or tool result named needs review, with the source named.
 
@@ -83,6 +85,21 @@ taint:
 ```
 
 `protected_writes` only extends the built-in list; `openmoat policy lint` rejects a `!` exclusion. The built-in list is in [POLICY.md §4.1](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#41-session-taint).
+
+## Across a policy change
+
+New in 0.27.0. After `openmoat policy upgrade`, an edited policy, a new pack or an OpenMoat upgrade, a long session keeps working. Before, the next call read the whole session again under the new policy, and in a long session that could run out of time on every call, so each one was denied (`kernel-error`) until the session was abandoned.
+
+- **The earlier taint is carried forward.** The next call reads on from what the session was already found exposed to, and classifies only the calls recorded since, under the new policy.
+- **Never looser than before.** A change that loosens the policy keeps the earlier taint until the new policy's own reading catches up: more reviews for a while, never fewer.
+- **Claude Code catches up in the background**, from its after-call hook, within a call or a few. Agents without an after-call hook stay on the carried taint for the rest of the session; a new session starts under the new policy.
+- **Until then, a call recorded before the change is judged as the earlier policy classified it.** If the new policy would taint an earlier call the old one did not, later calls get that taint once the catch-up reaches it.
+
+The design: [ADR-121](https://github.com/crocodile-labs/openmoat/blob/main/docs/adr/ADR-121-carry-session-taint-across-policy-changes.md).
+
+## Data labels by source
+
+New in 0.28.0, preview. The taint also keeps where the data came from (`web`, `mcp:<server>`, `secret`, `private`, `external`, …), and every later call that can send data out carries an `@data-flow <label> <sink> <target>` atom that deny and review rules name, so a result the model reworded still counts. After `openmoat policy upgrade`, the default `data-flow` review holds an MCP tool that acts after another MCP server's result. How to try it and write your own flows: [Data labels by source](/docs/session-taint/data-labels/).
 
 ## Limits
 

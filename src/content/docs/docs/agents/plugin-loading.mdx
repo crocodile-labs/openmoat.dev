@@ -20,7 +20,7 @@ goose also runs OpenMoat from a plugin, but its plugin is a `hooks.json` file wi
 
 ## What it does
 
-OpenMoat's plugin runs `openmoat guard --heartbeat --host <id>` as the agent loads it. That records the time in `loaded/<id>.json` in OpenMoat's state directory: owner-only, holding the agent, the time and the OpenMoat release, nothing else. Under the agent's hook line, `openmoat status` and `openmoat doctor` then print one of:
+OpenMoat's plugin runs `openmoat guard --heartbeat --host <id>` as the agent loads it. That records the time in `loaded/<id>.json` in OpenMoat's state directory, readable by your account alone and holding the agent, the time and the OpenMoat release, nothing else. Under the agent's hook line, `openmoat status` and `openmoat doctor` then print one of:
 
 | Line | Means |
 |---|---|
@@ -57,5 +57,7 @@ You never run `openmoat guard --heartbeat` yourself; the plugins do. The default
 - **The report is information, not a check.** Nothing is decided from it. An agent that already runs unchecked could forge one, which only hides the note.
 - **A plugin that loaded once and stops loading** without its file or the agent's program changing (a Node update) shows as "loaded" with an old time. The line says "last report or call" with the time so you can judge.
 - **Inside `openmoat run`** the plugin cannot write its report; the run's decisions for the agent count instead.
+
+The agents that run a hook command instead get a check of their own since 0.25.0: [Is my agent still protected?](/docs/hook-liveness/)
 
 More in [Supported agents](/docs/agents/) and [Limits](/docs/limits/).

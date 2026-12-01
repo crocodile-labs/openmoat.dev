@@ -14,6 +14,8 @@ const tiles = rows.map((r) => ({
     ['Injected input', r.injected ?? '—'],
     ['Review of code it wrote', r.written ?? '—'],
     ['Hook run by the real agent', r.hookProven || 'preview on every OS'],
+    ['Says when it stops running the hook', r.liveness ?? '—'],
+    ['Sandboxed start', r.start ?? '—'],
   ] as [string, string][],
 }));
 ---
