@@ -3,6 +3,8 @@
 // need it, one command with its real output, how to change it, its limits, related pages.
 // Text props: `code` in backticks is shown as code, and [text](/docs/page/) is a link.
 // `out` must be real: a run of `openmoat policy check`, or output the docs show.
+// `demo` names a recording in public/demos/ (tools/record-demos/), shown under Try it.
+import Demo from './Demo.astro';
 interface Props {
   does: string;
   when?: [string, string][]; // [label, href] of the situation pages that use it
@@ -14,8 +16,11 @@ interface Props {
   limits: string;
   limitsHref?: string;
   related: [string, string][];
+  why?: string; // why it matters: the risk it addresses, in a sentence or two
+  demo?: string; // public/demos/<demo>.cast
+  demoCaption?: string; // what the demo shows and how it was made
 }
-const { does, when = [], whenText, cmd, out, outNote, change, limits, limitsHref = '#limits', related } = Astro.props;
+const { does, when = [], whenText, cmd, out, outNote, change, limits, limitsHref = '#limits', related, why, demo, demoCaption = '' } = Astro.props;
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const render = (s: string) =>
   escape(s)
@@ -24,6 +29,7 @@ const render = (s: string) =>
 ---
 <section class="ft not-content" aria-label="At a glance">
   <p class="ft-does" set:html={render(does)} />
+  {why && <p class="ft-why"><span class="ft-tag">Why it matters</span> <span set:html={render(why)} /></p>}
   <div class="ft-grid">
     <div class="ft-card">
       <p class="ft-tag">When you need it</p>
@@ -45,6 +51,7 @@ const render = (s: string) =>
       <p><span set:html={render(limits)} /> <a href={limitsHref}>All its limits</a></p>
     </div>
   </div>
+  {demo && <Demo name={demo} caption={demoCaption} />}
   <p class="ft-related"><span class="ft-tag">Related</span>{related.map(([label, href]) => <a href={href}>{label}</a>)}</p>
 </section>
 
@@ -61,6 +68,8 @@ const render = (s: string) =>
 <style>
   .ft { margin: 0 0 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
   .ft-does { margin: 0; font-size: 1.15rem; line-height: 1.6; color: var(--sl-color-white); }
+  .ft-why { margin: 0; line-height: 1.6; }
+  .ft-why .ft-tag { margin-right: 0.4rem; }
   .ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
   .ft-card { border: 1px solid var(--om-line); border-radius: 18px; background: var(--om-card); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; font-size: var(--sl-text-sm); }
   .ft-card p { margin: 0; }

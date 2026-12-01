@@ -1,0 +1,130 @@
+---
+// A terminal recording of a real `openmoat` run (public/demos/<name>.cast, made by
+// tools/record-demos/). It replays as text, with play and pause, in the site's terminal
+// colours. The text of the whole run is also in the page, under "Text of this demo", so
+// it can be read, searched and copied without JavaScript. A demo not recorded yet shows
+// the component's children instead (or nothing), and the build names it.
+import fs from 'node:fs';
+import path from 'node:path';
+import 'asciinema-player/dist/bundle/asciinema-player.css';
+
+interface Props {
+  name: string; // public/demos/<name>.cast
+  caption: string; // what it shows and how it was made; `code` and [text](/docs/…) work
+}
+const { name, caption } = Astro.props;
+const file = path.join(process.cwd(), 'public', 'demos', `${name}.cast`);
+const exists = fs.existsSync(file);
+if (!exists) console.warn(`[demo] not recorded yet: public/demos/${name}.cast (tools/record-demos/record.py --only ${name})`);
+const lines = exists ? fs.readFileSync(file, 'utf-8').trim().split('\n') : ['{}'];
+const header = JSON.parse(lines[0]);
+const events = lines.slice(1).map((l) => JSON.parse(l) as [number, string, string]);
+const seconds = Math.round(events.length ? events[events.length - 1][0] : 0);
+
+// The text of the run: output events joined, terminal escapes dropped, each line as it ended.
+const raw = events.filter((e) => e[1] === 'o').map((e) => e[2]).join('');
+const text = raw
+  .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
+  .replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '')
+  .replace(/\x1b[()][A-Za-z0-9]|\x1b[=>78]/g, '')
+  .replace(/\r\n/g, '\n')
+  .split('\n')
+  .map((l) => l.split('\r').filter((p) => p.length > 0).pop() ?? '')
+  .join('\n')
+  .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const render = (s: string) =>
+  escape(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(((?:\/|#|https:\/\/)[^)\s"]*)\)/g, '<a href="$2">$1</a>');
+const src = `/demos/${name}.cast`;
+---
+{exists ? (<figure class="demo not-content" data-src={src} data-cols={header.width} data-rows={header.height} data-end={seconds}>
+  <div class="demo-player" aria-label={`Terminal recording: ${header.title ?? name}, ${seconds} seconds`}></div>
+  <figcaption>
+    <span class="demo-tag">Demo · {seconds} s</span>
+    <span set:html={render(caption)} />
+  </figcaption>
+  <details class="demo-text">
+    <summary>Text of this demo</summary>
+    <pre>{text}</pre>
+    <p><a href={src} download>Download the recording</a> (asciicast v2; play it with <code>asciinema play</code>)</p>
+  </details>
+</figure>) : <slot />}
+
+<script>
+  import * as AsciinemaPlayer from 'asciinema-player';
+
+  const start = (fig: HTMLElement) => {
+    if (fig.dataset.ready) return;
+    fig.dataset.ready = '1';
+    const el = fig.querySelector<HTMLElement>('.demo-player');
+    if (!el) return;
+    AsciinemaPlayer.create(fig.dataset.src!, el, {
+      cols: Number(fig.dataset.cols),
+      rows: Number(fig.dataset.rows),
+      theme: 'openmoat',
+      fit: 'width',
+      idleTimeLimit: 2,
+      controls: true,
+      preload: true,
+      poster: `npt:${fig.dataset.end}`,
+      terminalFontFamily: "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+      terminalLineHeight: 1.3,
+    });
+  };
+
+  const figs = document.querySelectorAll<HTMLElement>('figure.demo');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          start(e.target as HTMLElement);
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '200px' });
+    figs.forEach((f) => io.observe(f));
+  } else {
+    figs.forEach(start);
+  }
+</script>
+
+<style is:global>
+  /* The site's terminal colours: dark in both themes, as every code block on the site. */
+  .asciinema-player-theme-openmoat {
+    --term-color-foreground: #dfe9e3;
+    --term-color-background: #13201a;
+    --term-color-0: #13201a;
+    --term-color-1: #f2777a;
+    --term-color-2: #7fe3b8;
+    --term-color-3: #f0c674;
+    --term-color-4: #8ab4f8;
+    --term-color-5: #d6a6f5;
+    --term-color-6: #8fd5d0;
+    --term-color-7: #dfe9e3;
+    --term-color-8: #8fa69a;
+    --term-color-9: #ff9a9c;
+    --term-color-10: #a5f0cf;
+    --term-color-11: #f6d891;
+    --term-color-12: #a9c7fb;
+    --term-color-13: #e3c0f8;
+    --term-color-14: #b0e5e1;
+    --term-color-15: #ffffff;
+  }
+</style>
+
+<style>
+  .demo { margin: 1.25rem 0 1.75rem; padding: 0.75rem; border: 1px solid var(--om-line, #e6dfd0); border-radius: 18px; background: var(--om-card, #fffdf8); display: flex; flex-direction: column; gap: 0.6rem; }
+  .demo-player { border-radius: 12px; overflow: hidden; background: #13201a; min-height: 120px; }
+  .demo-player :global(.ap-wrapper) { border-radius: 12px; }
+  figcaption { font-size: 0.85rem; line-height: 1.5; color: var(--sl-color-gray-2, #5b6660); display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: baseline; padding: 0 0.25rem; }
+  .demo-tag { font-family: var(--sl-font-mono, ui-monospace, monospace); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; color: var(--sl-color-accent-high, #1f7a4f); }
+  .demo-text { padding: 0 0.25rem; font-size: 0.85rem; }
+  .demo-text summary { cursor: pointer; color: var(--sl-color-gray-2, #5b6660); }
+  .demo-text pre { margin: 0.5rem 0; background: #13201a; color: #dfe9e3; border-radius: 12px; padding: 0.8rem 0.9rem; font-family: var(--sl-font-mono, ui-monospace, monospace); font-size: 0.78rem; line-height: 1.55; overflow-x: auto; white-space: pre; max-height: 28rem; }
+  .demo-text p { margin: 0; }
+</style>
