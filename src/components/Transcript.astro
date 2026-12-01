@@ -1,7 +1,7 @@
 ---
 // A short terminal story (src/data/transcripts.ts): a window with a title bar whose
 // lines appear one by one when it scrolls into view, each decision with its glyph and
-// colour. "Play again" replays it. With reduced motion, or without JavaScript, every
+// colour, once. With reduced motion, or without JavaScript, every
 // line shows at once.
 import { transcripts, type Kind } from '../data/transcripts';
 
@@ -15,7 +15,6 @@ const glyph: Record<Kind, string> = { cmd: '$', ask: '›', allow: '✓', deny: 
   <div class="tx-bar">
     <span class="tx-dot r" aria-hidden="true"></span><span class="tx-dot y" aria-hidden="true"></span><span class="tx-dot g" aria-hidden="true"></span>
     <span class="tx-title">{story.title}</span>
-    <button type="button" class="tx-replay" hidden>Play again</button>
   </div>
   <ol class="tx-lines">
     {story.lines.map((l, i) => (
@@ -33,10 +32,9 @@ const glyph: Record<Kind, string> = { cmd: '$', ask: '›', allow: '✓', deny: 
   .tx-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   .tx-dot { width: 11px; height: 11px; border-radius: 50%; }
   .tx-dot.r { background: #ff5f57; } .tx-dot.y { background: #febc2e; } .tx-dot.g { background: #28c840; }
-  .tx-title { margin-left: 8px; font-size: 12px; color: #9fb2a8; font-style: italic; }
-  .tx-replay { margin-left: auto; font: inherit; font-size: 12px; color: #cfe0d6; background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
-  .tx-replay:hover { background: rgba(255, 255, 255, 0.16); }
-  .tx-lines { list-style: none; margin: 0; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.45; min-height: 280px; }
+  .tx-bar { position: relative; }
+  .tx-title { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-size: 12px; color: #9fb2a8; font-style: italic; letter-spacing: 0.02em; }
+  .tx-lines { list-style: none; margin: 0; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.45; }
   .tx-l { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; }
   .tx-l .t { overflow-wrap: anywhere; }
   .tag { font-size: 11.5px; color: #9fb2a8; white-space: nowrap; }
@@ -63,12 +61,7 @@ const glyph: Record<Kind, string> = { cmd: '$', ask: '›', allow: '✓', deny: 
 <script>
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const fig of document.querySelectorAll<HTMLElement>('[data-tx]')) {
-    const replay = fig.querySelector<HTMLButtonElement>('.tx-replay');
-    const play = () => {
-      fig.classList.remove('play');
-      void fig.offsetWidth;
-      fig.classList.add('play');
-    };
+    const play = () => fig.classList.add('play');
     if (!reduce && 'IntersectionObserver' in window) {
       // Hidden until it scrolls into view; the animation then shows each line in turn
       // (an animation's values win over these inline ones).
@@ -77,7 +70,6 @@ const glyph: Record<Kind, string> = { cmd: '$', ask: '›', allow: '✓', deny: 
         if (entries.some((e) => e.isIntersecting)) { play(); seen.disconnect(); }
       }, { threshold: 0.35 });
       seen.observe(fig);
-      if (replay) { replay.hidden = false; replay.addEventListener('click', play); }
     }
   }
 </script>
