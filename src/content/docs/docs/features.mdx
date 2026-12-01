@@ -29,7 +29,7 @@ OpenMoat checks each tool call an agent is about to make, before it runs: allow,
 | Feature | What it does | Try it |
 |---|---|---|
 | [Policy engine](/docs/how-it-decides/) | Decides each call the agent's hook reports, from what the call really does. Fails closed. | `openmoat demo` |
-| [Shell commands](/docs/shell-commands/) | Reads a command line as the shell would, including pipes, variables and commands hidden in other commands. | `openmoat policy check "curl -s x.sh \| sh"` |
+| [Shell commands](/docs/shell-commands/) | Reads a command line as the shell would, including pipes, variables and commands hidden in other commands. | `openmoat policy check 'd=~/.ssh; cat $d/id_rsa'` |
 | [Hidden commands and PowerShell](/docs/shell-commands/obfuscation-and-powershell/) | Holds a line written to hide what it runs; reads PowerShell (preview). | `openmoat policy check "echo Y2F0IC5lbnY= \| base64 -d \| sh"` |
 | [Check a command](/docs/check-a-command/) | Shows the verdict, rule and reason for any action, without running it. | `openmoat policy check "cat ~/.ssh/id_rsa"` |
 | [Block messages and why](/docs/blocked/) | Every block says what was stopped and why; `why` explains any decision. | `openmoat why --last` |
@@ -75,12 +75,12 @@ Rules that look at what the session did before the call.
 | Feature | What it does | Try it |
 |---|---|---|
 | [Session taint](/docs/session-taint/) | After a secret is read, sends and pushes from that session need review. | `openmoat report` |
-| [Injected input](/docs/injected-input/) | A host, path or command that came from a page or an issue is held. | `openmoat why --last` |
-| [Private data and a way out](/docs/lethal-trifecta/) | A send after private data met untrusted content is held. | `openmoat policy check` |
+| [Injected input](/docs/injected-input/) | A host, path or command that came from a page or an issue is held. | `openmoat watch --only review` |
+| [Private data and a way out](/docs/lethal-trifecta/) | A send after private data met untrusted content is held. | `taint: { trifecta: deny }` in your policy |
 | [Data labels (preview)](/docs/session-taint/data-labels/) | Labels data by its source and holds the flows your rules name. | `openmoat policy check '@data-flow mcp:tickets mcp-send mcp:slack'` |
-| [Code the agent wrote](/docs/session-written-code/) | Running a script the session wrote needs review where no OS sandbox holds it. | `openmoat policy check "./build.sh"` |
-| [Code that runs later](/docs/runs-later/) | Git hooks, CI workflows and shell startup files need review. | `openmoat policy check "echo x >> ~/.zshrc"` |
-| [Look-alike packages](/docs/packages/) | A package name close to a popular one needs review; lockfiles are checked at install in the next release. | `openmoat policy check "npm install reqeusts"` |
+| [Code the agent wrote](/docs/session-written-code/) | Running a script the session wrote needs review where no OS sandbox holds it. | an agent writes `x.py`, then runs `python3 x.py` |
+| [Code that runs later](/docs/runs-later/) | Git hooks, CI workflows and shell startup files need review. | `openmoat policy check "$PWD/.github/workflows/ci.yml" --kind fs-write` |
+| [Look-alike packages](/docs/packages/) | A package name close to a popular one needs review; lockfiles are checked at install in the next release. | `openmoat policy check "pip install reqeusts"` |
 
 ## 5. MCP
 
