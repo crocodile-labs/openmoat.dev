@@ -1,0 +1,83 @@
+---
+// A short terminal story (src/data/transcripts.ts): a window with a title bar whose
+// lines appear one by one when it scrolls into view, each decision with its glyph and
+// colour. "Play again" replays it. With reduced motion, or without JavaScript, every
+// line shows at once.
+import { transcripts, type Kind } from '../data/transcripts';
+
+interface Props { name: string }
+const { name } = Astro.props;
+const story = transcripts[name];
+if (!story) throw new Error(`no transcript named ${name} in src/data/transcripts.ts`);
+const glyph: Record<Kind, string> = { cmd: '$', ask: '›', allow: '✓', deny: '✕', review: '?', info: '·', sub: '', done: '■' };
+---
+<figure class="tx" data-tx aria-label={`Terminal: ${story.title}`}>
+  <div class="tx-bar">
+    <span class="tx-dot r" aria-hidden="true"></span><span class="tx-dot y" aria-hidden="true"></span><span class="tx-dot g" aria-hidden="true"></span>
+    <span class="tx-title">{story.title}</span>
+    <button type="button" class="tx-replay" hidden>Play again</button>
+  </div>
+  <ol class="tx-lines">
+    {story.lines.map((l, i) => (
+      <li class={`tx-l k-${l.k}`} style={`--i:${i}`}>
+        <span class="g" aria-hidden="true">{glyph[l.k]}</span>
+        <span class="t">{l.t}</span>
+        {l.tag && <span class="tag">{l.tag}</span>}
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .tx { margin: 0; background: var(--term, #13201a); color: var(--t-fg, #e4ece7); border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(19, 32, 26, 0.18); font-family: var(--mono, ui-monospace, monospace); }
+  .tx-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  .tx-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .tx-dot.r { background: #ff5f57; } .tx-dot.y { background: #febc2e; } .tx-dot.g { background: #28c840; }
+  .tx-title { margin-left: 8px; font-size: 12px; color: #9fb2a8; font-style: italic; }
+  .tx-replay { margin-left: auto; font: inherit; font-size: 12px; color: #cfe0d6; background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .tx-replay:hover { background: rgba(255, 255, 255, 0.16); }
+  .tx-lines { list-style: none; margin: 0; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; line-height: 1.45; min-height: 280px; }
+  .tx-l { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline; }
+  .tx-l .t { overflow-wrap: anywhere; }
+  .tag { font-size: 11.5px; color: #9fb2a8; white-space: nowrap; }
+  .g { font-weight: 700; text-align: center; }
+  .k-cmd .g, .k-cmd .t { color: #e4ece7; } .k-cmd .g { color: var(--t-allow, #5fd38d); }
+  .k-ask .g { color: #9cc3ff; } .k-ask .t { color: #cfe0ff; }
+  .k-allow .g { color: var(--t-allow, #5fd38d); } .k-allow .tag { color: var(--t-allow, #5fd38d); }
+  .k-deny .g { color: var(--t-deny, #ff7a7a); } .k-deny .tag { color: var(--t-deny, #ff7a7a); }
+  .k-review .g { color: var(--t-review, #f5c451); } .k-review .tag { color: var(--t-review, #f5c451); }
+  .k-info .g, .k-info .t { color: #cfdcd5; }
+  .k-sub { padding-left: 1.4em; } .k-sub .t { color: #9fb2a8; font-size: 12.5px; }
+  .k-done { margin-top: 6px; } .k-done .g, .k-done .t { color: #e4ece7; font-weight: 600; }
+  @media (max-width: 520px) {
+    .tx-lines { font-size: 12px; padding: 14px; min-height: 0; }
+    .tx-l { grid-template-columns: 1.2em minmax(0, 1fr); }
+    .tag { grid-column: 2; white-space: normal; }
+  }
+  /* playing: each line fades in after the one before */
+  .tx.play .tx-l { opacity: 0; transform: translateY(4px); animation: tx-in 0.35s ease-out forwards; animation-delay: calc(var(--i) * 0.55s + 0.2s); }
+  @keyframes tx-in { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .tx.play .tx-l { animation: none; opacity: 1; transform: none; } }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-tx]')) {
+    const replay = fig.querySelector<HTMLButtonElement>('.tx-replay');
+    const play = () => {
+      fig.classList.remove('play');
+      void fig.offsetWidth;
+      fig.classList.add('play');
+    };
+    if (!reduce && 'IntersectionObserver' in window) {
+      // Hidden until it scrolls into view; the animation then shows each line in turn
+      // (an animation's values win over these inline ones).
+      fig.querySelectorAll<HTMLElement>('.tx-l').forEach((l) => (l.style.opacity = '0'));
+      const seen = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { play(); seen.disconnect(); }
+      }, { threshold: 0.35 });
+      seen.observe(fig);
+      if (replay) { replay.hidden = false; replay.addEventListener('click', play); }
+    }
+  }
+</script>

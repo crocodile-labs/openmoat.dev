@@ -5,7 +5,7 @@
 // Release checklist: the NEW line below (its link and text) and the footer's version.
 import Page from '../layouts/Page.astro';
 import MoatMark from '../components/MoatMark.astro';
-import Demo from '../components/Demo.astro';
+import Transcript from '../components/Transcript.astro';
 import { agents as logos } from '../data/logos';
 import { agents as supported, agentList } from '../data/agents';
 import { scenes, checks, feed, feedAgents, injectedAgents, still as stillSet } from '../data/scenes';
@@ -166,7 +166,7 @@ const os = [
     <div class="center">
       <p class="kicker">What it does</p>
       <h2 id="features-title" class="display h2">See each one work</h2>
-      <p class="sub">Every recording is a real run of OpenMoat. Press play.</p>
+      <p class="sub">OpenMoat’s verdicts, rules and messages are its real ones; what the agent is asked is an example.</p>
     </div>
     <ol class="feature-rows">
       {features.map((f, i) => (
@@ -178,11 +178,11 @@ const os = [
             <code>{f.cmd}</code>
             <a class="more" href={f.href}>How it works →</a>
           </div>
-          <div class="feature-demo"><Demo name={f.demo} caption={f.caption} /></div>
+          <div class="feature-demo"><Transcript name={f.demo} /></div>
         </li>
       ))}
     </ol>
-    <p class="small center-text"><a href="/docs/demos/">Every feature, recorded</a> · <a href="/docs/features/">All features</a></p>
+    <p class="small center-text"><a href="/docs/demos/">The full, unedited runs</a> · <a href="/docs/features/">All features</a></p>
   </section>
 
   <section id="break" class="wrap">
@@ -491,6 +491,7 @@ const os = [
   .features .sub { margin: 0; font-size: 17px; color: var(--muted); }
   .feature-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 64px; }
   .feature-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+  .feature-row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .feature-row.flip .feature-text { order: 2; }
   .feature-text { display: flex; flex-direction: column; gap: 12px; }
   .feature-text .num { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--t-allow); }
@@ -531,7 +532,7 @@ const os = [
 
   @media (max-width: 860px) {
     .three { grid-template-columns: 1fr; }
-    .feature-row { grid-template-columns: 1fr; gap: 20px; }
+    .feature-row, .feature-row.flip { grid-template-columns: 1fr; gap: 20px; }
     .feature-row.flip .feature-text { order: 0; }
     .feature-text h3 { font-size: 24px; }
     .card3 { min-height: 0; }
