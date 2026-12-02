@@ -295,4 +295,16 @@ export const transcripts: Record<string, Transcript> = {
       { k: 'done', t: 'every decision on the record, in a hash-chained log' },
     ],
   },
+  'audit-checkpoint': {
+    title: 'openmoat · audit checkpoint',
+    lines: [
+      { k: 'cmd', t: 'openmoat audit checkpoint' },
+      { k: 'allow', t: 'signed a checkpoint of 2 chained events', tag: '✔ signed' },
+      { k: 'sub', t: 'public key  openmoat.dev/audit/ae960121580834dc+6c2f3adf+…' },
+      { k: 'info', t: 'nothing was sent anywhere: keep the checkpoint and the public key off this machine' },
+      { k: 'cmd', t: 'openmoat audit verify --checkpoint ~/.moat/checkpoints/*.txt --pubkey audit.pub' },
+      { k: 'allow', t: 'the first 2 chained events are as the checkpoint states', tag: '✔ signature verified' },
+      { k: 'done', t: 'a rewritten log no longer matches the checkpoint you kept' },
+    ],
+  },
 };
