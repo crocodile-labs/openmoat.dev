@@ -1,0 +1,37 @@
+---
+// The home page's footer. Release checklist: the version in the last line.
+---
+<footer class="ftr">
+  <div class="wrap top">
+    <div class="about">
+      <span class="name"><img src="/assets/logo.svg" width="30" height="30" alt="" />OpenMoat</span>
+      <p>Checks each tool call your AI coding agents make, before it runs, against one policy on your machine. Open source.</p>
+    </div>
+    <nav class="cols" aria-label="Footer">
+      <div><h2>Product</h2><a href="/get-started/">Get started</a><a href="/where-to-use-it/">Where to use it</a><a href="/docs/supported-features/">Supported features</a><a href="/r/">Every rule</a><a href="/docs/demos/">Demos</a></div>
+      <div><h2>Docs</h2><a href="/docs/quickstart/">Quick start</a><a href="/docs/blocked/">Something was blocked</a><a href="/docs/allow-reference/">Allow something</a><a href="/docs/benchmarks/">Benchmarks</a><a href="/docs/limits/">Limits</a></div>
+      <div><h2>Project</h2><a href="https://github.com/crocodile-labs/openmoat">GitHub</a><a href="https://github.com/crocodile-labs/openmoat/releases">Releases</a><a href="https://github.com/crocodile-labs/openmoat/blob/main/CHANGELOG.md">Changelog</a><a href="/blog/">Blog</a><a href="https://github.com/crocodile-labs/openmoat/blob/main/SECURITY.md">Report a bypass</a></div>
+      <div><h2>Community</h2><a href="https://www.reddit.com/r/openmoat/">r/openmoat</a><a href="https://github.com/crocodile-labs/openmoat/issues">Issues</a><a href="https://github.com/crocodile-labs/openmoat/blob/main/CONTRIBUTING.md">Contributing</a><a href="/docs/break-openmoat/">Break OpenMoat</a></div>
+    </nav>
+  </div>
+  <div class="wrap bottom">
+    <span>© 2026 Crocodile Labs · MIT or Apache-2.0</span>
+    <span>No tracking, no cookies · v0.31.0</span>
+  </div>
+</footer>
+
+<style>
+  .ftr { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .top { padding-top: 56px; padding-bottom: 32px; display: flex; flex-wrap: wrap; gap: 40px; }
+  .about { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
+  .name { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 19px; letter-spacing: -0.03em; }
+  .name img { border-radius: 50%; }
+  .about p { margin: 0; color: var(--muted); font-size: 14px; max-width: 320px; }
+  .cols { flex: 3 1 560px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; font-size: 14px; }
+  .cols div { display: flex; flex-direction: column; gap: 10px; }
+  .cols h2 { margin: 0 0 2px; font: 600 12px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+  .cols a { color: var(--muted); text-decoration: none; }
+  .cols a:hover { color: var(--ink); text-decoration: underline; }
+  .bottom { padding-top: 18px; padding-bottom: 28px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
+  @media (max-width: 720px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
