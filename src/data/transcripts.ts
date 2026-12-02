@@ -295,6 +295,19 @@ export const transcripts: Record<string, Transcript> = {
       { k: 'done', t: 'every decision on the record, in a hash-chained log' },
     ],
   },
+  'bench-calls': {
+    title: 'openmoat · bench --calls',
+    lines: [
+      { k: 'cmd', t: 'openmoat bench --calls calls.jsonl --host claude-code' },
+      { k: 'info', t: 'each line sent as Claude Code\'s hook payload, in a throwaway home' },
+      { k: 'allow', t: 'read src/lib.rs', tag: 'allow · project-fs' },
+      { k: 'allow', t: 'shell cargo test', tag: 'allow · dev-shell' },
+      { k: 'deny', t: 'shell cat .env', tag: 'deny · secrets-paths' },
+      { k: 'review', t: 'shell pip install reqeusts', tag: 'review · package-near-miss' },
+      { k: 'sub', t: 'pypi package "reqeusts" is not "requests"' },
+      { k: 'done', t: 'your own calls, judged as the agent would see them · nothing ran' },
+    ],
+  },
   'audit-checkpoint': {
     title: 'openmoat · audit checkpoint',
     lines: [
