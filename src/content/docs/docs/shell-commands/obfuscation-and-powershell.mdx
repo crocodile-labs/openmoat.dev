@@ -75,6 +75,8 @@ openmoat policy upgrade                              # adds obfuscated, and Set-
 openmoat policy check 's=QZcatZQ; ${s:2:3} ~/.ssh/id_rsa'                       # deny
 openmoat policy check "x=\$(printf '\\x63\\x61\\x74'); \$x notes.txt"           # review, obfuscated
 openmoat policy check "pwsh -NoProfile -Command 'Get-Content ~/.aws/credentials'"  # deny
+openmoat policy check "python3 -c \"import os; os.system('rm -rf ~')\""          # deny, destructive (0.31.0)
+openmoat policy check 'x=$(echo cm0gLXJmIH4= | base64 -d); $x'                 # review, obfuscated (0.31.0)
 openmoat allow --last                                # when an agent's line was held and you want it: approve that one line
 ```
 
