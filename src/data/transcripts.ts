@@ -295,4 +295,29 @@ export const transcripts: Record<string, Transcript> = {
       { k: 'done', t: 'every decision on the record, in a hash-chained log' },
     ],
   },
+  'bench-calls': {
+    title: 'openmoat · bench --calls',
+    lines: [
+      { k: 'cmd', t: 'openmoat bench --calls calls.jsonl --host claude-code' },
+      { k: 'info', t: 'each line sent as Claude Code\'s hook payload, in a throwaway home' },
+      { k: 'allow', t: 'read src/lib.rs', tag: 'allow · project-fs' },
+      { k: 'allow', t: 'shell cargo test', tag: 'allow · dev-shell' },
+      { k: 'deny', t: 'shell cat .env', tag: 'deny · secrets-paths' },
+      { k: 'review', t: 'shell pip install reqeusts', tag: 'review · package-near-miss' },
+      { k: 'sub', t: 'pypi package "reqeusts" is not "requests"' },
+      { k: 'done', t: 'your own calls, judged as the agent would see them · nothing ran' },
+    ],
+  },
+  'audit-checkpoint': {
+    title: 'openmoat · audit checkpoint',
+    lines: [
+      { k: 'cmd', t: 'openmoat audit checkpoint' },
+      { k: 'allow', t: 'signed a checkpoint of 2 chained events', tag: '✔ signed' },
+      { k: 'sub', t: 'public key  openmoat.dev/audit/ae960121580834dc+6c2f3adf+…' },
+      { k: 'info', t: 'nothing was sent anywhere: keep the checkpoint and the public key off this machine' },
+      { k: 'cmd', t: 'openmoat audit verify --checkpoint ~/.moat/checkpoints/*.txt --pubkey audit.pub' },
+      { k: 'allow', t: 'the first 2 chained events are as the checkpoint states', tag: '✔ signature verified' },
+      { k: 'done', t: 'a rewritten log no longer matches the checkpoint you kept' },
+    ],
+  },
 };

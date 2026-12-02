@@ -72,8 +72,8 @@ The sandboxed-start shim confines `openclaw gateway` alone. Every other `opencla
 
 ## Limits
 
-- **Confining stays your choice.** `init` asks per agent with the default no (in the next release, yes for goose and GitHub Copilot CLI on Linux and macOS and for Gemini CLI on Linux, where the real agents passed OpenMoat's weekly run under `openmoat run`); until you confine an agent, its row says `protection 0/100`.
-- **The `openmoat run` commands are proved with a stand-in program, not the real agent.** A directory an agent writes that its documentation does not name shows up as a refused write; add it with another `--write`.
+- **Confining stays your choice.** `init` asks per agent with the default no (since 0.31.0, yes for goose and GitHub Copilot CLI on Linux and macOS and for Gemini CLI on Linux, where the real agents passed OpenMoat's weekly run under `openmoat run`); Antigravity CLI, the Cline CLI and OpenCode are not offered `openmoat run` since 0.31.0, with the reason in `openmoat status`; until you confine an agent, its row says `protection 0/100`.
+- **Most `openmoat run` commands are proved with a stand-in program, not the real agent.** Since 0.31.0 the weekly job also runs the real goose and GitHub Copilot CLI (Linux, macOS) and Gemini CLI (Linux) under `openmoat run`, and checks that a decoy key outside the project could not be read; the other agents have not passed that run yet. A directory an agent writes that its documentation does not name shows up as a refused write; add it with another `--write`.
 - **OpenClaw: the Gateway only, preview.** Its browser tool's own control port is not granted, so the browser tool does not start in the sandbox, and a Gateway installed as a launchd or systemd service does not go through the shim. Linux without a network namespace, macOS and Windows refuse `--listen`.
 
 The full reference: [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#how-each-agent-is-protected) and [SANDBOX.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/SANDBOX.md#openclaw-under-openmoat-run). More in [Limits](/docs/limits/).

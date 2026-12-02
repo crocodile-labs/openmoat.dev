@@ -33,11 +33,9 @@ The hook decides each call, but an allowed `npm test` can run any code. So OpenM
 | `openmoat run` (Isolated) | `openmoat run -- <agent>` on Linux where bubblewrap works (the default from 0.20.0); `--isolate` refuses without it | As above; the agent sees only the project, the read roots, its executable, the `--write` paths and an empty temp directory | Linux, with bubblewrap |
 | `openmoat run` on Windows (preview) | `openmoat run -- <agent>` on native Windows; `openmoat agent-account setup` once, from an administrator terminal, to hold reads and the network too (from 0.28.0) | Writes outside the project and the agent's processes; as the agent account also the reads your policy denies in your profile and every connection but the one to the proxy | Native Windows ([openmoat run on Windows](/docs/sandboxes/windows/)) |
 
-### The microVM tier: designed, not built
+### The VM tier: a preview on macOS
 
-A fourth tier, the agent on a kernel of its own in a lightweight virtual machine, is a design only (ADR-128). `openmoat run --vm -- <agent>` refuses on every system (exit 64) and starts nothing; it never falls back to another tier. The refusal names the VM monitor this system would use (Apple Virtualization.framework on macOS, KVM on Linux) or why it has none, and the tier's score, 0 of 100. Use `openmoat run -- <agent>` for the tiers above ([SANDBOX.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/SANDBOX.md#the-microvm-tier-design)).
-
-**In the next release**, on macOS, `--vm` and `--isolate` start the agent in a Linux guest of Apple's Virtualization framework, as a preview, from an image you build and pin; Linux and Windows still refuse `--vm` ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)).
+A fourth tier puts the agent on a Linux kernel of its own, in a virtual machine (a whole computer your machine's hypervisor emulates). From 0.31.0, on macOS, `openmoat run --isolate -- <agent>` (or `--vm`) starts the agent in a Linux guest of Apple's Virtualization framework, as a preview, from a kernel and image you build and pin in your policy (`sandbox.vm`) ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)). On Linux, `--vm` still refuses (exit 64) and names what it would use; on Windows, both refuse. The tier never falls back to another one: where the guest cannot start, the run refuses and says why ([SANDBOX.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/SANDBOX.md#the-vm-boundary)).
 
 
 What `openmoat init` writes:
@@ -66,7 +64,13 @@ Since 0.27.0:
 Since 0.28.0:
 
 - **Windows: the agent as its own account (preview).** After `openmoat agent-account setup`, once from an administrator terminal, `openmoat run` starts the agent as a local account of its own, so Windows also refuses the reads your policy denies in your profile and every connection but the one to the run's proxy; name lookups still leave the machine (a `dns` downgrade) ([openmoat run on Windows](/docs/sandboxes/windows/#run-the-agent-as-its-own-account-preview)).
-- **The microVM tier is a design**: `openmoat run --vm` refuses everywhere ([above](#the-microvm-tier-designed-not-built)).
+- **The microVM tier is a design**: `openmoat run --vm` refuses everywhere (a preview on macOS from 0.31.0, [above](#the-vm-tier-a-preview-on-macos)).
+
+Since 0.31.0:
+
+- **The VM tier on macOS (preview):** `openmoat run --isolate` or `--vm` starts the agent in a Linux guest ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)).
+- **Windows scores 95/100 at most:** name lookups still leave the machine through Windows' DNS Client service, so `sandbox.strict: true` and `require.run: full-boundary` refuse every Windows run ([openmoat run on Windows](/docs/sandboxes/windows/)).
+- **Folder names with glob characters** (`*`, `?`, `[`, `]`, `{`, `}`, `,`) in your home, the project or a moved agent folder get sandbox rules that name exactly that folder; where an agent's settings cannot name it, the grant is left out and reported, never widened.
 
 ## Example
 

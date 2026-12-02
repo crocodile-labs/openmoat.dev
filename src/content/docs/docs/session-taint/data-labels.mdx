@@ -7,7 +7,7 @@ sidebar:
 
 import FeatureTop from '../../../../components/FeatureTop.astro';
 
-New in 0.28.0, preview (ADR-126). The default `data-flow` rule comes with `openmoat policy upgrade`.
+New in 0.28.0, preview (ADR-126). The default `data-flow` rule, and from 0.31.0 the `data-egress` rules, come with `openmoat policy upgrade`.
 
 <FeatureTop
   does={"Other checks link a later call to an earlier result by its exact text, so a result the model rewords or summarises is not linked. Data labels go by source instead: once a session has read data from a web page, an MCP server, a secret or private data, every later call that can send data out carries that source's label, whatever words it uses. A rule names the flow it cares about, such as data from one MCP server reaching another server's tool that acts. The default `data-flow` review holds exactly that one."}
@@ -95,21 +95,32 @@ deny:
     shell: ["@data-flow secret mcp-send *"]
 ```
 
-## Default rules (next release)
+## Default rules: `data-egress` (from 0.31.0)
 
-In 0.30.0, labels hold a call only where a rule of yours names the flow, plus the one default `data-flow` review. **In the next release** the default policy has `data-egress` rules (ADR-140), each a review:
+Up to 0.30.0, labels held a call only where a rule of yours named the flow, plus the one default `data-flow` review. Since 0.31.0 the default policy also has `data-egress` (ADR-140), a review:
 
-- a send with a body (`curl -d`, `-F`, `-T`, `scp`, `gh gist create`) after the session read a web page, an MCP result or an issue's text;
-- a send with a body, or a publish, after the session read a secret or a private file;
+- a send with a body (`curl -d`, `-F`, `-T`, `scp`, `gh gist create`) after the session read content someone else may have written: a web page, an MCP result, an issue's text (label `external`);
+- a send with a body, or a publish, after the session read a secret or a private file (`secret`, `private`);
 - an MCP tool that acts after the session read a private file.
 
-A publish of files (`git push`, `npm publish`, `cargo publish`, …) carries a label only once the session wrote a file or a commit after the read. A file a labelled session wrote keeps its labels, so a later session that reads it, sends it or pushes the project that holds it is held the same way. A new sink word, `upload <host>`, names a send with a body.
+**Why:** what a session read stays in what its model writes, and a send with a body or a publish is how it leaves. A plain download sends only its URL, so it is not held by this rule.
+
+A new sink word, `upload <host>`, names a send with a body; the same call still carries its `network <host>` atom. A publish of files (`git push`, `npm publish`, `cargo publish`, …) carries a label only once the session wrote a file or a commit after the read, so a push that nothing the session read could be in is not held. A file a labelled session wrote keeps its labels, keyed by its content, so a later session that reads it, sends it or pushes the project that holds it is held the same way; the audit log's schema moves to version 14 for this (a `file_labels` table).
+
+**Try it**, after `openmoat policy upgrade` (which offers `data-egress` under "New protections", with no `--accept-widening`):
+
+```bash
+openmoat policy check '@data-flow secret upload example.com'     # review [data-egress]
+openmoat policy check '@data-flow external upload example.com'   # review [data-egress]
+```
+
+As above, `policy check` shows how the rule reads the atom a call would carry; in a session, the atom is there only after the read.
 
 ## Limits
 
-- **A preview.** The default policy names one flow; others need a rule of yours.
+- **A preview.** The default policy names the flows of `data-flow` and, from 0.31.0, `data-egress`; others need a rule of yours.
 - **A label reaches every later send of the session.** A hook sees calls and results, never which result the model used, so a chat post that never used the ticket is held too.
-- **Labels are per session.** A new session starts with none; only the record of files a tainted session wrote crosses sessions.
+- **Labels are per session.** A new session starts with none; only the labels of files a labelled session wrote cross sessions (from 0.31.0, keyed by the file's content).
 - **A tool that reads and sends in one call** is decided as one call, before anything it reads is labelled.
 - **Only `deny` and `review` rules count.** An allow rule cannot loosen a flow, and cannot express one either.
 

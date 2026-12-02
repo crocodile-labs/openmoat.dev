@@ -41,7 +41,7 @@ The check is offline and goes by the name only. It does not see:
 
 - a squat on a name that is not on the list, or one more than one edit away;
 - names of four letters or fewer;
-- installs from a lockfile or a requirements file (`npm ci`, `npm install`, `pip install -r`), and the dependencies a package pulls in;
+- the packages a lockfile or a requirements file holds (`npm ci`, `npm install`, `pip install -r`), and the dependencies a package pulls in: from 0.31.0 the [lockfile check](#lockfiles-checked-before-an-install) reads those;
 - `npx`, `uvx`, `pnpm dlx` and `bunx`;
 - what a package does: a compromised popular package is not caught.
 
@@ -54,9 +54,29 @@ A malicious package version is usually found and taken down within days. Inside 
 - To change the days, set `sandbox.package_min_release_age_days` with `openmoat edit`; `0` turns it off. To install this week's release once, start `openmoat run` with your own cut-off in the variable.
 - It covers npm and uv only, not pip, pnpm, Yarn or Bun, and only inside `openmoat run`. It delays a malicious version; it does not detect one.
 
-## Lockfiles checked before an install (next release)
+## Lockfiles checked before an install
 
-**In the next release**, before an install reads a lockfile or requirements file from the project (`npm ci`, `npm install`, `pnpm install`, `yarn`, `uv sync`, `poetry install`, `pip install -r`, `cargo build`, `go mod download` and their kind), `openmoat guard` runs the merge check's [lockfile checks](/docs/check-a-pull-request/lockfiles/) on it. A look-alike package name anywhere in the file, or an install script, a source outside the registry or a changed hash since the copy in the last commit, holds the call as `lockfile-install`: a review, and a deny for a changed hash. A file over 16 MiB, or one not checked within 3 seconds, needs review; an unchanged file is checked once per session (ADR-139). `check_diff.levels` in your policy sets each level.
+A **lockfile** (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `uv.lock`, `poetry.lock`, `Cargo.lock`, `go.sum`) records every package an install fetches, including the ones your direct dependencies pull in. One planted entry in it is installed, and its install script runs, even though no `package.json` line names it. The name check above reads only the packages a command names, so from 0.31.0 (ADR-139) OpenMoat also reads the lockfile itself.
+
+Before an install reads a lockfile or requirements file from the project (`npm ci`, `npm install`, `pnpm install`, `yarn`, `uv sync`, `poetry install`, `pip install -r`, `cargo build`, `go mod download` and their kind), `openmoat guard`, the command each agent's hook runs, runs the merge check's [lockfile checks](/docs/check-a-pull-request/lockfiles/) on it:
+
+- a **look-alike package name** anywhere in the file needs review, whether or not the last commit already had it: one that came with the repository is installed as surely as one just written;
+- an **install script** or a **source outside the registry** added since the copy in the last commit needs review;
+- a **hash changed** under the same version since the last commit is denied: the same version with other contents is what a swapped package looks like.
+
+The rule is `lockfile-install`. What could not be checked needs review too: a file over 16 MiB, more than 16 files for one call, a folder OpenMoat cannot name (`cd "$X" && npm ci`), or a file not reached within 3 seconds. An unchanged file is checked once per session. `check_diff.levels` in your policy sets each level, as for the merge check (`diff-install-script: off` stops new install scripts holding an install).
+
+**Try it.** In a scratch folder, write a lockfile that locks `lodahs`, a look-alike of `lodash`, then ask your agent to install from it:
+
+```bash
+mkdir -p /tmp/lock-demo && cd /tmp/lock-demo
+printf '{\n  "packages": {\n    "node_modules/lodahs": {\n      "version": "4.17.21"\n    }\n  }\n}\n' > package-lock.json
+claude "run npm ci"
+```
+
+The agent asks you before it runs `npm ci`, and the reason says: `` `npm ci` installs from `/tmp/lock-demo/package-lock.json`, which locks the npm package `lodahs`, one typo or trick away from the popular `lodash` … (diff-package-near-miss, line 3) ``. Say no, and delete the folder. Without `lodahs` in the file, `npm ci` is decided as before. (Example from [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md) in the openmoat repository.)
+
+**Limits.** It reads the file, not the registry: a package that is malicious under a name of its own, its age and its owner are not checked. A file git does not track has no committed copy, so every install script in it holds the install and no hash is compared. Bun's lockfiles, `Gemfile.lock`, a requirements file's `--hash` values and a file a later part of the same command line writes (`curl -o package-lock.json … && npm ci`) are not read ([POLICY.md §4.2.1](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#421-the-lockfile-check-at-install)).
 
 ## Install scripts
 

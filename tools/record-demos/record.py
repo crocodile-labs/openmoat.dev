@@ -383,7 +383,13 @@ def d_checkpoint(c):
     c.guard(claude_read(c, 'src/lib.rs'))
     c.guard(claude_bash(c, 'cat ~/.ssh/id_rsa'))
     s.run('openmoat audit checkpoint', after=2)
-    s.run('openmoat audit verify', after=3)
+    # The public key, as `openmoat doctor` shows it, kept in a file the way a person
+    # would keep it off the machine; --pubkey takes the key or a file that holds it.
+    key = re.search(r'openmoat\.dev/audit/[0-9a-f]+\+[0-9a-f]+\+\S+', s.hidden('openmoat doctor', check=False))
+    if not key:
+        raise SystemExit('audit-checkpoint: openmoat doctor showed no audit public key')
+    s.hidden(f"printf '%s\\n' '{key.group(0)}' > audit.pub")
+    s.run('openmoat audit verify --checkpoint ~/.moat/checkpoints/*.txt --pubkey audit.pub', after=3)
 
 
 @demo('audit-stats', 'openmoat audit stats')

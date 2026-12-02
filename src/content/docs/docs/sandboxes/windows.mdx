@@ -11,7 +11,7 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
 Since 0.26.0; earlier releases refuse `openmoat run` on native Windows. Both ways it starts are previews: no real agent has run under them yet.
 
 - **Without setup** (since 0.26.0), the agent runs as you, under a token that Windows checks on writes only. Writes outside the project and the agent's processes are held; reads and the network are not. Its [protection score](/docs/sandboxes/protection-score/) is 55 of 100.
-- **After `openmoat agent-account setup`** (since 0.28.0, once, from an administrator terminal), the agent runs as a local account of its own. Windows then also refuses its reads of the places your policy denies in your profile, and every connection but the one to the run's proxy. Name lookups still leave the machine (a `dns` downgrade, named in the run's record). The score is 100 of 100 with that downgrade named.
+- **After `openmoat agent-account setup`** (since 0.28.0, once, from an administrator terminal), the agent runs as a local account of its own. Windows then also refuses its reads of the places your policy denies in your profile, and every connection but the one to the run's proxy. Name lookups still leave the machine (a `dns` downgrade, named in the run's record). Since 0.31.0 the score is 95 of 100: the missing 5 are a score item of their own, `windows_dns`, because a lookup alone can carry data out in the name it asks for (ADR-135). 0.28.0 to 0.30.0 showed 100 of 100 with the downgrade named.
 
 <FeatureTop
   does={"On native Windows `openmoat run` starts the agent in a job object, so every process it starts ends with the run, and Windows refuses its writes outside the project. After `openmoat agent-account setup`, done once from an administrator terminal, it starts the agent as a local account made for agents: Windows then also refuses its reads of `~/.ssh`, other agents' logins and the other places your policy denies, and the Windows Filtering Platform (the network filter built into Windows) refuses every connection but the one to the run's proxy, whether or not a program honours `HTTP_PROXY`."}
@@ -40,7 +40,7 @@ openmoat agent-account setup       # creates openmoat-<you> and its network filt
 Then from any terminal, as before:
 
 ```powershell
-openmoat run --print-boundary -- claude   # agent_account, job_object, wfp_network, windows_read_deny; 100/100, network wfp_account, downgrade dns
+openmoat run --print-boundary -- claude   # agent_account, job_object, wfp_network, windows_read_deny; 95/100 (windows_dns missing), network wfp_account, downgrade dns
 openmoat run -- claude                    # "Windows preview tier, as the agent account (ADR-129)"
 openmoat run -- cmd /c type $HOME\.ssh\id_ed25519   # refused by Windows: Access is denied
 openmoat run -- curl.exe --noproxy * https://example.com   # refused by Windows: only the proxy is reachable
@@ -94,7 +94,7 @@ Windows checks a write twice under a write-restricted token: against your own ac
 ```powershell
 openmoat run --write $HOME\.claude -- claude          # the agent's .exe, not an npm .cmd shim
 openmoat run --print-boundary -- claude               # the plan: score 55/100, what is missing
-openmoat doctor                                       # protection  lightweight 55/100; missing: wfp_network (…); windows_read_deny (…)
+openmoat doctor                                       # protection  lightweight 55/100; missing: wfp_network (…); windows_dns (…); windows_read_deny (…)
 ```
 
 For the agents OpenMoat writes no sandbox for, `openmoat status` names the same `openmoat run` command on Windows as elsewhere ([Protection score and strict mode](/docs/sandboxes/protection-score/#hook-only-agents-in-openmoat-status)); start the agent's `.exe`, or `node` with the package's script, not an npm `.cmd` shim.
@@ -111,7 +111,14 @@ A hook the agent starts can read the state directory but not write the audit log
 
 - **A preview.** No real agent has run under either way yet.
 - **Without setup, reads are open and the network is advisory.** A command can read your keys, other agents' logins and OpenMoat's state; only the hook's read deny rules stand in the way. A program that ignores the proxy variables connects directly. `--netns=require` and `require.run: full-boundary` refuse to start, and `sandbox.strict: true` refuses such a run (55 of 100).
-- **With the account, name lookups leave the machine** through Windows' DNS Client service, so a name the agent looks up reaches the domain's name server (the `dns` downgrade).
+- **With the account, name lookups leave the machine** through Windows' DNS Client service, so a name the agent looks up reaches the domain's name server (the `dns` downgrade, and the missing `windows_dns` in the score). So since 0.31.0 no Windows run is whole: `sandbox.strict: true` and `require.run: full-boundary` refuse every Windows run, and the refusal names the ways out: run without them, or run the agent in WSL2 under Linux's tier, where no lookup leaves but through the proxy.
+
+```text
+$ openmoat run -- claude          # Windows, as the agent account, sandbox.strict: true
+openmoat: `sandbox.strict: true` in your policy: `openmoat run` starts only with every kernel feature of its protection score in force, and this run has 95/100; missing: windows_dns (name lookups leave the machine: …); nothing starts
+```
+
+(Output as SANDBOX.md in the openmoat repository shows it.)
 - **With the account, reads are refused for literal places in your profile only.** Globs, places made after the run started and places outside your profile (readable to any account through the system's own lists) stay the hook's; the run's report names them.
 - **Secrets in Windows Credential Manager** belong to you, not the account: an agent that keeps its login there signs in again.
 - **Programs of another local user** listening on the eight permitted ports are reachable to the account; the range is outside the ports common servers use.

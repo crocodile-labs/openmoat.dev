@@ -12,7 +12,7 @@ throwaway home, and OpenMoat denies agents `openmoat init`):
 
 ```bash
 # a release build of the version the site describes
-git -C ~/src/openmoat checkout v0.30.0
+git -C ~/src/openmoat checkout v0.31.0
 cargo build --release --manifest-path ~/src/openmoat/Cargo.toml -p openmoat
 
 python3 tools/record-demos/record.py --list            # the demos, in the order to record them
@@ -29,8 +29,7 @@ python3 tools/record-demos/record.py ... --only init,watch   # some of them
   folder or host name.
 - `run`, `secret`, `print-boundary` and `scrub-env` start `openmoat run`, which needs
   macOS 13 or later, or Linux.
-- `bench-calls` needs a binary built from main (the next release); the others record
-  the release you built.
+- `bench-calls` needs 0.31.0 or later; the others record the release you built.
 - Each run prints each demo's length; aim for 20 to 40 seconds.
 
 ## What a cast holds

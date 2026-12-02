@@ -1,6 +1,6 @@
 ---
 title: "Remote MCP servers through the gateway (preview)"
-description: "openmoat mcp login pins a remote (Streamable HTTP) MCP server's URL and keeps its token where agents cannot read it; openmoat mcp remote runs the same gateway as for stdio servers and adds the token itself, so the agent never holds it."
+description: "openmoat init and openmoat mcp wrap put OpenMoat's gateway, openmoat mcp remote, in place of a remote MCP server in the agent's files; openmoat mcp login pins its URL and signs you in with OAuth, keeping the token where agents cannot read it, so the agent never holds it."
 sidebar:
   label: "Remote servers (preview)"
   order: 5
@@ -8,15 +8,15 @@ sidebar:
 
 import FeatureTop from '../../../../components/FeatureTop.astro';
 
-New in 0.28.0, preview (ADR-127). Before, a remote server was checked by the hook alone: nothing pinned what it listed, and the agent held its token.
+New in 0.28.0, preview (ADR-127); since 0.31.0 `openmoat init` and `openmoat mcp wrap` put it in place for you, and `openmoat mcp login` signs you in with OAuth (ADR-137). Before 0.28.0, a remote server was checked by the hook alone: nothing pinned what it listed, and the agent held its token.
 
 <FeatureTop
-  does={"A remote MCP server is one the agent reaches over HTTP (Streamable HTTP, `https://…/mcp`) instead of starting it as a program. You name it once in your own terminal with `openmoat mcp login`: OpenMoat pins its URL and keeps its token in its own state directory, readable by you alone. The agent's configuration then starts `openmoat mcp remote`, the same gateway as for stdio servers (tools and identity pinned, every call held for the hook's decision, every result checked), which adds the token to each request itself. The agent never holds the token."}
+  does={"A remote MCP server is one the agent reaches over HTTP (Streamable HTTP, `https://…/mcp`, or the older HTTP+SSE transport) instead of starting it as a program. OpenMoat puts its gateway, `openmoat mcp remote`, in the server's place in the agent's own files: the same gateway as for stdio servers (tools and identity pinned, every call held for the hook's decision, every result checked). It pins the server's URL, keeps its token in OpenMoat's own state directory, readable by you alone, and adds the token to each request itself. The agent never holds the token."}
   when={[["MCP servers", "/docs/solutions/mcp-servers/"]]}
-  cmd={"openmoat mcp login linear --url https://mcp.linear.app/mcp"}
-  outNote={"In your own terminal: it names where the server's tokens come from, asks for the token (hidden; empty for a server without sign-in), asks `Pin it? [y/N]`, then prints the entry to put in the agent's MCP configuration."}
-  change={"`openmoat mcp login <server> --url <url> --forget` removes the pin and the token. `--no-token` pins a server without sign-in."}
-  limits={"It does not sign you in: you bring a token (an API key, or an access token the server's sign-in service issued). Streamable HTTP only, not the older HTTP+SSE transport. `openmoat mcp wrap` does not rewrite remote entries yet."}
+  cmd={"openmoat mcp wrap linear"}
+  outNote={"In your own terminal: shows the change to the agent's file (`d` for the diff), backs it up and pins the URL. Then `openmoat mcp login linear --url https://mcp.linear.app/mcp` signs you in through your browser."}
+  change={"`openmoat mcp unwrap <server>` puts the entry back as it was. `openmoat mcp login <server> --url <url> --forget` removes the pin and the token. `--token` types a token instead of signing in, `--no-token` pins a server without sign-in."}
+  limits={"Only servers in the agents' files that you let OpenMoat wrap go through it. goose's and Hermes Agent's YAML is not rewritten: OpenMoat names the keys to set by hand. No step-up sign-in for more scopes."}
   related={[["MCP pinning and proxy", "/docs/mcp-servers/"], ["The MCP gateway", "/docs/mcp-servers/gateway/"], ["Tool pinning", "/docs/mcp-servers/tool-pinning/"], ["Data between servers", "/docs/mcp-servers/cross-server/"], ["Token broker", "/docs/keep-tokens-safe/"]]}
 />
 
@@ -24,33 +24,48 @@ New in 0.28.0, preview (ADR-127). Before, a remote server was checked by the hoo
 
 ## What it does
 
+Two steps, both in your own terminal.
+
+**1. Put the gateway in the server's place.** Since 0.31.0, `openmoat init` asks about every remote server in the agents' own files, as it asks about stdio servers; `openmoat mcp wrap <server>` does it later. It shows the change (`d` for the diff), backs the file up, and pins the URL. The entry as it was, headers included, is kept where the agents cannot read it, and `openmoat mcp unwrap <server>` puts it back.
+
+```text
+· linear: the gateway does not send its headers on; if the server needs a sign-in, run `openmoat mcp login linear --url https://mcp.linear.app:443`
+✔ wrapped linear in ~/.claude.json
+```
+
+`{"type": "http", "url": "https://mcp.linear.app/mcp", "headers": {…}}` became `{"type": "stdio", "command": "/usr/local/bin/openmoat", "args": ["mcp", "remote", "--server", "linear", "--host", "claude-code", "--url", "https://mcp.linear.app/mcp"]}`. Each agent's own layout comes from its spec: Claude Code, Codex, Cursor, Gemini CLI, Qwen Code, GitHub Copilot CLI, Antigravity CLI, Cline, Crush, OpenClaw, OpenCode and pi are rewritten (Gemini CLI's `httpUrl` and `url`, Antigravity's `serverUrl`, OpenCode's `type: remote`, Codex's `url` in `config.toml`, and so on). goose and Hermes Agent keep theirs in YAML, which OpenMoat does not rewrite: it names the keys to set and remove.
+
+**Why:** before 0.31.0 you had to edit each agent's file yourself, so a remote server the agent already knew stayed outside the gateway, with its token in the agent's file.
+
+**2. Sign in.** `openmoat mcp login` reads where the server's tokens come from (RFC 9728, the standard way a server names the service that issues its tokens) and, since 0.31.0, signs you in there with OAuth and PKCE (the sign-in MCP's 2026-07-28 authorization spec describes): it prints an address, you open it in your browser and sign in, and the browser comes back to OpenMoat on `127.0.0.1`.
+
 ```bash
 openmoat mcp login linear --url https://mcp.linear.app/mcp
 ```
 
 ```text
 https://mcp.linear.app:443 issues tokens through: https://mcp.linear.app
-Token for `linear` (hidden; empty for a server without sign-in):
-OpenMoat will reach `linear` only at https://mcp.linear.app:443, adding the token to each request; the agent never holds the token.
+OpenMoat will reach `linear` only at https://mcp.linear.app:443, adding the token you sign in for at https://mcp.linear.app to each request (and renewing it there); the agent never holds the token.
 Pin it? [y/N] y
-Pinned. Point the agent's configuration for `linear` at the gateway:
-  {"command": "openmoat", "args": ["mcp", "remote", "--server", "linear", "--url", "https://mcp.linear.app/mcp"]}
+Open this address in your browser and sign in; OpenMoat waits up to 5 minutes on 127.0.0.1 for the answer:
+  https://mcp.linear.app/authorize?response_type=code&client_id=…&code_challenge=…&code_challenge_method=S256&state=…&resource=https%3A%2F%2Fmcp.linear.app%2Fmcp
+✔ signed in through https://mcp.linear.app
 ```
 
-Then:
+(Output as [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#remote-mcp-servers) in the openmoat repository shows it.) Then start the agent, and accept the server's tools the first time it lists them (`openmoat mcp accept linear`). When the token runs out, the gateway renews it on its own, at the same token endpoint and for the same server. `--token` types a token instead (an API key); `--no-token` is for a server without sign-in; `--client-id` gives the client id an authorization server issued you, for one that does not register clients itself. You can also do step 2 first and write the entry by hand: `openmoat mcp login` prints it.
 
-1. Replace the server's `url` entry in the agent's MCP configuration with that entry (`openmoat mcp wrap` does not rewrite remote entries yet).
-2. Run `openmoat mcp accept`.
-3. Start the agent, and accept the server's tools the first time it lists them.
-
-`openmoat mcp login` reads the server's sign-in metadata (RFC 9728, the standard way a server says which service issues its tokens), over `https` only and through the same checks below, to name where its tokens come from. It does not sign in for you: get a token there (a personal API key or an OAuth access token) and type it at the prompt. The token is kept in OpenMoat's state directory (`~/.moat/`, on Windows `%USERPROFILE%\.moat\`), readable by you alone; `kernel-self` denies agents both the command and reading its token folder.
+The token is kept in OpenMoat's state directory (`~/.moat/`, on Windows `%USERPROFILE%\.moat\`), readable by you alone; `kernel-self` denies agents both the command and reading its token folder.
 
 **What the gateway checks before anything is sent:**
 
-- the URL is the one you pinned: an agent that edits its configuration to another URL gets every request refused, naming `openmoat mcp login`;
+- the URL is the one you pinned. Since 0.31.0 an agent whose configuration is edited to another URL gets its tool calls denied and every request refused until you accept the change with `openmoat mcp accept`, which pins the new URL and drops the token that was for the old one;
 - `https`, or plain `http` only to `127.0.0.1` or `[::1]`; no user name or password in the URL; no address in an unusual notation (`2852039166`);
 - every address the name resolves to: loopback, private and shared (`100.64.0.0/10`) addresses only when an allow rule names the address (`net: ["127.0.0.1:8931"]` for a server on this machine), link-local and the cloud metadata services never; the connection goes to one of exactly the addresses checked;
 - no deny rule of your policy names the host, and no redirect is followed.
+
+The sign-in goes through the same checks, every address of it: the server's metadata, the authorization server's, the registration, the token and each renewal. Besides, the authorization server must name itself exactly as the server named it, offer PKCE with `S256`, come back with its own name when it says it does, and come back to exactly the address OpenMoat gave it with this sign-in's `state`; otherwise nothing it sent is used.
+
+Since 0.31.0 the gateway also hands on a server's event stream as it arrives (progress before the answer, and a `subscriptions/listen` stream), sends `Mcp-Name` in its Base64 form for a name outside plain ASCII, and reaches a server of the older HTTP+SSE transport, posting only to an endpoint on the pinned origin.
 
 A request that cannot be sent is answered with JSON-RPC error -32603 naming why, so the agent does not wait.
 
@@ -69,12 +84,21 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | \
 openmoat mcp login demo --url http://127.0.0.1:9/mcp --forget         # undo
 ```
 
+And the sign-in, against an MCP server with OAuth of your own on this machine (at port 3000 here), once an allow rule of your policy names its address and port (`openmoat edit`, then an `allow` rule with `net: ["127.0.0.1:3000"]`):
+
+```bash
+openmoat mcp login local --url http://127.0.0.1:3000/mcp            # answer y, open the address
+openmoat mcp login local --url http://127.0.0.1:3000/mcp --forget   # undo
+```
+
+A server or authorization server at an address no rule names, such as `10.0.0.5` or `169.254.169.254`, is refused before any connection, with the address named.
+
 ## Limits
 
 - **A preview.**
-- **No sign-in flow.** You bring the token; the OAuth sign-in in a browser is not built. A token that expires is replaced by running `openmoat mcp login` again.
-- **Streamable HTTP only**, not the older HTTP+SSE transport, and no stream for messages the server starts on its own.
+- **Only servers that go through the gateway.** A remote server the agent reaches directly (one you did not let `init` or `mcp wrap` wrap), Claude Code plugin servers and managed MCP settings are checked by the hook alone: their calls are decided, but nothing pins what they list or holds their tokens.
+- **goose and Hermes Agent by hand.** Their YAML is not rewritten; OpenMoat names the keys.
+- **Sign-in:** no Client ID Metadata Documents (an authorization server that offers neither them nor registration needs `--client-id`), and no step-up sign-in for more scopes (run `openmoat mcp login … --scope`).
 - **No `Mcp-Param-*` headers**, and one connection per request.
-- **Only servers you name go through it.** A remote server the agent reaches directly, Claude Code plugin servers and managed MCP settings are checked by the hook alone: their calls are decided, but nothing pins what they list or holds their tokens.
 
-The details: [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#remote-mcp-servers) and [ADR-127](https://github.com/crocodile-labs/openmoat/blob/main/docs/adr/ADR-127-remote-mcp-gateway.md). More in [Limits](/docs/limits/).
+The details: [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#remote-mcp-servers), [ADR-127](https://github.com/crocodile-labs/openmoat/blob/main/docs/adr/ADR-127-remote-mcp-gateway.md) and ADR-137. More in [Limits](/docs/limits/).

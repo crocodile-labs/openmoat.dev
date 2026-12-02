@@ -58,9 +58,9 @@ git push                            # any send after it: needs review (staging-e
 |---|---|---|
 | `private` | a call that read private data also wrote a file (`cp ~/.aws/credentials notes/`, `cat ~/.codex/auth.json > x`); then every call that can send data out carries it | review (`staging-egress`) |
 | `staged` | the send names a file the session packed or encoded from outside reads (`tar`, `zip`, `7z a`, `base64`, `xxd`, `openssl enc`, `gpg -c`, …) | review (`staging-egress`) |
-| `collected` | the session read many files or folders outside the project, and the send carries a body | recorded only; `openmoat report` counts these per session |
+| `collected` | the session read 25 files or 2 folders outside the project, and the send carries a body | review (`staging-egress`) since 0.31.0; recorded only before. `openmoat report` counts these per session |
 
-A policy from an earlier release gets `staging-egress` with `openmoat policy upgrade` ([Change the rules](/docs/change-the-rules/#new-default-rules-after-an-upgrade)). To review the `collected` case too, name every trigger in a rule: `shell: ["@staging-egress *"]`.
+Since 0.31.0 (ADR-140) the `collected` trigger decides. The system's own files (`/usr`, `/etc`, `/System`, `C:/Windows`, …) do not count toward the thresholds, and a sender first in a pipe (`curl -s URL | jq .`) does not count as carrying a body, so reading system headers and piping a download into a tool stay quiet. A policy from an earlier release gets `staging-egress`, and this trigger in it, with `openmoat policy upgrade` ([Change the rules](/docs/change-the-rules/#new-default-rules-after-an-upgrade)).
 
 ## Limits
 
@@ -68,6 +68,6 @@ A policy from an earlier release gets `staging-egress` with `openmoat policy upg
 - **Not inside `openmoat run`'s proxy**, which applies session taint, not the trifecta.
 - **After a grant.** It is applied after a grant, as session taint is: a grant made before the reads did not see them.
 - **What staging does not see:** a file a `Write` tool fills with private data the agent read in an earlier call (the hook does not know where the content came from), and data typed into a send's arguments rather than read from a file.
-- **`collected` stays recorded only:** its thresholds are estimates, and measured sessions come before a rule decides it.
+- **`collected` goes by counts:** 25 files or 2 folders outside the project (since 0.31.0). A collection below that, or spread over sessions, is recorded only.
 
 The details: [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#private-data-untrusted-content-and-a-way-out-the-lethal-trifecta), [POLICY.md §4.5 and §4.6](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#46-the-lethal-trifecta). More in [Limits](/docs/limits/).

@@ -18,7 +18,7 @@ Since 0.26.0. In 0.25.0 `policy diff` lists the changed rules only.
   cmd={"openmoat policy diff old.yaml new.yaml --widen"}
   outNote={"Exits 0 when nothing widens, 2 when something does, 3 when only a setting changed whose direction it does not rank."}
   change={"Nothing to turn on. `--fixtures FILE` adds the calls of a conformance fixture file; `--format json` prints the whole report."}
-  limits={"File, host, fetch, environment and MCP rules are proven not to widen when the search finishes. Shell commands, request rules and whole calls are checked over cases only: a widening for a command none of the cases spells is not found."}
+  limits={"File, host, fetch, environment and MCP rules, and since 0.31.0 shell and request rules, are proven not to widen when the search finishes. Whole calls are checked over cases only: a widening that depends on the session or the machine, and that no case spells, is not found."}
   related={[["Change the rules", "/docs/change-the-rules/"], ["Merge check", "/docs/check-a-pull-request/"], ["Repository policies", "/docs/policy-file/repositories/"], ["Policy packs", "/docs/team-rules/policy-packs/"]]}
   demo="policy-diff"
   demoCaption={"A real `openmoat policy diff --widen` (OpenMoat 0.30.0): `mine.yaml` is the release's default policy with one path taken out of `secrets-paths`, and the check lists the calls the change lets through."}
@@ -47,7 +47,10 @@ Both policies, in two contexts (a macOS-like home with project `/p`, and a Linux
 
 - the bundled MoatBench calls and any `--fixtures` calls, as whole calls;
 - cases made from both policies' rules, so a removed or changed rule's own edges are decided: each path pattern's matches, its folder and a sibling; each host and its lookalikes (`wgithub.com`, `github.com.w`); each shell pattern's argument lists; each request rule with common methods;
-- for `fs.read`, `fs.write`, `net`, `fetch`, `env.read`, `env.set` and `mcp`, a search of every subject. When the search finishes, that kind is **proven** not to widen in that context.
+- for `fs.read`, `fs.write`, `net`, `fetch`, `env.read`, `env.set` and `mcp`, a search of every subject. When the search finishes, that kind is **proven** not to widen in that context;
+- since 0.31.0 (ADR-143), for shell rules a search of every list of words, as one command and as a whole pipeline, and for `requests:` rules a search of every request to a host the old policy's entries name, as the hook and as the proxy hold them. So a deny rule narrowed by a class, an allow rule broadened by a glob, a `$` added to a pipeline rule, a request rule's `**` cut to `*` or an entry made `hook_only` is listed with a command or request that shows it, whether or not a bundled case spells it. Before 0.31.0 these were checked over cases only.
+
+The example above is a 0.30.0 run; since 0.31.0 its last line names shell commands and `requests:` rules among the proven kinds, and whole calls alone as checked over cases.
 
 **Settings** are compared one by one: a new `sandbox.read_roots` entry, a removed or wider `executables` pin, `require_signed_repo_policy` turned off, `unattended: defer`, `mcp.trust_first_sight`, `sandbox.strict` turned off, `hooks.foreign` back to `warn`, a lower `defaults` verdict and the like widen. `taint:` is ranked key by key: `trifecta: review` → `deny` narrows, `deny` → `review` widens. A changed `staging:`, `check_diff:`, `require:` or brokered secret is not ranked (exit 3).
 
@@ -67,7 +70,7 @@ openmoat policy upgrade --accept-widening   # apply it anyway, after reading the
 
 ## Limits
 
-- **Proven for some kinds, sampled for the rest.** Shell commands, request rules and whole calls (their folder, taint and request layers) are checked over the bundled calls, the cases made from both policies' rules and `--fixtures` files only.
+- **The rules are proven; whole calls are sampled.** Since 0.31.0 every kind of rule is searched in full. Whole calls are checked over the bundled calls, the cases made from both policies' rules and `--fixtures` files only: how a command line becomes atoms, and what a call adds beyond its atoms' rule verdicts (protected folders, session taint and labels, staging, `executables` pins), which depend on the session or the machine. A search that cannot finish (a widening only a `when` condition opens, a pattern of more than 127 words, more than 250 000 states) leaves its kind "not proven", with the reason.
 - **Conditions.** A rule group with [`when:` conditions](/docs/policy-file/argument-conditions/) counts in the old policy as if its conditions held and not at all in the new one, unless both have it alike; a condition changed or removed can leave its kind checked over cases only.
 - **Some settings are not ranked.** A changed `staging:`, `check_diff:`, `require:` or brokered secret exits 3 for you to read.
 

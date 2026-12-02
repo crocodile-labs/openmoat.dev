@@ -1,6 +1,6 @@
 ---
 title: "Secrets over HTTPS, for some requests only"
-description: "Inside openmoat run, a brokered secret with --tls-terminate goes into HTTPS requests to its host, and --allow 'GET /repos/**' limits which requests may carry it; every other request is refused before anything is sent (proxy-secret-route)."
+description: "Inside openmoat run (and, from 0.31.0 at your choice, Claude Code sessions under openmoat proxy), a brokered secret with --tls-terminate goes into HTTPS requests to its host, and --allow 'GET /repos/**' limits which requests may carry it; every other request is refused before anything is sent (proxy-secret-route)."
 sidebar:
   label: "Over HTTPS, some requests only"
   order: 4
@@ -61,7 +61,25 @@ The CA is made once by `openmoat proxy ca init` (person-only, asks first).
 |---|---|
 | `curl`, `git`, `pip`, Python `requests`, `cargo`, Node.js | reach the host; the token goes in |
 | A client that ignores `SSL_CERT_FILE` and `NODE_EXTRA_CA_CERTS` (Go programs such as `gh` on macOS, tools that pin certificates), or speaks only HTTP/2 | cannot reach the host; the request is refused and recorded under `proxy-tls`, and the token is never sent |
-| Anything outside `openmoat run`: the standalone `openmoat proxy`, the agents' own sandboxes | not decrypted; an HTTPS request there keeps the placeholder |
+| Anything outside `openmoat run`: the standalone `openmoat proxy`, the agents' own sandboxes | not decrypted; an HTTPS request there keeps the placeholder. Since 0.31.0, the one exception is a Claude Code session under the standalone proxy with `sandbox.proxy_tls_sessions: true` ([below](#claude-code-sessions-under-openmoat-proxy-from-0310)) |
+
+## Claude Code sessions under `openmoat proxy` (from 0.31.0)
+
+When Claude Code runs under the hook alone, with its sandbox sending traffic to the standalone `openmoat proxy` (`sandbox.proxy_port`), the proxy can put a `tls: terminate` secret into HTTPS too (ADR-141 §4). It is off unless you set `sandbox.proxy_tls_sessions: true` in your own policy. **Why it is your choice:** it makes each Claude Code session's TLS clients trust the proxy's certificate authority (CA) for the secrets' hosts, so the proxy can read those requests.
+
+**Try it**, in your own terminal:
+
+```bash
+openmoat secret add gh --tls-terminate --allow 'GET /repos/**'   # offers to make the CA
+openmoat edit                 # under sandbox: add  proxy_tls_sessions: true
+openmoat policy lint          # warns that the proxy decrypts HTTPS to api.github.com
+openmoat proxy                # restart it: "HTTPS to api.github.com is decrypted …"
+openmoat status               # "TLS sessions  on … decrypts HTTPS to api.github.com"
+```
+
+Then start a new Claude Code session. Its `SessionStart` hook writes the CA's certificate (never its key) to a folder of the session's own and points `SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS` and the other trust variables at it. From its Bash tool, `curl https://api.github.com/repos/o/r -H 'Authorization: Bearer moat-secret:gh:placeholder'` reaches GitHub with the real token, checked against the leak check, the `--allow` rules and the session's taint, as inside `openmoat run`. Sessions that did not get the files (no CA, Codex, Cursor, a request without the session's credential) keep the placeholder.
+
+A repository policy or a pack that sets it does not load. **Undo:** set it back to `false` with `openmoat edit` and restart `openmoat proxy`; sessions started after that get no trust files. (Steps from [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md) in the openmoat repository.)
 
 ## Turn it on or off
 
@@ -87,7 +105,7 @@ A terminated request is a row for its method, host and port, marked `terminated`
 
 ## Limits
 
-- **Inside `openmoat run` only.** The standalone `openmoat proxy` and the agents' own sandboxes never decrypt: there the HTTPS request keeps the placeholder ([Where it works today](/docs/keep-tokens-safe/where-it-works/)).
+- **Inside `openmoat run`, and Claude Code sessions you opt in.** The standalone `openmoat proxy` decrypts only for Claude Code sessions, and only with `sandbox.proxy_tls_sessions: true` (from 0.31.0); Codex, Cursor and the agents' own sandboxes never decrypt: there the HTTPS request keeps the placeholder ([Where it works today](/docs/keep-tokens-safe/where-it-works/)).
 - **HTTP/1.1 only** inside a terminated tunnel; an HTTP/2-only client fails its handshake.
 - **The CA's name constraint covers names under the host too** (`*.api.github.com`), as RFC 5280 defines it, though the proxy terminates only the host itself.
 - **While the run lasts**, the plaintext of terminated requests and answers passes through the proxy's memory.

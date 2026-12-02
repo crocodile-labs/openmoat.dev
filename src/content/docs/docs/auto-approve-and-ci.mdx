@@ -10,7 +10,7 @@ import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../components/FeatureTop.astro';
 
 <FeatureTop
-  does={"With auto-approve or in CI nobody answers a prompt: a deny still never runs, a review stops the call, and what the policy has no rule for runs. `openmoat run` puts the whole agent in an OS sandbox for those runs."}
+  does={"With auto-approve or in CI nobody answers a prompt: a deny still never runs, a review stops the call, and what the policy has no rule for is held where the agent's hook is told no one is asked (`unattended: review`, the default since 0.31.0) and runs where it is not. `openmoat run` puts the whole agent in an OS sandbox for those runs."}
   when={[["Unattended agents", "/docs/solutions/unattended-agents/"]]}
   cmd={"openmoat run -- claude --dangerously-skip-permissions"}
   out={"OpenMoat blocked: reading or changing your keys and credential files\n  call   cat ~/.ssh/id_rsa\n  rule   moat: deny [secrets-paths] — secret material: read /Users/you/.ssh/id_rsa\n  why    a key or token that leaves this machine cannot be taken back\n  next   if you need this, do it yourself in your own terminal\n  more   openmoat why --last · https://openmoat.dev/r/secrets-paths"}
@@ -33,11 +33,11 @@ OpenMoat leaves calls it has no rule for (**defer**) to your agent's own prompt.
 | Answer | With a prompt | In auto-approve |
 |---|---|---|
 | allow | runs | runs |
-| defer | your agent asks you | **runs** |
+| defer | your agent asks you | held for review where the hook is told the mode (`unattended: review`, [below](#when-no-one-is-asked-unattended-review)); **runs** where it is not |
 | review | a person approves it | stopped |
 | deny | blocked | blocked |
 
-Everything the default policy denies stays denied: secrets, unknown hosts, `curl … | sh`, destructive commands, changes to OpenMoat. What changes is that installs, pushes and other unlisted commands run without a question. So does a plain download from an unlisted host (a `curl` or `wget` that sends nothing but its URL), which is decided like a web fetch and defers; the file it saves is still checked by the path rules, so `curl -o ~/.zshrc …` stays denied.
+Everything the default policy denies stays denied: secrets, unknown hosts, `curl … | sh`, destructive commands, changes to OpenMoat. Where the agent's hook is not told that no one is asked, installs, pushes and other unlisted commands run without a question. So does a plain download from an unlisted host (a `curl` or `wget` that sends nothing but its URL), which is decided like a web fetch and defers; the file it saves is still checked by the path rules, so `curl -o ~/.zshrc …` stays denied.
 
 ## Run a whole agent in a sandbox
 
@@ -77,25 +77,46 @@ On Linux, `openmoat run` starts the Isolated tier (bubblewrap) by default where 
 ## When no one is asked: `unattended: review`
 
 A `defer` leaves a call to the agent's own prompt. In an auto-approve or headless mode that
-prompt asks no one, so the call runs. With this in your own policy, OpenMoat holds such a call
-for review instead (a repository policy cannot set it):
+prompt asks no one, so the call runs. `unattended: review` makes OpenMoat hold such a call
+instead. Since 0.31.0 it is in the default policy (a repository policy cannot set it):
 
 ```yaml
-unattended: review    # default defer in 0.30.0
+unattended: review    # the default since 0.31.0; before, defer
 ```
 
-**In the next release** the default policy says `unattended: review`, and `openmoat policy upgrade` offers it to an existing policy under "New protections". More modes that ask no one are read too: Codex's approval policy `never`, Qwen Code's `yolo`, `auto` and `auto_edit`, GitHub Copilot CLI's `COPILOT_ALLOW_ALL` and goose's `GOOSE_MODE=auto`. `unattended: defer` keeps the earlier behaviour, and `openmoat doctor` warns while it is set.
+**Why:** in a mode that asks no one, "leave it to the agent's prompt" means "run it". The
+installs, pushes and unlisted commands the table above shows running are held, so a person
+sees them first.
 
-- **Which modes count:** what the agent's hook can see. That is Claude Code's
-  `bypassPermissions` and `auto` (and `acceptEdits` for file writes and `mkdir`, `touch`, `rm`,
-  `rmdir`, `mv`, `cp`, `sed`), pi without a screen, Hermes Agent in YOLO mode or with approvals
-  off, and Antigravity CLI with `toolPermission: always-proceed`.
-- **What you see:** where the agent can still ask (Claude Code's `auto` mode shows hook
-  prompts), the review is asked. Where it cannot, the call is denied with how to approve it:
+**Try it.** After upgrading from 0.30.0 or earlier, run in your own terminal:
+
+```bash
+openmoat policy upgrade    # lists unattended: review under "New protections"; answer yes
+openmoat doctor            # warns while your policy still says unattended: defer
+```
+
+The upgrade only narrows, so it needs no `--accept-widening`. To keep the earlier
+behaviour, set `unattended: defer` with `openmoat edit`; `openmoat doctor` then warns.
+
+- **Which modes count:** only modes the agent's hook is told about. From 0.31.0 that is
+  Claude Code's `bypassPermissions` and `auto` (and `acceptEdits` for file edits and `mkdir`,
+  `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed`), Codex's approval policy `never` (its payload says
+  `bypassPermissions`), Qwen Code's `yolo`, `auto` and `auto_edit` (for a file edit), GitHub
+  Copilot CLI with `COPILOT_ALLOW_ALL` set, goose with `GOOSE_MODE=auto`, pi without a screen
+  (print and JSON mode), Hermes Agent with `HERMES_YOLO_MODE` set, and Antigravity CLI with
+  its always-proceed setting.
+- **What you see:** where the agent can still ask (Claude Code's `auto` and `acceptEdits`,
+  Qwen Code's modes), the review is the agent's own prompt, so it holds only while someone
+  answers it. Where it cannot, the call is denied with how to approve it:
   `openmoat allow --last`, or your [phone](/docs/remote-approvals/).
-- **Not detected:** `cline --auto-approve`, OpenCode 2's `--auto`, Codex's approval policy
-  `never`, Gemini CLI's `--yolo` and GitHub Copilot CLI's `--allow-all-tools` are flags the hook
-  is not shown. For those, run the agent with [`openmoat run`](/docs/sandboxes/openmoat-run/).
+- **Not shown to the hook:** `cline --auto-approve`, OpenCode 2's `--auto`, Gemini CLI's
+  `--yolo`, GitHub Copilot CLI's `--allow-all-tools`, Crush's `--yolo`, goose's autonomous
+  mode when no `GOOSE_MODE` variable sets it, and Antigravity CLI's
+  `--dangerously-skip-permissions`. There a deferred call still runs unasked. Run the agent
+  with [`openmoat run`](/docs/sandboxes/openmoat-run/), or use the agent's own setting that
+  refuses the mode: `openmoat doctor` recommends Gemini CLI's
+  `security.disableYoloMode: true` while it is off. Agent by agent, with sources:
+  [LIMITS.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/LIMITS.md#approvals-and-prompts).
 - An OpenMoat older than 0.22.0 refuses a policy with `unattended:`, so upgrade every machine
   that reads it first.
 
@@ -105,7 +126,7 @@ unattended: review    # default defer in 0.30.0
 - **Cursor** runs some commands outside the sandbox OpenMoat configures: when its Auto-review approves them, in Run Everything mode, and in the Cursor CLI without `--sandbox enabled`.
 - **Claude Code** in its `bypassPermissions` and `dontAsk` modes shows no question to a person, so an OpenMoat review becomes a deny that says how to approve it (`openmoat allow --last`), as for Codex. Calls OpenMoat leaves to Claude Code are unchanged.
 - **Claude Code** applies its sandbox to `Bash`, `PowerShell` and `Monitor`; file tools, `WebFetch` and MCP servers are checked by the hook only.
-- **GitHub Copilot CLI** in autopilot turns a review into a deny; approve it with `openmoat allow --last`.
+- **GitHub Copilot CLI** in autopilot turns a review into a deny, and from 0.31.0 so does OpenMoat with `COPILOT_ALLOW_ALL` set; approve it with `openmoat allow --last`.
 - **Gemini CLI** still shows an OpenMoat review as its own confirmation in YOLO mode.
 - **pi** has no approval step at all, so a deferred call always runs, and in print or JSON mode a review is a deny.
 - **The Cline CLI and goose** cannot prompt: a review is a deny (a block, in goose) you approve with `openmoat allow --last`. The Cline CLI approves calls on its own by default (`--auto-approve`), so a call OpenMoat defers usually runs, and `--yolo` runs no hooks at all.

@@ -8,7 +8,7 @@ sidebar:
 
 | Agent | HTTPS requests | Plain HTTP |
 |---|---|---|
-| Claude Code, sandboxed shell commands | yes: Claude Code's own sandbox broker puts the value in | through `openmoat proxy` only, with `plain_http: true`, and only while `sandbox.proxy_port` sends the sandbox's traffic there |
+| Claude Code, sandboxed shell commands | yes: Claude Code's own sandbox broker puts the value in; since 0.31.0, through `openmoat proxy` too for a `tls: terminate` secret when your policy sets `sandbox.proxy_tls_sessions: true` ([Secrets over HTTPS](/docs/keep-tokens-safe/https-injection/#claude-code-sessions-under-openmoat-proxy-from-0310)) | through `openmoat proxy` only, with `plain_http: true`, and only while `sandbox.proxy_port` sends the sandbox's traffic there |
 | `openmoat run`, any agent (the run's own proxy) | yes, for a secret with `tls: terminate`, and only into the requests its `allow` rules name; every other request to the host is refused ([Secrets over HTTPS](/docs/keep-tokens-safe/https-injection/)). Without `tls: terminate`, the request keeps the placeholder | yes, with `plain_http: true` |
 | Codex, Cursor (through the standalone `openmoat proxy`) | no: the request keeps the placeholder and the server rejects it | yes, with `plain_http: true` |
 

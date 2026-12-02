@@ -47,7 +47,14 @@ export PATH="$HOME/.moat/bin:$PATH"
 | bash | `~/.bash_profile` on macOS, `~/.bashrc` elsewhere |
 | another shell | none: `init` writes the shims and prints the line for you to add |
 
-In 0.30.0 the question's default is no for every agent. In the next release it is yes for goose and GitHub Copilot CLI on Linux and macOS, and for Gemini CLI on Linux: there `openmoat run` scores 100/100 and the real agents passed OpenMoat's weekly run under it.
+Since 0.31.0 (ADR-136) the question's default (what Enter answers) is yes only where `openmoat run` scores 100/100 on this machine and the real agent passed OpenMoat's weekly run under `openmoat run` on this system: goose and GitHub Copilot CLI on Linux and macOS, and Gemini CLI on Linux ([run 46683097482](https://github.com/crocodile-labs/openmoat/actions/runs/46683097482)). For every other agent Enter is no, as it was for every agent before 0.31.0. A line above the question says what Enter answers and why:
+
+```text
+                   default no: the real pi has not yet passed OpenMoat's weekly run under `openmoat run` on Linux
+  pi               hook only 0/100 → openmoat run 100/100: typing `pi` starts it confined?  [y/N/d]
+```
+
+`y` is always a yes, and any other answer a no. `openmoat confine` and `openmoat status` also say whether the real agent passed that run on this system (`score.confined_run_checked` in `--format json`).
 
 Nothing changes how an agent starts until a new shell reads that line. The default policy's `shell-rc` rule keeps agents from writing these files; only `init`, run by you after the question, writes them.
 
@@ -57,7 +64,8 @@ Offered where `openmoat run` works (macOS 13 and later, Linux), for each agent s
 
 | Agent | Shim |
 |---|---|
-| Gemini CLI, OpenCode, Hermes Agent, pi, goose, Antigravity CLI, GitHub Copilot CLI, the Cline CLI | offered |
+| Gemini CLI, Hermes Agent, pi, goose, GitHub Copilot CLI | offered |
+| Antigravity CLI, the Cline CLI, OpenCode | not offered since 0.31.0 (ADR-147), and `openmoat status` says why: Antigravity CLI listens on a port of its own choosing, which `openmoat run` refuses; the Cline CLI and OpenCode are Bun builds that stopped at start under `openmoat run` in the weekly job. You can still type an `openmoat run` command for them yourself; the hook applies to every call either way |
 | Claude Code, Codex, Cursor | not offered: OpenMoat sets up their own OS sandbox ([OS sandboxes](/docs/sandboxes/)) |
 | OpenClaw | since 0.27.0, on Linux with a network namespace only: the shim confines `openclaw gateway` alone, with `openmoat run --listen` ([Confine agents by default](/docs/sandboxes/confine/#openclaw-under-openmoat-run---listen)); not offered on macOS and Windows, which refuse `--listen` |
 | Qwen Code, Crush | offered since 0.26.0 |
