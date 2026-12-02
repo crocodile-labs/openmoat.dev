@@ -61,7 +61,7 @@ const rows: Row[] = [
         {strip.map((a) => (
           <li>
             {a.path ? <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d={a.path} /></svg>
-              : a.glyph ? <span class="glyph" aria-hidden="true">{a.glyph}</span> : <span class="dotmark" aria-hidden="true"></span>}
+              : a.glyph ? <span class="glyph" aria-hidden="true">{a.glyph}</span> : <span class="initial" aria-hidden="true">{a.name[0]}</span>}
             <span>{a.name.replace(' (1 and 2)', '')}</span>
           </li>
         ))}
@@ -241,6 +241,7 @@ const rows: Row[] = [
   .strip { padding: 40px 0; border-bottom: 1px solid var(--line); }
   .center { text-align: center; }
   .logos { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
+  .logos .initial { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--line); color: var(--ink); font: 700 10px/1 var(--font); }
   .logos li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
   .glyph { width: 16px; text-align: center; line-height: 1; }
   .dotmark { width: 12px; height: 12px; border-radius: 3px; background: var(--line-2); display: inline-block; }

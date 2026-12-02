@@ -16,7 +16,7 @@ const tab = (w: Way) => (bare ? w.id : `${id}-${w.id}`);
     ))}
   </div>
   {ways.map((w, i) => (
-    <div role="tabpanel" id={`${tab(w)}-panel`} aria-labelledby={tab(w)} hidden={i !== 0} class="panel">
+    <div role="tabpanel" id={`${tab(w)}-panel`} aria-labelledby={tab(w)} hidden={i !== 0} class="inst-panel">
       <div class="line">
         <code><span class="p" aria-hidden="true">$ </span>{w.cmd}</code>
         <button type="button" class="copy" data-copy={w.cmd} aria-label={`Copy the ${w.label} install command`}>
@@ -36,7 +36,8 @@ const tab = (w: Way) => (bare ? w.id : `${id}-${w.id}`);
   .os-tab:hover { color: #fff; }
   .os-tab[aria-selected='true'] { background: var(--t-allow); color: #05200f; }
   .os-tab:focus-visible { outline-color: #7cc3e6; }
-  .panel { padding: 16px 16px 14px 18px; }
+  /* not `.panel`: that is the site-wide white product panel */
+  .inst-panel { padding: 16px 16px 14px 18px; }
   .line { display: flex; align-items: flex-start; gap: 12px; }
   .line code { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.6; color: #f1f6f3; overflow-wrap: anywhere; }
   .p { color: var(--t-allow); user-select: none; }
