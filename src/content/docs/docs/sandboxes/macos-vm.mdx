@@ -1,15 +1,15 @@
 ---
 title: "The VM boundary on macOS"
-description: "In the next release, a preview: on macOS, openmoat run --isolate (or --vm) starts the agent in a Linux virtual machine of Apple's Virtualization framework, from a kernel and image you build and pin."
+description: "New in 0.31.0, a preview: on macOS, openmoat run --isolate (or --vm) starts the agent in a Linux virtual machine of Apple's Virtualization framework, from a kernel and image you build and pin."
 sidebar:
-  label: "macOS VM guest (next release)"
+  label: "macOS VM guest (preview)"
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../../components/FeatureTop.astro';
 
-<Aside type="note" title="In the next release, as a preview">
-This is on OpenMoat's main branch (ADR-146), not in 0.30.0. In 0.30.0, `openmoat run --vm` refuses on every system and starts nothing ([OS sandboxes](/docs/sandboxes/)). It needs a binary you sign yourself and an image you build yourself; a real agent has not run in the guest yet.
+<Aside type="note" title="New in 0.31.0, as a preview">
+From 0.31.0 (ADR-146). Before 0.31.0, `openmoat run --vm` refused on every system and started nothing. It needs a binary you sign yourself and an image you build yourself; a real agent has not run in the guest yet.
 </Aside>
 
 <FeatureTop
@@ -29,7 +29,7 @@ This is on OpenMoat's main branch (ADR-146), not in 0.30.0. In 0.30.0, `openmoat
 
 | System | `openmoat run --vm` / `--isolate` |
 |---|---|
-| macOS | **Preview** (next release): both start the guest. `--isolate` is macOS's Isolated tier; `--vm` is the same boundary's name on every system. |
+| macOS | **Preview** (from 0.31.0): both start the guest. `--isolate` is macOS's Isolated tier; `--vm` is the same boundary's name on every system. |
 | Linux | `--vm` refuses (exit 64) and names what it would use (KVM); `--isolate` stays bubblewrap ([Linux tiers](/docs/sandboxes/linux-tiers/)). |
 | Windows | Both refuse. |
 
@@ -66,7 +66,7 @@ The boundary record (`openmoat run --verbose`, and the audit row) gains a `vm` s
 
 ## Limits
 
-- **A preview**, built on main after 0.30.0. It has booted on an Intel Mac and run a test command that wrote in the project and could not read the project's `.env`. A real agent has not run in it, and Apple silicon Macs have not been tried.
+- **A preview**, new in 0.31.0. It has booted on an Intel Mac and run a test command that wrote in the project and could not read the project's `.env`. A real agent has not run in it, and Apple silicon Macs have not been tried.
 - **You build and sign.** OpenMoat downloads no image, and the release binaries do not carry the entitlement yet.
 - A resize of your terminal is not passed on; `--listen` is not offered.
 

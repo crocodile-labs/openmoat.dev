@@ -48,6 +48,15 @@ Since 0.27.0:
 - **`--listen PORT`:** the sandbox may bind and accept on that one port, on loopback alone, for OpenClaw's Gateway: `openmoat run --listen 18789 --write ~/.openclaw -- openclaw gateway`. Linux with a network namespace only; refused on Linux without one, on macOS and on Windows ([OpenClaw under --listen](/docs/sandboxes/confine/#openclaw-under-openmoat-run---listen)).
 - **Minted credentials (preview):** the run's proxy can mint short-lived GitHub, AWS and Google Cloud credentials and hand them to git and the AWS tools through their credential helpers ([Minted credentials](/docs/keep-tokens-safe/minted-credentials/)).
 
+Since 0.31.0:
+
+- **The VM tier on macOS (preview):** `--isolate` or `--vm` starts the agent in a Linux guest ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)).
+- **What the run lets an agent read to start:** goose's configuration directory and `~/.agents/plugins`, where OpenMoat's goose hook is, read-only, so goose starts under `--isolate`; on macOS, the active developer directory (`DEVELOPER_DIR` or what `xcode-select` chose), so `make`, `git` and `clang` work when the active Xcode is not `/Applications/Xcode.app`. Neither is ever writable.
+- **Gemini CLI's hook reaches OpenMoat** when Gemini CLI strips its hooks' environment (in a CI job, or with its variable redaction on): the run also gives the relay's variables under `GEMINI_CLI_`; before, every call was denied with `audit log unavailable`.
+- **GitHub Copilot CLI** can write the cache directory `COPILOT_CACHE_HOME` names, where it is set.
+- **No `openmoat run` command is offered** for Antigravity CLI, which listens on a port of its own choosing that the run refuses, nor for the Cline CLI and OpenCode, whose Bun builds stopped at start under it; `openmoat status` says why. You can still type one yourself.
+- **The real agents in the weekly job:** goose and GitHub Copilot CLI (Linux, macOS) and Gemini CLI (Linux) ran `make test` under the `openmoat run` command `openmoat confine` writes, and a decoy key outside the project was refused by the operating system ([Start agents sandboxed](/docs/sandboxes/sandboxed-start/)).
+
 <Aside type="caution" title="Linux: the Isolated tier is the default">
 
 From 0.20.0 `openmoat run` on Linux starts the Isolated tier (bubblewrap) where bubblewrap works, so commands the agent starts can no longer read `.env` or write `.git/hooks` and `.moat` in the project.

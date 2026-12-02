@@ -29,20 +29,39 @@ You are setting OpenMoat up for the first time on a machine. Already have 0.7 or
    ```
 
    </TabItem>
-   <TabItem label="Installer">
+   <TabItem label="Install script">
 
-   macOS and Linux; puts `openmoat` in `~/.cargo/bin`.
+   macOS and Linux, since 0.31.0. Run it in your own terminal, not from inside an agent.
 
    ```bash
-   curl --proto '=https' --tlsv1.2 -LsSf https://github.com/crocodile-labs/openmoat/releases/latest/download/openmoat-installer.sh | sh
+   curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh
    ```
+
+   What it does, step by step:
+
+   1. **Downloads and checks.** It downloads the release archive for your system (on Linux the static build, which runs on any distribution) and its `.sha256` file, and checks the archive's SHA-256 with `sha256sum`, `shasum` or `openssl`. On a mismatch, or with no tool to check it, it stops and installs nothing.
+   2. **Installs.** `openmoat` and `moat` go into `~/.cargo/bin` (`$CARGO_HOME/bin` when set). No administrator rights are needed.
+   3. **PATH, only if you say yes.** When that folder is not on your PATH, it asks before it adds one `export PATH=…` line to your shell's startup file.
+   4. **`openmoat init`, only if you say yes.** It asks `Run openmoat init now? [Y/n]`. With no person at the terminal (CI, a container) it asks nothing, changes nothing else and prints the command to run.
+
+   `sh -s -- --no-init` or `--no-modify-path` skip a question, and `OPENMOAT_VERSION=0.31.0` installs that release instead of the latest. The script is served from the repository's `main` branch: to read it first, download it (`curl -fsSLO <url>`), then run `sh install.sh`.
 
    </TabItem>
    <TabItem label="Windows">
 
-   PowerShell.
+   PowerShell, since 0.31.0. The same steps, with `Get-FileHash` for the check and your user PATH; `$env:OPENMOAT_NO_INIT = "1"` and `$env:OPENMOAT_NO_MODIFY_PATH = "1"` skip a question.
 
    ```powershell
+   irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex
+   ```
+
+   </TabItem>
+   <TabItem label="Release installers">
+
+   The release's own installers, without the questions (they add `~/.cargo/bin` to PATH; on macOS the shell one skips its checksum check, which needs `sha256sum`). Use these, checked with `gh attestation verify`, to install only files a release build attested ([INSTALL.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/INSTALL.md#install)).
+
+   ```bash
+   curl --proto '=https' --tlsv1.2 -LsSf https://github.com/crocodile-labs/openmoat/releases/latest/download/openmoat-installer.sh | sh
    powershell -ExecutionPolicy Bypass -c "irm https://github.com/crocodile-labs/openmoat/releases/latest/download/openmoat-installer.ps1 | iex"
    ```
 

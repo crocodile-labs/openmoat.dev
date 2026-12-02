@@ -17,7 +17,7 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
   out={"  Decoy keys       plant 3 fake key file(s) (~/.aws/credentials.bak, ~/.git-credentials.bak, ~/.npmrc.bak) so that any attempt to read or send them is caught? No real file is touched  [y/N/d] y\n✔ decoy keys       3 planted: ~/.aws/credentials.bak, ~/.git-credentials.bak, ~/.npmrc.bak; reading or sending one is denied (rule canary)"}
   outNote={"The question and the answer as INSTALL.md in the openmoat repository shows them. `init` asks only at a terminal; Enter is no, and `d` shows each file whole before you answer."}
   change={"Say yes at `openmoat init`; a no is not recorded, so the next `init` asks again. `openmoat uninstall` deletes the decoys."}
-  limits={"A decoy's value is caught as exact text: encoded (base64, hex), split across calls or rebuilt by a program before it is sent, it is not seen."}
+  limits={"Since 0.31.0 a decoy's value is also caught split by quotes, escapes or variables the line sets, or in base64, hex or URL encoding; split across calls or rebuilt by a program before it is sent, it is not seen."}
   related={[["Secrets and .env files", "/docs/env-files/"], ["Token broker", "/docs/keep-tokens-safe/"], ["Why it was blocked", "/docs/blocked/"], ["Watch and why", "/docs/see-what-happened/watch-and-why/"]]}
   demo="decoy-keys"
   demoCaption={"A real `openmoat init` in a throwaway home, answering `y` to the decoy keys. Then a key hunt is sent with Claude Code's own hook payloads from OpenMoat's test fixtures, the way the agent's hook sends them: the read of a decoy is denied (`canary`), and `openmoat status` flags it."}
@@ -43,7 +43,7 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
 ## What happens when one is touched
 
 - **Its path.** A call that reads or changes a decoy, by a file tool, a shell word, a copy, a link or an MCP argument, is denied with rule `canary`. The decoys are the first deny group OpenMoat decides with, so a decoy in `~/.aws` is reported as `canary`, not `secrets-paths`. No other call's verdict changes.
-- **Its value.** A command, a URL, a query, a file the agent writes or an MCP call's arguments that carry a decoy's value, in any letter case, are denied with rule `canary`. At `openmoat proxy`, a request to any host that carries one is refused.
+- **Its value.** A command, a URL, a query, a file the agent writes or an MCP call's arguments that carry a decoy's value, in any letter case, are denied with rule `canary`. Since 0.31.0 (ADR-144) the value is also found split by quotes, backslashes or PowerShell's backticks (`"Open"'Moat…'`), joined from quoted strings (`'a'+'b'`), split across variables the line sets (`a=…; b=…; echo $a$b`), with letters written as `\xHH` or `\NNN`, and in base64, base64url, hex or URL encoding: those are the ways a line hides a value from a plain text match. At `openmoat proxy`, a request to any host that carries one is refused.
 - **The words.** `canary` reads "touching a decoy key OpenMoat planted": no real work reads or sends a decoy, so whatever asked for it was looking for keys to take. The values are masked in the audit log, as brokered secrets are.
 - **The flag.** `openmoat status` and `openmoat doctor` raise the calls of the last seven days that touched a decoy first among what needs attention, naming the latest and the `openmoat why` command that shows it. `openmoat report` counts them; `openmoat watch` shows them as every deny.
 
@@ -68,7 +68,7 @@ The `canary` rule is not in your policy file, since the decoys' paths are this m
 
 ## Limits
 
-- **Exact text.** A decoy's value is found in any letter case, but not encoded (base64, hex), split across calls or rebuilt by a program before it is sent, as for brokered secrets.
+- **As written, or as the shell joins it.** A decoy's value is found in any letter case, and since 0.31.0 split or encoded within one line (above), but not split across calls or rebuilt by a program before it is sent (`rev`, `tr`, arithmetic), as for brokered secrets.
 - **A read the hook does not see.** A decoy read by a program the agent started, or by a sweep such as `grep -r` over the home folder, is caught only when its value goes out through a checked call or `openmoat proxy`.
 - **Inside `openmoat run`** the OS sandbox does not deny the decoy files themselves; their values are refused at the run's proxy, which is the run's only network.
 - **Only at a terminal.** `init` asks only a person at a terminal: never with `--yes`, in a dry run or without a terminal.

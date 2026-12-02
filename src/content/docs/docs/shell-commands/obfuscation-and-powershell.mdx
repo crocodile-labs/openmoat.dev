@@ -16,7 +16,7 @@ Since 0.27.0. Earlier releases left such a line to the agent's own prompt, as a 
   cmd={"openmoat policy check 'x=$(printf \"\\x63\\x61\\x74\"); $x notes.txt'"}
   outNote={"Held for review, rule `obfuscated`, after `openmoat policy upgrade`: the line is written so nobody can read what it runs."}
   change={"`obfuscated` is a review rule of the default policy: `openmoat policy upgrade` adds it. Approve one held line with `openmoat allow --last`."}
-  limits={"The score is a signal, not a boundary: a line can be written to stay under it. The PowerShell reader reads simple statements only, and a PowerShell line is never allowed on its reading alone."}
+  limits={"The score is a signal, not a boundary: a line can be written to stay under it. The PowerShell reader reads the cmdlets in its table only; a line with anything else goes to the agent's own prompt."}
   related={[["Policy engine: shell commands", "/docs/shell-commands/"], ["Code the agent wrote", "/docs/session-written-code/"], ["OS sandboxes", "/docs/sandboxes/"], ["Benchmarks", "/docs/benchmarks/"]]}
 />
 
@@ -50,7 +50,21 @@ Each simple PowerShell statement is decided as the POSIX command that does the s
 - `Set-ExecutionPolicy` for the user or the machine is held by `persistence`; `-Scope Process` is not.
 - `pwsh -c '…'` and `powershell -EncodedCommand …` inside a POSIX line are read the same way.
 
-**A PowerShell line is still never allowed on this reading alone.** The reader only adds what rules can deny or hold; anything else goes to the agent's own prompt, as before. A statement it does not read (script blocks, parentheses, arrays) adds only its literal paths and `$env:` reads.
+**A line read in full is decided as its POSIX twin** (since 0.31.0, ADR-144). `Get-Content README.md`, `git status; npm test` and `Remove-Item -Recurse -Force bin` are allowed where `cat README.md`, `git status; npm test` and `rm -rf bin` are, instead of each asking you. In 0.27.0 to 0.30.0 a PowerShell line was never allowed on the reader's reading alone, so every such line went to the agent's prompt.
+
+Since 0.31.0 the reader also reads here-strings, an `iex` of a literal string, `Start-Process` with its redirect files and its argument line split as Windows splits it, and `Invoke-WebRequest`'s `-Proxy`, `-Form` and `-Headers`. A line with anything it does not read (a cmdlet outside its table, an alias such as `sc` whose meaning differs between PowerShell versions, an unknown parameter, `Env:` or registry paths, a UNC path, splatting, script blocks) still goes to the agent's own prompt, and such a statement adds only its literal paths and `$env:` reads.
+
+## Commands inside inline Python and Node code
+
+From 0.31.0, inline code that runs a command through a literal call (`os.system('…')`, `subprocess.run([…])`, `child_process`'s `execSync('…')`) has that command decided as if it were typed out. **Why:** before, `python3 -c "import os; os.system('rm -rf ~')"` was scanned for paths and hosts, but the command inside was not decided as a command. Now it is denied like `rm -rf ~`.
+
+## Commands built from decoded text
+
+From 0.31.0, a command built at run time from decoded or escaped text (`x=$(… | base64 -d); $x`, `sh -c "$(printf '\162\155 …')"`) needs review as `obfuscated`, whatever it decodes to: the line was written so that no one reading it can tell what runs.
+
+## Command substitutions read as the shell reads them (0.31.0 fix)
+
+0.31.0 fixes how OpenMoat's shell reader finds the end of a command substitution ([GHSA-4fjv-56rx-v33f](https://github.com/crocodile-labs/openmoat/security/advisories/GHSA-4fjv-56rx-v33f)). It now ends a `$( … )` with the same rules as the rest of the line, so a `)` inside a comment, a here-document body, a quoted string or a `case` pattern no longer ends it early; before, such a line could hide the command after that `)` from the policy, and a denied command could be allowed. Inside backticks, a backslash before `` ` ``, `\` and `$` is removed before the inner command is read, as the shell does, so a nested `` \`…\` `` substitution is checked. Substitutions nested more than 64 deep are held for review. Update to 0.31.0 promptly; nothing else to run.
 
 ## Try it
 
@@ -67,7 +81,8 @@ openmoat allow --last                                # when an agent's line was 
 ## Limits
 
 - **The score is a heuristic.** A line can be written to stay under it. It is a signal for review, not a boundary; the OS sandbox is what confines the code an allowed call runs.
-- **The PowerShell reader is a preview.** It reads simple statements only, and its table covers file, web, process and evaluation cmdlets. Here-strings, splatting, `-f` formats and script blocks are left unread. A `cmd` line is unchanged.
+- **The PowerShell reader is a preview.** Its table covers file, web, process and evaluation cmdlets. Splatting, `-f` formats, script blocks, `Env:` and registry paths and UNC paths are left unread, and such a line goes to the agent's prompt (here-strings are read since 0.31.0). A `cmd` line is unchanged.
+- **Inline code is followed through literal calls only.** A command built inside the code at run time (a string joined from pieces, a name read from a file) is not decided as a command; the scan for paths, hosts and variable names still applies.
 - **Injected-input linking still reads a PowerShell line by its text**, the hosts and paths it names, not by its commands ([Limits](/docs/limits/#limits-of-single-checks)).
 
 The design: [ADR-116](https://github.com/crocodile-labs/openmoat/blob/main/docs/adr/ADR-116-shell-obfuscation-signal-and-powershell-reader.md). More in [Limits](/docs/limits/).

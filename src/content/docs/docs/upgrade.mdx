@@ -30,7 +30,7 @@ A new OpenMoat release is out, or `openmoat` says "policy update available". Com
    </TabItem>
    <TabItem label="Installer">
 
-   Run the installer again (`openmoat-installer.sh`, or `openmoat-installer.ps1` on Windows), as in the [Quick start](/docs/quickstart/). Its URL always fetches the latest release.
+   Run the install script again (`scripts/install.sh`, or `scripts/install.ps1` on Windows, since 0.31.0), or the release installer you used (`openmoat-installer.sh`, `openmoat-installer.ps1`), as in the [Quick start](/docs/quickstart/). Each fetches the latest release.
 
    </TabItem>
    <TabItem label="Cargo">
@@ -108,6 +108,18 @@ From 0.8.0 the command is `openmoat`. Every install still puts a `moat` beside i
 Until you do, the old hooks keep working through `moat`. `openmoat doctor` says when a hook still uses the old name. OpenMoat's state stays where it was: `~/.moat`, a project's `.moat/policy.yaml` and the `MOAT_*` variables are unchanged, and messages still start with `moat:`.
 
 ## What each release needs
+
+**To [0.31.0](/docs/releases/v0-31-0/), from 0.30.0:**
+
+- **Update promptly.** A fix to how OpenMoat reads shell command substitutions closes a way to hide a command from the policy ([GHSA-4fjv-56rx-v33f](https://github.com/crocodile-labs/openmoat/security/advisories/GHSA-4fjv-56rx-v33f)). Nothing to run for it beyond the upgrade itself.
+- **Update every `openmoat` on the machine together.** The audit log moves to schema version 14 (a `file_labels` table, which holds the data labels a file carries from the session that wrote it); the new build adds it the first time it opens the log, with nothing to run. An older `openmoat` then refuses to open the log, and its hook denies every call. So move a Homebrew install beside a `cargo install` together ([Keep one OpenMoat installed](#keep-one-openmoat-installed)), and restart a running `openmoat proxy`, `openmoat approvals listen` and any agent with a wrapped MCP server, so that no process of the older build is left. Then run `openmoat doctor` in your own terminal: it names a hook that still runs another binary.
+- **Run `openmoat policy upgrade`** in your own terminal. It offers the new defaults under "New protections", with no `--accept-widening`: `unattended: review` ([Auto-approve and CI](/docs/auto-approve-and-ci/#when-no-one-is-asked-unattended-review)), `hooks.foreign: hold` ([Other hooks](/docs/other-hooks/#settings)), the `data-egress` rules (preview, [Data labels](/docs/session-taint/data-labels/)), `staging-egress`'s `collected` trigger, Cursor's CLI login in `agent-credentials`, and OpenClaw's npm and git plugin folders in `runs-later`.
+- **Run `openmoat hooks accept` once.** OpenMoat now also reads your own and the system's git configuration and the agents' plugin and extension folders; until that is recorded, `openmoat status` says so.
+- **Remote MCP servers:** `openmoat init` and `openmoat mcp wrap` now offer to put the gateway in their place; after wrapping, sign in with `openmoat mcp login <server> --url <url>`, which now uses the server's OAuth sign-in in your browser ([Remote MCP servers](/docs/mcp-servers/remote-servers/)).
+- **A credential helper is handed only a minted value:** a `helper:` secret read from a variable, a file, the keychain or a program still loads, but `openmoat policy lint` warns and every helper that asks for it is refused (`proxy-helper`). Give it `source: { mint: … }` ([Minted credentials](/docs/keep-tokens-safe/minted-credentials/)).
+- **Some calls are decided differently:** a lockfile is checked before an install reads it (`lockfile-install`, [Install and publish](/docs/packages/#lockfiles-checked-before-an-install)); a PowerShell line read in full is decided as its POSIX twin, so fewer ask you; a command run through a literal call in inline Python or Node code is decided; a command built from decoded text, and a lookup of a name built from a command's output, need review ([Hidden commands and PowerShell](/docs/shell-commands/obfuscation-and-powershell/)).
+- **On Windows**, `openmoat run` scores 95/100 at most, and `sandbox.strict: true` and `require.run: full-boundary` refuse every Windows run ([openmoat run on Windows](/docs/sandboxes/windows/)).
+- **New, all optional:** the one-line install scripts ([Quick start](/docs/quickstart/)); `sandbox.proxy_tls_sessions: true` ([Secrets over HTTPS](/docs/keep-tokens-safe/https-injection/#claude-code-sessions-under-openmoat-proxy-from-0310)); witnessed audit checkpoints ([Signed checkpoints](/docs/see-what-happened/signed-checkpoints/#have-a-witness-cosign-it-from-0310)); `openmoat bench --calls` ([Benchmarks](/docs/benchmarks/#your-own-calls-openmoat-bench---calls)); and on macOS `openmoat run --vm` in a Linux guest ([The VM boundary on macOS](/docs/sandboxes/macos-vm/)).
 
 **To [0.30.0](/docs/releases/v0-30-0/), from 0.29.0:**
 

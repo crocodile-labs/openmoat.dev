@@ -266,10 +266,38 @@
     "why": "whoever receives it can sign in as you, or into that database"
   },
   {
+    "id": "encoded-secret-egress",
+    "verdict": "review",
+    "reason": "sends a token or password hidden by an encoding to a host that is not its own",
+    "title": "sending a token or password hidden by an encoding",
+    "why": "an encoding hides a secret from a reader, not from whoever receives it"
+  },
+  {
+    "id": "hostname-data",
+    "verdict": "review",
+    "reason": "sends what looks like encoded data in a host name to a host no rule allows",
+    "title": "sending data in a host name",
+    "why": "looking a name up hands its labels to that domain's name server, before any connection is made"
+  },
+  {
     "id": "staging-egress",
     "verdict": "review",
-    "reason": "sends data after this session packed files from outside the project or wrote private data into a file",
-    "title": "sending data the session packed or copied out of private files",
+    "reason": "sends data after this session collected or packed files from outside the project or wrote private data into a file",
+    "title": "sending data the session collected, packed or copied out of private files",
     "why": "collect, pack and send is how data leaves in steps that each look ordinary"
+  },
+  {
+    "id": "data-flow",
+    "verdict": "review",
+    "reason": "an MCP tool sends data after the session read another MCP server's result",
+    "title": "passing one MCP server's data to another",
+    "why": "an injected instruction in one server's result can move its data out through another server, in words no exact match finds"
+  },
+  {
+    "id": "data-egress",
+    "verdict": "review",
+    "reason": "sends data after the session read secret material, private data or content someone else may have written",
+    "title": "sending data from a secret, a private file or an untrusted page",
+    "why": "what a session read stays in what its model writes; a send with a body or a publish is how it leaves"
   }
 ]

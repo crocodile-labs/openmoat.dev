@@ -30,4 +30,6 @@ To see what a command gets in such a project, with `<dir>` the project's folder 
 openmoat policy check --project '<dir>' --cwd '<dir>' 'cat README.md'
 ```
 
+**In the OS sandboxes too**, since 0.31.0. The sandbox rules OpenMoat writes from the policy now name exactly such a folder: its own path in Seatbelt (macOS), Landlock and bubblewrap (Linux) and the Windows tier, and each agent's own syntax in Claude Code's and Codex's sandbox settings. Where an agent's settings cannot name such a path, the grant is left out and reported, never widened to a pattern that could match other folders. `openmoat sandbox show` lists what each sandbox gets.
+
 The full syntax, shell pipelines included: [POLICY.md §3](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#3-pattern-syntax).

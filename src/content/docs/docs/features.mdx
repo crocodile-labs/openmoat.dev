@@ -18,7 +18,7 @@ Each feature page has the same four parts: **what it does**, **why it matters**,
 Words used below:
 
 - **Preview**: it works and is documented, but has had less real-world use; its page says what has been tried.
-- **Next release**: on OpenMoat's main branch, not in 0.30.0, the latest release.
+- **New in 0.31.0**: in the latest release, 0.31.0 ([what it brings](/docs/releases/v0-31-0/)).
 
 Every command runs in your own terminal. Agents are denied the commands that change OpenMoat ([Self-protection](/docs/self-protection/)).
 
@@ -53,7 +53,7 @@ Code an allowed call runs is held by the operating system, not only by the hook.
 | [Linux tiers](/docs/sandboxes/linux-tiers/) | The Isolated tier: the agent sees only the project and the paths you name. | `openmoat run --isolate -- codex` |
 | [Snapshots and restore](/docs/snapshots/) | Snapshots the project's files and puts them back after an agent's damage. | `openmoat snapshot` · `openmoat restore` |
 | [Windows (preview)](/docs/sandboxes/windows/) | `openmoat run` on native Windows; the agent as its own account. | `openmoat agent-account setup` |
-| [macOS VM guest (preview, next release)](/docs/sandboxes/macos-vm/) | The agent in a Linux virtual machine on your Mac. | `openmoat run --isolate -- <agent>` |
+| [macOS VM guest (preview, new in 0.31.0)](/docs/sandboxes/macos-vm/) | The agent in a Linux virtual machine on your Mac. | `openmoat run --isolate -- <agent>` |
 
 ## 3. Network and secrets
 
@@ -62,7 +62,7 @@ Code an allowed call runs is held by the operating system, not only by the hook.
 | [Egress proxy](/docs/egress-proxy/) | Network from the sandbox reaches only the hosts your policy lists. | `openmoat proxy` |
 | [Network allowlist](/docs/allow-a-site/) | Allows a host, for good or for a time. | `openmoat allow --site api.example.com --for 2h` |
 | [Token broker](/docs/keep-tokens-safe/) | The agent holds a placeholder; the proxy adds your real token for one host. | `openmoat secret add gh` |
-| [HTTPS injection](/docs/keep-tokens-safe/https-injection/) | Puts the token only into the HTTPS requests your rules name. | `openmoat proxy ca init` |
+| [HTTPS injection](/docs/keep-tokens-safe/https-injection/) | Puts the token only into the HTTPS requests your rules name; from 0.31.0, at your choice, also for Claude Code sessions under the standalone proxy. | `openmoat proxy ca init` |
 | [Minted credentials (preview)](/docs/keep-tokens-safe/minted-credentials/) | Short-lived GitHub App, AWS and Google Cloud credentials under `openmoat run`. | `source: { mint: … }` in your policy |
 | [Request rules](/docs/keep-tokens-safe/token-egress/) | Method and path rules inside an allowed host, such as no new gists. | `openmoat policy check --kind fetch 'POST https://api.github.com/gists'` |
 | [Secrets and .env files](/docs/env-files/) | Keys, `.env` files and agent logins are denied to the agent's tools. | `openmoat policy check "cat .env"` |
@@ -77,10 +77,10 @@ Rules that look at what the session did before the call.
 | [Session taint](/docs/session-taint/) | After a secret is read, sends and pushes from that session need review. | `openmoat report` |
 | [Injected input](/docs/injected-input/) | A host, path or command that came from a page or an issue is held. | `openmoat watch --only review` |
 | [Private data and a way out](/docs/lethal-trifecta/) | A send after private data met untrusted content is held. | `taint: { trifecta: deny }` in your policy |
-| [Data labels (preview)](/docs/session-taint/data-labels/) | Labels data by its source and holds the flows your rules name. | `openmoat policy check '@data-flow mcp:tickets mcp-send mcp:slack'` |
+| [Data labels (preview)](/docs/session-taint/data-labels/) | Labels data by its source; from 0.31.0 default rules hold a send after a secret, a private file or a page was read. | `openmoat policy check '@data-flow mcp:tickets mcp-send mcp:slack'` |
 | [Code the agent wrote](/docs/session-written-code/) | Running a script the session wrote needs review where no OS sandbox holds it. | an agent writes `x.py`, then runs `python3 x.py` |
 | [Code that runs later](/docs/runs-later/) | Git hooks, CI workflows and shell startup files need review. | `openmoat policy check "$PWD/.github/workflows/ci.yml" --kind fs-write` |
-| [Look-alike packages](/docs/packages/) | A package name close to a popular one needs review; lockfiles are checked at install in the next release. | `openmoat policy check "pip install reqeusts"` |
+| [Look-alike packages](/docs/packages/) | A package name close to a popular one needs review; from 0.31.0 a lockfile is checked before an install reads it. | `openmoat policy check "pip install reqeusts"` |
 
 ## 5. MCP
 
@@ -88,7 +88,7 @@ Rules that look at what the session did before the call.
 |---|---|---|
 | [Tool pinning](/docs/mcp-servers/tool-pinning/) | A new or changed MCP server or tool waits until you accept it. | `openmoat mcp accept` |
 | [The gateway](/docs/mcp-servers/gateway/) | Runs stdio servers through OpenMoat: accepted definitions only, sandboxed where possible. | `openmoat mcp wrap github` |
-| [Remote servers (preview)](/docs/mcp-servers/remote-servers/) | The gateway for HTTP servers; the agent never holds the token. | `openmoat mcp login linear --url https://mcp.linear.app` |
+| [Remote servers (preview)](/docs/mcp-servers/remote-servers/) | The gateway for HTTP servers; the agent never holds the token. From 0.31.0 `init` and `mcp wrap` put it in place, and sign-in is OAuth in your browser. | `openmoat mcp login linear --url https://mcp.linear.app` |
 | [Between servers](/docs/mcp-servers/cross-server/) | Data carried from one server to another is held. | `openmoat mcp wrap <server>` |
 | [MCP 2026-07-28](/docs/mcp-servers/protocol-2026-07-28/) | Both protocol versions; sampling refused unless allowed. | `mcp.allow_sampling` in your policy |
 
@@ -107,7 +107,7 @@ Rules that look at what the session did before the call.
 | Feature | What it does | Try it |
 |---|---|---|
 | [Export, verify, anchor](/docs/see-what-happened/) | Exports the log with its chain hashes and checks it later. | `openmoat audit export --since 7d` |
-| [Signed checkpoints](/docs/see-what-happened/signed-checkpoints/) | A signed checkpoint anyone with the public key can check; witnesses in the next release. | `openmoat audit checkpoint` |
+| [Signed checkpoints](/docs/see-what-happened/signed-checkpoints/) | A signed checkpoint anyone with the public key can check; from 0.31.0 a witness on another machine can cosign it. | `openmoat audit checkpoint --witness <url>` |
 | [Live delivery to a SIEM](/docs/see-what-happened/siem-delivery/) | Sends each decision, masked, to OTLP or webhook sinks. | `openmoat audit deliver test` |
 | [Compliance evidence](/docs/compliance-evidence/) | Maps the log to OWASP LLM, SOC 2 and ISO 27001 controls. | `openmoat audit evidence --since 30d` |
 
@@ -119,10 +119,10 @@ Rules that look at what the session did before the call.
 | [Policy packs](/docs/team-rules/policy-packs/) | Signed rule files you install after their signature verifies. | `openmoat policy install pack.yaml --sig pack.yaml.sig` |
 | [Team mode and inventory](/docs/team-rules/team-mode/) | A signed team bundle that can only narrow; an inventory of each machine. | `openmoat inventory` |
 | [Required protection](/docs/team-rules/required-protection/) | Managed hooks a project cannot turn off. | `openmoat init --managed` |
-| [Other hooks the agents run](/docs/other-hooks/) | Lists the other hooks, plugins and git programs agents load. | `openmoat hooks list` |
+| [Other hooks the agents run](/docs/other-hooks/) | Lists the other hooks, plugins and git programs agents load; from 0.31.0 one you have not accepted holds that agent's calls. | `openmoat hooks accept` |
 | [Is my agent still protected?](/docs/hook-liveness/) | Warns when an agent ran sessions and no call reached OpenMoat. | `openmoat status` |
 | [Merge check and GitHub Action](/docs/check-a-pull-request/) | Flags a pull request's CI and hook edits, look-alike packages, lockfiles and keys. | `openmoat policy check-diff --base main` |
-| [Auto-approve and CI](/docs/auto-approve-and-ci/) | Holds calls in modes where the agent asks no one. | `unattended: review` in your policy |
+| [Auto-approve and CI](/docs/auto-approve-and-ci/) | Holds calls in modes where the agent asks no one (the default since 0.31.0). | `openmoat policy upgrade` |
 
 ## 9. Build on it
 
@@ -130,7 +130,7 @@ Rules that look at what the session did before the call.
 |---|---|---|
 | [SDK](/docs/sdk/) | The same decisions inside your own agent product. | `npm install @openmoat/sdk` |
 | [Plugin packages (preview)](/docs/agents/plugin-loading/) | Installs OpenMoat's hook through an agent's own plugin channel. | `claude plugin marketplace add ./plugins` |
-| [MoatBench and bench](/docs/benchmarks/) | The bundled attack and everyday scenarios, sent as each agent's hook payloads. | `openmoat bench` |
+| [MoatBench and bench](/docs/benchmarks/) | The bundled attack and everyday scenarios, sent as each agent's hook payloads; from 0.31.0 your own calls too. | `openmoat bench --calls - --host claude-code` |
 
 ## Set up, status and undo
 

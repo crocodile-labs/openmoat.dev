@@ -28,7 +28,7 @@ Since 0.26.0. Earlier releases have anchors (below), not checkpoints.
 
 Each event already carries a MAC made with the audit key, and an [anchor](/docs/see-what-happened/#keep-a-record-outside-the-log) records the log's head outside it, checkable on this machine only. A signed checkpoint can be checked anywhere: it fails when an event it covers was edited, deleted or rewritten, or the log was cut below it.
 
-The checkpoint is in the format transparency logs use (C2SP `tlog-checkpoint` in a `signed-note`), so you can keep it where others can see it: give the file and the public key to a reviewer, commit it with your anchors, or have a [transparency-dev witness](https://github.com/transparency-dev/witness) cosign it. In 0.30.0, OpenMoat sends nothing anywhere; in the next release it can ask a witness itself ([below](#have-a-witness-cosign-it-next-release)).
+The checkpoint is in the format transparency logs use (C2SP `tlog-checkpoint` in a `signed-note`), so you can keep it where others can see it: give the file and the public key to a reviewer, commit it with your anchors, or have a [transparency-dev witness](https://github.com/transparency-dev/witness) cosign it. Up to 0.30.0, OpenMoat sent nothing anywhere; since 0.31.0 it can ask a witness itself, when you pass `--witness` ([below](#have-a-witness-cosign-it-from-0310)).
 
 ## Example
 
@@ -58,13 +58,14 @@ Both rows are chained, keyed and covered by checkpoints. A changed input is reco
 
 | Command | What it does |
 |---|---|
-| `openmoat audit checkpoint [--new-key] [--format json]` | sign a checkpoint of the log now; makes the signing key when missing (terminal only) |
+| `openmoat audit checkpoint [--new-key] [--witness <url>] [--format json]` | sign a checkpoint of the log now; makes the signing key when missing; from 0.31.0 `--witness` asks that witness to cosign it, sending the checkpoint and a consistency proof only (terminal only) |
+| `openmoat audit witness add <name> <key>` · `remove <name>` · `list [--format json]` | from 0.31.0: the witness keys `audit verify` checks cosignatures with; `add` and `remove` terminal only |
 | `openmoat audit verify [<file>] --checkpoint <file> --pubkey <key or file>` | check a signed checkpoint without the audit key |
 | `openmoat audit anchor --git <repo>` · `--file <path>` | record the log's head outside it; writes a checkpoint beside it |
 
-## Have a witness cosign it (next release)
+## Have a witness cosign it (from 0.31.0)
 
-In the next release, not in 0.30.0 (ADR-142). A **witness** is a service on another machine that keeps the newest checkpoint of your log it cosigned. It cosigns a newer one only when a consistency proof (a short list of hashes) shows the log grew from the one it saw before. So once a witness has cosigned your log up to some event, someone with your account and both keys can no longer rewrite or delete those events: the witness would refuse the next checkpoint, and the cosigned one would fail `openmoat audit verify`.
+New in 0.31.0 (ADR-142). **Why:** a checkpoint you sign yourself shows a rewrite only to someone who kept an earlier copy, and someone with your account holds both keys. A **witness** is a service on another machine that keeps the newest checkpoint of your log it cosigned. It cosigns a newer one only when a consistency proof (a short list of hashes) shows the log grew from the one it saw before. So once a witness has cosigned your log up to some event, someone with your account and both keys can no longer rewrite or delete those events: the witness would refuse the next checkpoint, and the cosigned one would fail `openmoat audit verify`.
 
 Nothing is sent unless you pass `--witness`. What is sent is the checkpoint (its origin, size, root hash and signature) and the proof's hashes: never an event, a command, a path or a reason. The origin is named after a random key, not your machine.
 
@@ -87,7 +88,7 @@ openmoat audit verify --checkpoint ~/.moat/checkpoints/<file>.txt --pubkey '<pub
 
 - **Only events up to the checkpoint** are covered by it; later ones by the chain only, until the next checkpoint.
 - **The key is a file.** Code running as you outside any sandbox can read it. A checkpoint already copied elsewhere still shows a later rewrite.
-- **Witnessing is your step.** In 0.30.0, OpenMoat submits nothing to a witness. In the next release, `--witness` asks one; events after the last cosigned checkpoint are not covered.
+- **Witnessing is your step.** OpenMoat asks a witness only when you pass `--witness` (from 0.31.0); events after the last cosigned checkpoint are not covered, the witness keys kept on this machine can be swapped by a program running as you outside any sandbox, and the witness must be one that has added your log.
 - **`ran-after-review` rows exist only where the agent reports the call after it ran**, with its call id (Claude Code). Elsewhere the `shown:` reason records what was shown, but nothing records what ran.
 
 The details: [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#check-that-the-audit-log-was-not-changed). More in [Limits](/docs/limits/).
