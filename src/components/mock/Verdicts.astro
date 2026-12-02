@@ -1,0 +1,26 @@
+---
+// The four verdicts, each with a real example and rule of the default policy (README
+// "See it decide", src/data/landing.ts).
+import { verdicts } from '../../data/landing';
+---
+<div class="panel">
+  <div class="panel-bar"><span class="card-title">openmoat policy check</span><span class="meta">default policy</span></div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">Command</th><th scope="col">Verdict</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        {verdicts.map((v) => (
+          <tr>
+            <td><code>{v.example}</code></td>
+            <td><span class={`pill ${v.v}`}><span class="dot" aria-hidden="true"></span>{v.label}</span><span class="rid">{v.rule}</span></td>
+            <td>{v.then}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .rid { display: block; margin-top: 3px; font: 11.5px/1.3 var(--mono); color: var(--muted); }
+</style>

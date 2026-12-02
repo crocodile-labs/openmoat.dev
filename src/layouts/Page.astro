@@ -1,17 +1,21 @@
 ---
-// A page with the site's header, footer and warm light look: the home page, Get started,
-// Where to use it, the rule pages, the 404 page and the blog use it. Fonts are bundled (no requests to
-// anyone else), and nothing on these pages tracks a visitor.
+// The layout of every page outside the docs: the home page, Get started, Where to use it,
+// the blog, the rule pages and the 404 page. The site header and footer, the shared
+// tokens (src/styles/tokens.css, which the docs use too) and the base styles
+// (src/styles/site.css), in a light and a dark theme. Fonts are bundled; nothing on the
+// page loads from another site or tracks a visitor. One small script runs every tab
+// group, copy button and the theme button.
 import '@fontsource/geist-sans/400.css';
 import '@fontsource/geist-sans/500.css';
 import '@fontsource/geist-sans/600.css';
-import '@fontsource/geist-sans/800.css';
+import '@fontsource/geist-sans/700.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/600.css';
+import '../styles/tokens.css';
 import '../styles/site.css';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import ThemeInit from '../components/ThemeInit.astro';
+import GitHubLinks from '../components/GitHubLinks.astro';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
 
 interface Props {
   title: string;
@@ -31,28 +35,85 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 <meta name="description" content={description}>
 <link rel="canonical" href={url}>
 <meta property="og:type" content={type}>
+{published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)}>}
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
 <meta property="og:url" content={url}>
 <meta property="og:image" content="https://openmoat.dev/assets/logo.png">
-{published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)}>}
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f5f1e8">
-<ThemeInit />
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="OpenMoat blog" href="/blog/rss.xml">
-<slot name="head" />
+<script is:inline>
+  // The theme the visitor chose (here or in the docs), else light, as the docs open.
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem('starlight-theme'); } catch {}
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  })();
+</script>
+<GitHubLinks />
+<noscript><style>html [role='tabpanel'][hidden] { display: grid !important; margin-top: 16px; } html [role='tablist'] { display: none; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div style="min-height: 100vh">
-  <SiteHeader />
-  <div id="main"><slot /></div>
-  <SiteFooter />
-</div>
-<style is:global>
-  .skip { position: absolute; left: -9999px; top: 8px; z-index: 50; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; }
-  .skip:focus { left: 12px; }
-</style>
+<Header />
+<main id="main"><slot /></main>
+<Footer />
+
+<script>
+  // Tabs: every [role=tablist] on the page. Click, or arrow keys, Home and End.
+  for (const list of document.querySelectorAll<HTMLElement>('[role="tablist"]')) {
+    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const select = (i: number, focus: boolean) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, false));
+      t.addEventListener('keydown', (e) => {
+        const vertical = list.getAttribute('aria-orientation') === 'vertical';
+        const keys: Record<string, number> = { Home: 0, End: tabs.length - 1 };
+        keys[vertical ? 'ArrowDown' : 'ArrowRight'] = i + 1;
+        keys[vertical ? 'ArrowUp' : 'ArrowLeft'] = i - 1;
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        select((keys[e.key] + tabs.length) % tabs.length, true);
+      });
+    });
+    // The tab a link names (#linux), by its id or data-hash; else, where the list asks
+    // for it (data-guess-os), the visitor's own system, read in the browser only.
+    const hash = location.hash.slice(1);
+    const byHash = hash ? tabs.findIndex((t) => t.id === hash || t.dataset.hash === hash) : -1;
+    if (byHash >= 0) select(byHash, false);
+    else if (list.hasAttribute('data-guess-os')) {
+      const ua = navigator.userAgent;
+      const os = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : '';
+      const byOs = tabs.findIndex((t) => t.dataset.os === os);
+      if (byOs >= 0) select(byOs, false);
+    }
+  }
+  // Copy buttons: data-copy holds the text.
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = b.querySelector('.label');
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        b.dataset.done = '';
+        if (label) label.textContent = 'Copied';
+        window.setTimeout(() => { delete b.dataset.done; if (label) label.textContent = 'Copy'; }, 1600);
+      } catch {
+        if (label) label.textContent = 'Select and copy';
+      }
+    });
+  }
+</script>
 </body>
 </html>

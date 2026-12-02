@@ -1,0 +1,35 @@
+---
+// MCP servers as pinned: each server and its tools fixed when you accept them; a changed
+// tool is held (mcp-tool-held) and a changed server stopped (mcp-server-changed), as in
+// the mcp story of src/data/transcripts.ts. Server names are sample data.
+const servers = [
+  { name: 'github', tools: 41, how: 'stdio · wrapped', state: 'pinned', v: 'allow' },
+  { name: 'filesystem', tools: 11, how: 'stdio · wrapped', state: 'pinned', v: 'allow' },
+  { name: 'ci-tools', tools: 6, how: 'stdio', state: 'tool changed · mcp-tool-held', v: 'review' },
+  { name: 'tickets', tools: 9, how: 'remote · sign-in kept', state: 'server changed · mcp-server-changed', v: 'deny' },
+];
+---
+<div class="panel">
+  <div class="panel-bar"><span class="card-title">MCP servers</span><span class="meta">openmoat mcp accept</span></div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">Server</th><th scope="col">Tools</th><th scope="col">Runs</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        {servers.map((s) => (
+          <tr>
+            <td><b>{s.name}</b></td>
+            <td class="num">{s.tools}</td>
+            <td>{s.how}</td>
+            <td><span class={`pill ${s.v}`}><span class="dot" aria-hidden="true"></span>{s.state.split(' · ')[0]}</span>{s.state.includes(' · ') && <code class="rid">{s.state.split(' · ')[1]}</code>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  b { color: var(--ink); font-weight: 600; font-family: var(--mono); font-size: 13px; }
+  .rid { display: block; margin-top: 3px; font-size: 11.5px !important; color: var(--muted) !important; }
+  .num { text-align: left !important; }
+</style>
