@@ -1,0 +1,42 @@
+---
+// Starlight's Header, overridden (astro.config.mjs `components.Header`): the same brand and
+// main links as the site header (src/components/site/Brand.astro, src/data/nav.ts), with
+// Starlight's own search in the middle, then GitHub, the theme button and Get started.
+// Below 50rem Starlight shows its mobile menu, which carries the theme button itself.
+import Search from 'virtual:starlight/components/Search';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import Brand from '../site/Brand.astro';
+import GitHubIcon from '../site/GitHubIcon.astro';
+import { nav, github, current } from '../../data/nav';
+const path = Astro.url.pathname;
+---
+<div class="om-header">
+  <div class="left"><Brand /><span class="tag">Docs</span></div>
+  <div class="search print:hidden"><Search /></div>
+  <div class="right print:hidden">
+    <nav aria-label="Main" class="links">
+      {nav.filter((l) => l.match !== '/docs').map((l) => <a href={l.href} aria-current={current(path, l.match) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="gh" href={github} aria-label="OpenMoat on GitHub"><GitHubIcon /></a>
+    <ThemeSelect />
+    <a class="start" href="/get-started/">Get started</a>
+  </div>
+</div>
+
+<style>
+  .om-header { display: flex; align-items: center; gap: 16px; height: 100%; }
+  .left { display: flex; align-items: center; gap: 10px; flex: none; }
+  .tag { font: 600 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 8px; }
+  .search { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+  .right { display: none; align-items: center; gap: 6px; flex: none; }
+  .links { display: none; gap: 2px; }
+  .links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 10px; border-radius: 8px; }
+  .links a:hover { color: var(--ink); background: var(--surface-2); }
+  .gh { display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--ink); border-radius: 8px; }
+  .gh:hover { background: var(--surface-2); color: var(--ink); }
+  .start { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 15px; border-radius: var(--radius-sm); background: var(--button); color: var(--on-button); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .start:hover { background: var(--button-hover); color: var(--on-button); }
+  @media (min-width: 50rem) { .right { display: flex; } }
+  @media (min-width: 80rem) { .links { display: flex; } }
+  @media (max-width: 30rem) { .tag { display: none; } }
+</style>

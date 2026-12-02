@@ -40,7 +40,13 @@
 
 /* the quick links and sections: calm spacing, a soft hover and a clear current page */
 .sidebar-content ul.top-level > li > a,
-.sidebar-content ul.top-level > li > details > summary { border-radius: 8px; padding-block: 0.4rem; }
+.sidebar-content ul.top-level > li > details > summary { border-radius: var(--radius-sm); padding-block: 0.45rem; }
 .sidebar-content ul.top-level > li > a:hover,
-.sidebar-content ul.top-level > li > details > summary:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
-.sidebar-content ul.top-level > li:nth-child(3) { margin-bottom: 0.6rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--sl-color-hairline); }
+.sidebar-content ul.top-level > li > details > summary:hover { background: var(--surface-2); }
+.sidebar-content ul.top-level > li > details > summary .group-label .large {
+  /* a section name reads as an item, in the ink colour; the labels inside stay small caps */
+  font-size: 0.9rem; letter-spacing: 0; text-transform: none; color: var(--ink-2); font-weight: 500;
+}
+.sidebar-content ul.top-level > li > details[open] > summary .group-label .large { color: var(--ink); font-weight: 600; }
+.sidebar-content ul.top-level > li > details > ul { margin-inline-start: 1.1rem; border-inline-start: 1px solid var(--line); }
+.sidebar-content ul.top-level > li:nth-child(3) { margin-bottom: 0.6rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); }

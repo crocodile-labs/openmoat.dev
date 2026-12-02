@@ -6,8 +6,9 @@ import { satteri } from '@astrojs/markdown-satteri';
 import omTables from './src/plugins/om-tables.mjs';
 import { agents as logos } from './src/data/logos.ts';
 
-// Code blocks: the home page's dark terminal windows, in the light and the dark theme.
-const term = { bg: '#13201a', bar: '#0b130f', line: '#22332a', fg: '#dfe9e3', dim: '#8fa69a' };
+// Code blocks: the site's dark terminal windows, in the light and the dark theme. These
+// are --term, --term-2 and --term-fg of src/styles/tokens.css; keep the two in step.
+const term = { bg: '#0f1419', bar: '#0a0e12', line: '#232a31', fg: '#e5e9ee', dim: '#9aa4af' };
 const expressiveCode = {
   themes: ['github-dark-default'],
   useStarlightUiThemeColors: false,
@@ -25,19 +26,19 @@ const expressiveCode = {
     codeLineHeight: '1.65',
     uiFontFamily: "'Geist Sans', system-ui, sans-serif",
     frames: {
-      shadowColor: 'rgba(19, 32, 26, 0.18)',
+      shadowColor: 'rgba(16, 24, 40, 0.14)',
       terminalBackground: term.bg,
       terminalTitlebarBackground: term.bar,
       terminalTitlebarBorderBottomColor: term.line,
       terminalTitlebarForeground: term.dim,
-      terminalTitlebarDotsForeground: '#5f7a6c',
+      terminalTitlebarDotsForeground: '#5b6570',
       terminalTitlebarDotsOpacity: '1',
       editorBackground: term.bg,
       editorTabBarBackground: term.bar,
       editorTabBarBorderBottomColor: term.line,
       editorActiveTabBackground: term.bg,
       editorActiveTabForeground: term.fg,
-      editorActiveTabIndicatorTopColor: '#3fb177',
+      editorActiveTabIndicatorTopColor: '#5fd39a',
       editorActiveTabBorderColor: term.line,
       inlineButtonForeground: term.fg,
       inlineButtonBorder: term.dim,
@@ -83,24 +84,29 @@ export default defineConfig({
       description: 'The security layer between your AI coding agents and your machine: checks every tool call before it runs, keeps secrets and network out of reach, confines the code that does run, and records every decision.',
       // Moat's round mark, as in the site header (src/components/MoatMark.astro).
       logo: { src: './public/assets/mark.svg', alt: 'OpenMoat' },
-      favicon: '/assets/favicon.svg',
+      favicon: '/assets/mark.svg',
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/crocodile-labs/openmoat' },
         { icon: 'reddit', label: 'r/openmoat', href: 'https://www.reddit.com/r/openmoat/' },
       ],
       editLink: { baseUrl: 'https://github.com/crocodile-labs/openmoat.dev/edit/main/' },
       lastUpdated: true,
+      // The site's header, theme script and theme button (src/components/), so the docs
+      // share the home page's brand, links and one theme key.
       components: {
+        Header: './src/components/docs/Header.astro',
         ThemeProvider: './src/components/ThemeProvider.astro',
         ThemeSelect: './src/components/ThemeSelect.astro',
       },
+      // tokens.css first: docs.css maps Starlight's variables onto it.
       customCss: [
         '@fontsource/geist-sans/400.css',
         '@fontsource/geist-sans/500.css',
         '@fontsource/geist-sans/600.css',
-        '@fontsource/geist-sans/800.css',
+        '@fontsource/geist-sans/700.css',
         '@fontsource/geist-mono/400.css',
         '@fontsource/geist-mono/600.css',
+        './src/styles/tokens.css',
         './src/styles/docs.css',
         './src/styles/sidebar.css',
       ],
