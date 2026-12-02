@@ -21,7 +21,7 @@ const tab = (w: Way) => (bare ? w.id : `${id}-${w.id}`);
         <code><span class="p" aria-hidden="true">$ </span>{w.cmd}</code>
         <button type="button" class="copy" data-copy={w.cmd} aria-label={`Copy the ${w.label} install command`}>
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          <span class="label">Copy</span>
+          <span class="copy-text">Copy</span>
         </button>
       </div>
       <p class="then">{w.note ?? <>{w.then} <code>openmoat init</code>, which asks before it sets up each agent.</>}</p>

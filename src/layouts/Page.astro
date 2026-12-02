@@ -88,10 +88,10 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
         select((keys[e.key] + tabs.length) % tabs.length, true);
       });
     });
-    // The tab a link names (#linux), by its id or data-hash; else, where the list asks
+    // The tab a link names (#linux), by its id, its data-hash or its panel's id; else, where the list asks
     // for it (data-guess-os), the visitor's own system, read in the browser only.
     const hash = location.hash.slice(1);
-    const byHash = hash ? tabs.findIndex((t) => t.id === hash || t.dataset.hash === hash) : -1;
+    const byHash = hash ? tabs.findIndex((t) => t.id === hash || t.dataset.hash === hash || t.getAttribute('aria-controls') === hash) : -1;
     if (byHash >= 0) select(byHash, false);
     else if (list.hasAttribute('data-guess-os')) {
       const ua = navigator.userAgent;
@@ -102,7 +102,7 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
   }
   // Copy buttons: data-copy holds the text.
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    const label = b.querySelector('.label');
+    const label = b.querySelector('.copy-text');
     b.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(b.dataset.copy ?? '');
