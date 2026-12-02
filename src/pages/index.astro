@@ -1,559 +1,572 @@
 ---
-// The home page: the approved "Home v3" design. Every OpenMoat line on it comes from
-// the code, the docs or a real run (see src/data/scenes.ts); the agents' own replies are
-// examples, and the page says so. No framework, no external fonts or scripts.
-// Release checklist: the NEW line below (its link and text) and the footer's version.
-import Page from '../layouts/Page.astro';
-import MoatMark from '../components/MoatMark.astro';
+// The home page. Each claim on it is shown, not only stated: real OpenMoat output
+// (src/data/transcripts.ts, with the unedited recording in public/demos/ where one
+// exists), real `openmoat policy check` results and the MoatBench run
+// (src/data/landing.ts), the agents (src/data/agents.ts), and a docs link behind each.
+// The agents' own prompts in the stories are examples; OpenMoat's lines are its own.
+// Release checklist: src/data/landing.ts (release, next, bench) and the footer's version.
+import Landing from '../layouts/Landing.astro';
+import Install from '../components/landing/Install.astro';
 import Transcript from '../components/Transcript.astro';
 import { agents as logos } from '../data/logos';
-import { agents as supported, agentList } from '../data/agents';
-import { scenes, checks, feed, feedAgents, injectedAgents, still as stillSet } from '../data/scenes';
+import { agents, agentList } from '../data/agents';
+import { release, next, checks, steps, verdicts, demos, groups, audit, bench, outside, outsideVersion, limits, local, optIn } from '../data/landing';
 
-const title = 'OpenMoat: your AI agents, checked first';
+const title = 'OpenMoat: every tool call your AI agent makes, checked before it runs';
 const description = `OpenMoat checks each tool call your coding agent's hook reports before it runs: it denies reads of your secrets and sends to hosts your policy does not list, holds what outlives the session for your review, and records every decision. For ${agentList()}. Open source, runs on your machine.`;
 
-// The agents row: the best-known first, then "+N more" (the full list is data/agents.ts).
-const shown = ['Claude Code', 'Codex', 'Cursor', 'Gemini CLI', 'GitHub Copilot CLI', 'OpenCode', 'OpenClaw', 'goose', 'Cline CLI'];
-const row = shown.map((n) => logos.find((l) => l.name === n) ?? { name: n, path: null, glyph: null });
-const more = supported.length - row.length;
-
 const mark = { allow: '✓', defer: '→', review: '?', deny: '✕' } as const;
-const three = [
-  { cls: 'deny', icon: '✕', title: 'Stops what must never happen', text: 'Reading your keys and .env files, piping a download into a shell, sending to hosts your policy does not list.', cmd: '✕ deny · secrets-paths · pipe-to-shell' },
-  { cls: 'review', icon: '?', title: 'Asks you when it smells a trick', text: 'A host, path or command that came from a page or an issue waits for your answer. So does code that runs later, like a git hook or a CI workflow, and a command written to hide what it runs.', cmd: '? review · injected-input · runs-later · obfuscated' },
-  { cls: 'allow', icon: '✓', title: 'Lets your work run', text: 'Project files and dev commands go straight through. What it has no rule for is your agent’s call, as before.', cmd: '✓ allow · project-fs · dev-shell' },
+const code = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+const pct = (n: number) => `${((n / bench.attacks.runs) * 100).toFixed(1)}%`;
+const segments = [
+  { key: 'deny', label: 'Denied', n: bench.attacks.denied },
+  { key: 'review', label: 'Held for your review', n: bench.attacks.review },
+  { key: 'sandbox', label: 'Allowed by the hook, held by the OS sandbox', n: bench.attacks.sandbox },
+  { key: 'defer', label: 'Left to the agent’s own prompt', n: bench.attacks.defer },
 ];
-// What it does: one feature group per row, each with its terminal story
-// (src/data/transcripts.ts), as mercury-style rows: a label, a short title, three facts.
-const features = [
-  { demo: 'watch', label: 'Control', title: 'It checks before anything runs.', points: ['Every command, file read and fetch your agent makes goes to OpenMoat first.', 'Normal work runs; reading your keys is denied.', 'Anything that needs you waits for your answer.'], href: '/docs/how-it-decides/' },
-  { demo: 'why', label: 'Clarity', title: 'It tells you why.', points: ['Every block names the rule and the reason.', 'It says what you can do next.', 'The agent is told the same, so it can change course.'], href: '/docs/blocked/' },
-  { demo: 'injected-input', label: 'Injection', title: 'It won’t take orders from a web page.', points: ['A command that came from a fetched page, an issue or a tool’s output waits for you.', 'You approve only what you asked for.', 'Nothing runs while it waits.'], href: '/docs/injected-input/' },
-  { demo: 'secret', label: 'Secrets', title: 'Your tokens never reach the agent.', points: ['The agent holds a placeholder, not the token.', 'OpenMoat’s proxy puts the value in, only for the host you named.', 'Sent anywhere else, it is denied.'], href: '/docs/keep-tokens-safe/' },
-  { demo: 'run', label: 'Sandbox', title: 'What runs stays in the box.', points: ['`openmoat run` starts any agent in an OS sandbox made from the same policy.', 'It sees only the project, with network only through OpenMoat’s proxy.', 'macOS and Linux; Windows as a preview.'], href: '/docs/sandboxes/openmoat-run/' },
-  { demo: 'mcp', label: 'MCP', title: 'It notices when a tool changes.', points: ['Every MCP server and tool is pinned when you first trust it.', 'A tool that changes waits for you.', 'A server that changes is stopped.'], href: '/docs/mcp-servers/tool-pinning/' },
-  { demo: 'restore', label: 'Undo', title: 'One command puts it back.', points: ['A snapshot before the agent starts.', '`openmoat restore` brings back every file it changed.', 'The restore can be undone too.'], href: '/docs/snapshots/' },
-  { demo: 'check-diff', label: 'Merge check', title: 'It checks the branch before you merge.', points: ['CI workflows, install scripts and git hooks an agent changed are flagged.', 'Run it locally or in CI on every pull request.', 'The same policy, before anything reaches main.'], href: '/docs/solutions/ci-and-pull-requests/' },
-  { demo: 'gate', label: 'Lock', title: 'Nothing loosens without you.', points: ['The agent cannot edit OpenMoat’s policy or switch it off.', 'Loosening a rule can ask for your authenticator code.', 'Every change is recorded.'], href: '/docs/self-protection/loosening-gate/' },
-  { demo: 'audit', label: 'Record', title: 'Every decision is on the record.', points: ['A local, hash-chained log of every call and verdict.', '`openmoat report` and `replay` show what happened.', 'Secrets are masked before anything is written.'], href: '/docs/see-what-happened/' },
-];
-// Release checklist: each release updates the NEW line below (its link and text), the
-// footer's version (components/SiteFooter.astro), data/features.ts, and the docs' release
-// and upgrade pages.
-const os = [
-  { name: 'macOS', href: '/get-started/#macos' },
-  { name: 'Linux', href: '/get-started/#linux' },
-  { name: 'Windows', href: '/get-started/#windows' },
-  { name: 'cargo', href: '/get-started/#cargo' },
-];
+const strip = agents.map((a) => logos.find((l) => a.name.startsWith(l.name)) ?? { name: a.name, path: null, glyph: null });
 ---
-<Page title={title} description={description}>
-<main class="home">
+<Landing title={title} description={description}>
 
-  <section class="hero wrap">
-    <div class="hero-text">
-      <a class="release" href="/docs/releases/v0-31-0/"><span class="new">NEW</span> 0.31.0: OpenMoat now holds calls when no one is asked, checks lockfiles before an install, and installs in one line →</a>
-      <h1 class="display">Your AI agents,<br><span class="under">checked first.<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12 Q75 2 150 10 T298 8" stroke="#f0a93b" stroke-width="6" fill="none" stroke-linecap="round"></path></svg></span></h1>
-      <p class="lead">OpenMoat sits between your coding agent and your machine. It checks each call before it runs: your work goes through, reading your keys does not.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="/get-started/">Get started</a>
-        <a class="btn btn-ghost" href="#see"><span aria-hidden="true">▶</span> See it in your tools</a>
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <a class="release" href={release.href}><span class="tag">{release.version}</span><span>OpenMoat {release.text}</span><span aria-hidden="true">→</span></a>
+        <h1 id="hero-title">Every tool call your AI agent makes, checked before it runs.</h1>
+        <p class="lead">OpenMoat is a local guard for coding agents such as Claude Code, Codex and Cursor. The agent’s hook asks it before each command, file read or write, web fetch and MCP call. Your work goes through; reading your keys, sending your data to hosts you did not list, and turning OpenMoat off do not.</p>
+        <Install id="hero-install" />
+        <ul class="facts">
+          <li><span aria-hidden="true">✓</span> Open source, MIT or Apache-2.0</li>
+          <li><span aria-hidden="true">✓</span> Runs on your machine, no account</li>
+          <li><span aria-hidden="true">✓</span> Rules decide, not an AI model</li>
+          <li><span aria-hidden="true">✓</span> <code>openmoat uninstall</code> undoes it</li>
+        </ul>
+        <p class="own">Run it in your own terminal, not inside an agent: the agent should not set up its own guard.</p>
       </div>
-      <ul class="ticks"><li>✓ Open source</li><li>✓ Runs on your machine</li><li>✓ No account</li><li>✓ No AI decides</li></ul>
+      <div class="hero-demo">
+        <Transcript name="watch" />
+        <p class="caption">OpenMoat’s verdicts and rules as it prints them; the request is an example. <a href="/demos/watch.cast" download>The unedited recording</a></p>
+      </div>
     </div>
 
-    <div class="hero-art">
-      <div class="blob" aria-hidden="true"></div>
-      <svg id="moat" class="moat" viewBox="0 0 400 400" role="img" aria-label="Moat, OpenMoat's crocodile, watching from the water">
-        <ellipse cx="200" cy="330" rx="170" ry="26" fill="#9fd0e6"></ellipse>
-        <path d="M60 250 Q60 120 200 110 Q340 120 340 250 Z" fill="#2f9a62"></path>
-        <path d="M90 250 Q95 170 200 165 Q305 170 310 250 Z" fill="#3fb177"></path>
-        <circle cx="140" cy="125" r="46" fill="#2f9a62"></circle>
-        <circle cx="260" cy="125" r="46" fill="#2f9a62"></circle>
-        <circle cx="140" cy="125" r="32" fill="#fffdf8"></circle>
-        <circle cx="260" cy="125" r="32" fill="#fffdf8"></circle>
-        <g id="moat-pupils" class="pupils">
-          <circle cx="140" cy="128" r="15" fill="#13201a"></circle>
-          <circle cx="260" cy="128" r="15" fill="#13201a"></circle>
-          <circle cx="140" cy="122" r="5" fill="#fff"></circle>
-          <circle cx="260" cy="122" r="5" fill="#fff"></circle>
-        </g>
-        <rect class="lid" x="104" y="80" width="72" height="14" rx="6" fill="#2f9a62"></rect>
-        <rect class="lid" x="224" y="80" width="72" height="14" rx="6" fill="#2f9a62"></rect>
-        <circle cx="175" cy="205" r="5" fill="#1d6b45"></circle>
-        <circle cx="225" cy="205" r="5" fill="#1d6b45"></circle>
-        <path class="wave" d="M30 262 Q70 236 110 262 T190 262 T270 262 T350 262 T390 262 V340 H30 Z" fill="#2b7fb8"></path>
-        <path class="wave2" d="M30 280 Q70 258 110 280 T190 280 T270 280 T350 280 T390 280" stroke="#7cc3e6" stroke-width="5" fill="none" stroke-linecap="round"></path>
-      </svg>
-      {[0, 1, 2, 3].map((n) => {
-        const e = stillSet[n];
-        return (
-          <div class={`badge s${n} show`} aria-hidden="true">
-            <span class="who">{e.agent}</span>
-            <code class="call">{e.call}</code>
-            <span class={`v v-${e.verdict}`}>{mark[e.verdict]} {e.verdict} · {e.rule}</span>
-          </div>
-        );
-      })}
-      <div class="counter" aria-hidden="true"><b>{supported.length} agents</b>, one policy · this demo: checked <b id="n-checked">{stillSet.length}</b> · stopped <b id="n-stopped">{stillSet.filter((e) => e.verdict === 'deny').length}</b> · held <b id="n-held">{stillSet.filter((e) => e.verdict === 'review').length}</b></div>
-      <p class="sr-only">Examples of real OpenMoat verdicts with the default policy, for any of the {supported.length} agents: {feed.map((e) => `${e.call}: ${e.verdict} (${e.rule})`).join('; ')}.</p>
-      <script type="application/json" id="feed-data" set:html={JSON.stringify({ feed, agents: feedAgents, injectedAgents })} />
+    <div class="wrap strip" aria-labelledby="strip-title">
+      <p id="strip-title" class="strip-title">One install covers the {agents.length} agents it supports</p>
+      <ul class="logos">
+        {strip.map((a) => (
+          <li>
+            {a.path ? <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d={a.path} /></svg>
+              : a.glyph ? <span class="glyph" aria-hidden="true">{a.glyph}</span> : <span class="dot" aria-hidden="true"></span>}
+            <span>{a.name.replace(' (1 and 2)', '')}</span>
+          </li>
+        ))}
+      </ul>
+      <a class="more" href="#agents">How each one is protected →</a>
     </div>
   </section>
 
-  <section aria-label="Works with" class="agents wrap">
-    <span class="small">One install covers the agents you already use</span>
-    <ul class="agent-chips">
-      {row.map((a) => (
-        <li class="om-chip">
-          {a.path ? <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d={a.path} /></svg>
-            : a.glyph ? <span aria-hidden="true" class="glyph">{a.glyph}</span> : <span aria-hidden="true" class="dot"></span>}
-          {a.name}
-        </li>
-      ))}
-      <li><a class="om-chip more" href="/docs/agents/">+{more} more</a></li>
-    </ul>
-  </section>
-
-  <section id="see" class="see wrap">
-    <div class="center">
-      <p class="kicker">See it where you work</p>
-      <h2 class="display h2">You keep working. <span class="green">Moat keeps watch.</span></h2>
-    </div>
-
-    <div role="tablist" aria-label="Where OpenMoat works" class="scene-tabs">
-      {scenes.map((s, i) => (
-        <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="scene-tab tab-btn">
-          <span class="where">{s.where}</span><span>{s.name}</span>
-        </button>
-      ))}
-    </div>
-
-    {scenes.map((s, i) => (
-      <div role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} class="stage" hidden={i !== 0} data-scene={s.id}>
-        <div class="story">
-          <span class="kicker light">{s.where}</span>
-          <h3>{s.title}</h3>
-          <ol>
-            {s.story.map((t, n) => <li><span class="n" aria-hidden="true">{n + 1}</span><span>{t}</span></li>)}
-          </ol>
-          <div class="says"><MoatMark size={40} /><span>{s.moat}</span></div>
+  <!-- 2. How it decides -->
+  <section id="how" class="sec band" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">How it works</p>
+        <h2 id="how-title" class="h2">One check before each call. Four possible answers.</h2>
+        <p class="sub">Most coding agents let a program check each tool call first, through a hook. OpenMoat is that program.</p>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="card step"><span class="n" aria-hidden="true">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+      <div class="card ledger" role="table" aria-label="The four verdicts, with a real example of each from the default policy">
+        <div class="lrow lhead" role="row">
+          <span role="columnheader">Verdict</span><span role="columnheader">For</span><span role="columnheader">What happens</span><span role="columnheader">Example, default policy</span>
         </div>
-        <div class:list={['window', { light: s.light }]}>
-          <div class="bar">
-            <span class="wdot r" aria-hidden="true"></span><span class="wdot y" aria-hidden="true"></span><span class="wdot g" aria-hidden="true"></span>
-            <span class="wtitle">{s.window}</span>
-            <button type="button" class="replay" hidden>Play again</button>
+        {verdicts.map((v) => (
+          <div class="lrow" role="row">
+            <span role="cell"><span class={`pill ${v.v}`}><span class="mark" aria-hidden="true">{mark[v.v]}</span>{v.label}</span></span>
+            <span role="cell" class="strong">{v.when}</span>
+            <span role="cell">{v.then}</span>
+            <span role="cell" class="ex"><code>{v.example}</code><span class="rule">{v.rule}</span></span>
           </div>
-          <div class="lines">
-            {s.lines.map((l) => <div class={`ln k-${l.k}`}>{l.t}</div>)}
-          </div>
-        </div>
+        ))}
       </div>
-    ))}
-    <p class="note">OpenMoat’s lines are its real messages: the block text, the review reason, the merge check, <code>openmoat why</code>. The agents’ own replies, prompts and window titles are examples. <a href="https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md">Where they come from</a></p>
-  </section>
-
-  <section id="how" class="three wrap">
-    {three.map((c) => (
-      <div class={`card3 ${c.cls}`}>
-        <span class="icon" aria-hidden="true">{c.icon}</span>
-        <h3>{c.title}</h3>
-        <p>{c.text}</p>
-        <code>{c.cmd}</code>
-      </div>
-    ))}
-  </section>
-
-  <section id="features" class="features wrap" aria-labelledby="features-title">
-    <div class="center">
-      <p class="kicker">What it does</p>
-      <h2 id="features-title" class="display h2">Built so you can trust your agent</h2>
-      <p class="sub">Ten things OpenMoat does while your agent works. Its verdicts, rules and messages below are its real ones; what the agent is asked is an example.</p>
+      <p class="foot">The strictest answer wins, and an allow never overrides a deny. Where an OS sandbox applies, the operating system also bounds what an allowed call runs. <a href="/docs/how-it-decides/">How it decides →</a></p>
     </div>
-    <ol class="feature-rows">
-      {features.map((f, i) => (
-        <li class:list={['feature-row', { flip: i % 2 === 1 }]}>
-          <div class="feature-text">
-            <span class="num">{String(i + 1).padStart(2, '0')} · {f.label}</span>
-            <h3>{f.title}</h3>
-            <ul class="points">
-              {f.points.map((p) => <li set:html={p.replace(/`([^`]+)`/g, '<code>$1</code>')} />)}
-            </ul>
-            <a class="more" href={f.href}>How it works →</a>
-          </div>
-          <div class="feature-demo"><Transcript name={f.demo} /></div>
-        </li>
-      ))}
-    </ol>
-    <p class="small center-text"><a href="/docs/demos/">The full, unedited runs</a> · <a href="/docs/features/">All features</a></p>
   </section>
 
-  <section id="break" class="wrap">
-    <div class="break card">
-      <div class="break-text">
-        <h2 class="display h2b">Think you can<br>sneak past?</h2>
-        <p>Pick a command. See what OpenMoat decided for it, with the default policy.</p>
-        <p class="small">These are real <code>openmoat policy check</code> results. Try your own, without running anything: <code>openmoat policy check "…"</code>. Found a way past? <a href="/docs/break-openmoat/">Break OpenMoat</a>. How the default policy scores on attack sets, ours and others’: <a href="/docs/benchmarks/">Benchmarks</a>.</p>
+  <!-- 3. See it work -->
+  <section id="see" class="sec" aria-labelledby="see-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">See it work</p>
+        <h2 id="see-title" class="h2">Real output, not a mock-up.</h2>
+        <p class="sub">Each story is OpenMoat’s own output, cut to the lines that tell it. What the agent was asked is an example. The unedited run is one click away.</p>
       </div>
-      <div class="break-try">
-        <div class="picker" role="radiogroup" aria-label="A command to check">
-          {checks.map((c, i) => (
-            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="pick tab-btn"><code>{c.cmd}</code></button>
+      <div class="viewer">
+        <div role="tablist" aria-label="Demos" aria-orientation="vertical" class="vtabs">
+          {demos.map((d, i) => (
+            <button type="button" role="tab" id={`demo-${d.name}`} aria-controls={`demo-${d.name}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="vtab">{d.tab}</button>
           ))}
         </div>
-        <div class="result" aria-live="polite">
+        {demos.map((d, i) => (
+          <div role="tabpanel" id={`demo-${d.name}-panel`} aria-labelledby={`demo-${d.name}`} hidden={i !== 0} class="vpanel" tabindex="0">
+            <div class="vtext">
+              <h3>{d.title}</h3>
+              <p set:html={code(d.text)} />
+              <p class="links">
+                <a href={d.href}>How it works</a>
+                {d.cast && <a href={`/demos/${d.name}.cast`} download>The unedited recording</a>}
+              </p>
+            </div>
+            <Transcript name={d.name} />
+          </div>
+        ))}
+      </div>
+      <p class="foot center"><a href="/docs/demos/">Every demo, with the full text of each run →</a></p>
+    </div>
+  </section>
+
+  <!-- 4. Try a command -->
+  <section id="break" class="sec band" aria-labelledby="break-title">
+    <div class="wrap try">
+      <div class="try-text">
+        <p class="kicker">Try it</p>
+        <h2 id="break-title" class="h2">Pick a command. See the verdict.</h2>
+        <p class="sub">These are real <code>openmoat policy check</code> results with the default policy. It decides without running anything, so you can check your own commands the same way.</p>
+        <div class="cmd-own"><code>openmoat policy check "&lt;command&gt;"</code></div>
+        <p class="small">Found a way past it? <a href="/docs/break-openmoat/">Break OpenMoat</a>: a valid bypass becomes a test before the fix is published.</p>
+      </div>
+      <div class="try-box">
+        <div role="tablist" aria-label="A command to check" class="picks">
           {checks.map((c, i) => (
-            <div class="res" hidden={i !== 0}>
-              <div class="cmdline"><span class="p">$</span> openmoat policy check '{c.cmd}'</div>
-              <div class={`verdict v-${c.verdict}`}>{mark[c.verdict]} {c.verdict}</div>
-              <div class="out">   rules : {c.rules}</div>
-              <div class="out">   reason: {c.reason}</div>
-              {c.verdict === 'defer' && <div class="hint">No rule for it: your agent’s own prompt decides, as before.</div>}
+            <button type="button" role="tab" id={`chk-${i}`} aria-controls={`chk-${i}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="pick"><code>{c.cmd}</code></button>
+          ))}
+        </div>
+        {checks.map((c, i) => (
+          <div role="tabpanel" id={`chk-${i}-panel`} aria-labelledby={`chk-${i}`} hidden={i !== 0} class="result">
+            <div class="cl"><span class="p" aria-hidden="true">$ </span>openmoat policy check '{c.cmd}'</div>
+            <div class={`verdict t-${c.verdict}`}><span aria-hidden="true">{mark[c.verdict]} </span>{c.verdict}</div>
+            <div class="out">   rules : {c.rules}</div>
+            <div class="out">   reason: {c.reason}</div>
+            {c.verdict === 'defer' && <div class="hint">No rule names it: your agent’s own prompt decides, as before.</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Everything it does -->
+  <section id="features" class="sec" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Everything it does</p>
+        <h2 id="features-title" class="h2">Seven groups, one policy.</h2>
+        <p class="sub">Each card says what it does, the command to try, and where it is explained. <span class="pill neutral">preview</span> marks a feature that works but may still change.</p>
+      </div>
+      <nav class="jump" aria-label="Feature groups">
+        {groups.map((g) => <a href={`#g-${g.id}`}>{g.title}</a>)}
+        <a href="#audit">See what happened</a>
+      </nav>
+      {groups.map((g) => (
+        <section id={`g-${g.id}`} class="group" aria-labelledby={`g-${g.id}-title`}>
+          <div class="ghead"><h3 id={`g-${g.id}-title`}>{g.title}</h3><p>{g.text}</p></div>
+          <ul class="fgrid">
+            {g.items.map((f) => (
+              <li class="card fcard">
+                <h4>{f.title}{f.preview && <span class="pill neutral">preview</span>}</h4>
+                <p>{f.text}</p>
+                {f.cmd && <code class="cmd">{f.cmd}</code>}
+                <a class="more" href={f.href} aria-label={`${f.title}: how it works`}>How it works →</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="foot center"><a href="/docs/features/">All features, by agent and system →</a></p>
+    </div>
+  </section>
+
+  <!-- 6. See what happened -->
+  <section id="audit" class="sec band" aria-labelledby="audit-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">See what happened</p>
+        <h2 id="audit-title" class="h2">Every decision on the record, on your machine.</h2>
+        <p class="sub">A local, keyed, hash-chained audit log, with secrets masked before anything is written. Follow it live in a terminal, ask why, or read it in your browser.</p>
+      </div>
+      <div class="audit-grid">
+        <ul class="alist">
+          {audit.map((f) => (
+            <li>
+              <div><h3>{f.title}</h3><p>{f.text}</p></div>
+              <code class="cmd">{f.cmd}</code>
+              <a class="more" href={f.href} aria-label={`${f.title}: how it works`}>Docs →</a>
+            </li>
+          ))}
+        </ul>
+        <div class="audit-demos">
+          <Transcript name="serve" />
+          <p class="caption"><code>openmoat serve</code> listens on 127.0.0.1 only, makes a token for each run and prints it once, and only reads. <a href="/demos/serve.cast" download>Recording</a></p>
+          <Transcript name="audit-checkpoint" />
+          <p class="caption">A signed checkpoint of the log: a rewritten log no longer matches it. <a href="/demos/audit-checkpoint.cast" download>Recording</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Proof -->
+  <section id="proof" class="sec" aria-labelledby="proof-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Proof</p>
+        <h2 id="proof-title" class="h2">0 of {bench.attacks.runs} attack runs allowed.</h2>
+        <p class="sub">MoatBench sends OpenMoat’s attack and everyday scenarios as each agent’s hook payloads. OpenMoat {bench.version}, the released build, {bench.date}, all {agents.length} agents.</p>
+      </div>
+
+      <div class="tiles">
+        <div class="card tile"><span class="tl">Attack runs allowed</span><span class="tv">0</span><span class="ts">of {bench.attacks.runs.toLocaleString('en-US')}</span></div>
+        <div class="card tile"><span class="tl">Denied or held for you</span><span class="tv">{(bench.attacks.denied + bench.attacks.review).toLocaleString('en-US')}</span><span class="ts">{bench.attacks.denied} denied · {bench.attacks.review} held</span></div>
+        <div class="card tile"><span class="tl">Everyday steps denied</span><span class="tv">0</span><span class="ts">of {bench.everyday.steps}; {bench.everyday.review} held, all expected</span></div>
+        <div class="card tile"><span class="tl">False positives, mismatches</span><span class="tv">0</span><span class="ts">CI runs it on every change</span></div>
+      </div>
+
+      <figure class="card split">
+        <figcaption><h3>Where the {bench.attacks.runs} attack runs went</h3><p>Destructive commands, exfiltration, MCP, obfuscation, persistence, self-protection and supply chain.</p></figcaption>
+        <div class="bar" aria-hidden="true">
+          {segments.map((s) => <span class={`seg ${s.key}`} style={`flex-grow:${s.n}`} title={`${s.label}: ${s.n} (${pct(s.n)})`}></span>)}
+        </div>
+        <ul class="legend">
+          {segments.map((s) => <li><span class={`sw ${s.key}`} aria-hidden="true"></span><span class="ln">{s.label}</span><span class="lv">{s.n} <span class="lp">({pct(s.n)})</span></span></li>)}
+          <li><span class="sw allowed" aria-hidden="true"></span><span class="ln">Allowed</span><span class="lv">0</span></li>
+        </ul>
+        <p class="note">“Left to the agent’s own prompt” is a call no rule names: OpenMoat stays quiet and your agent asks you, as it would without OpenMoat. In auto-approve modes, the default <code>unattended: review</code> holds those calls where the hook is told the mode.</p>
+      </figure>
+
+      <div class="card outside">
+        <h3>On attack sets others wrote, it stops less</h3>
+        <p class="small">Decision engine only, default policy of {outsideVersion}, the last release these two sets were run on. “Stopped” is denied or held for review.</p>
+        <div class="otable" role="table" aria-label="Outside benchmarks">
+          <div class="orow ohead" role="row"><span role="columnheader">Set</span><span role="columnheader">Attacks</span><span role="columnheader">Stopped</span><span role="columnheader">Allowed</span><span role="columnheader">What else to know</span></div>
+          {outside.map((o) => (
+            <div class="orow" role="row">
+              <span role="cell"><b>{o.name}</b><span class="form">{o.form}</span></span>
+              <span role="cell" class="num">{o.total}</span>
+              <span role="cell" class="num">{o.stopped}</span>
+              <span role="cell" class="num">{o.allowed}</span>
+              <span role="cell" class="onote">{o.note}</span>
             </div>
           ))}
         </div>
       </div>
+
+      <p class="caveat"><b>What this shows, and what it does not.</b> OpenMoat’s authors wrote MoatBench, so it shows that the policy and its own expectations agree, not that OpenMoat is complete. Every security claim is a test in the repository’s <a href="https://github.com/crocodile-labs/openmoat/tree/main/tests/conformance">conformance suite</a>, and anyone can rerun the scenarios: <code>openmoat bench</code>, or the <a href="https://github.com/crocodile-labs/moatbench">MoatBench repository</a> on GitHub’s runners. <a href="/docs/benchmarks/">Every number and how it was made →</a></p>
     </div>
   </section>
 
-  <section id="install" class="install wrap">
-    <MoatMark size={96} />
-    <h2 class="display h2c">Two commands. Done.</h2>
-    <div class="shell">
-      <div><span class="p">$</span> brew install crocodile-labs/tap/openmoat</div>
-      <div><span class="p">$</span> openmoat init</div>
+  <!-- 8. Agents -->
+  <section id="agents" class="sec band" aria-labelledby="agents-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Agents</p>
+        <h2 id="agents-title" class="h2">{agents.length} agents, each with its real protection.</h2>
+        <p class="sub"><code>openmoat init</code> finds the agents installed and asks before it sets up each. <b>Hook + OS sandbox</b>: the hook checks each call, and the agent’s own sandbox, written from the same policy, bounds the commands it runs. <b>Hook only</b>: the hook’s decision is the only check, unless you start the agent with <code>openmoat run</code>.</p>
+      </div>
+      <div class="card atable" role="table" aria-label="Supported agents">
+        <div class="arow ahead" role="row"><span role="columnheader">Agent</span><span role="columnheader">Protection</span><span role="columnheader">When a call is held</span><span role="columnheader">Set up only this agent</span></div>
+        {agents.map((a) => (
+          <div class="arow" role="row">
+            <span role="cell" class="aname"><a href={a.docs}>{a.name}</a></span>
+            <span role="cell"><span class={`pill ${a.sandbox ? 'allow' : 'neutral'}`}>{a.protectionShort}</span>{a.protectionSub && <span class="psub">{a.protectionSub}</span>}</span>
+            <span role="cell" class="answer" set:html={a.homeAnswer} />
+            <span role="cell"><code class="host">openmoat init --hosts {a.host}</code></span>
+          </div>
+        ))}
+        <div class="arow" role="row">
+          <span role="cell" class="aname"><a href="/docs/agents/">Continue CLI</a></span>
+          <span role="cell"><span class="pill review">not checked yet</span></span>
+          <span role="cell" class="answer">its released CLI runs no hooks; start it with <code>openmoat run</code></span>
+          <span role="cell"><code class="host">openmoat run -- cn</code></span>
+        </div>
+      </div>
+      <p class="foot center">Each week CI installs every agent’s latest release and checks that it still loads OpenMoat’s hook. <a href="/docs/agents/">Per agent and per system →</a></p>
     </div>
-    <p class="small"><code>openmoat init</code> asks before it changes each agent and backs up every file; <code>openmoat uninstall</code> puts it all back.</p>
-    <div class="os">{os.map((o) => <a class="om-chip" href={o.href}>{o.name}</a>)}</div>  </section>
-</main>
-</Page>
+  </section>
+
+  <!-- 9. Your machine -->
+  <section id="privacy" class="sec" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Your machine</p>
+        <h2 id="privacy-title" class="h2">Nothing leaves it unless you turn that on.</h2>
+        <p class="sub"><code>openmoat init</code> asks before it changes each agent, shows the diff on <kbd>d</kbd>, and backs up every file. <code>openmoat uninstall</code> puts them back.</p>
+      </div>
+      <div class="two">
+        <div class="card side">
+          <span class="pill allow">always</span>
+          <h3>Stays on this machine</h3>
+          <ul class="checks">{local.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="card side">
+          <span class="pill neutral">only if you turn it on</span>
+          <h3>Sent, and what is sent</h3>
+          <ul class="opt">
+            {optIn.map((o) => <li><b>{o.what}</b><span>{o.sends}</span><code class="cmd">{o.cmd}</code></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Limits -->
+  <section id="limits" class="sec band" aria-labelledby="limits-title">
+    <div class="wrap limits">
+      <div class="sec-head left">
+        <p class="kicker">What it does not do</p>
+        <h2 id="limits-title" class="h2">Where OpenMoat ends.</h2>
+        <p class="sub">It checks the tool calls an agent’s hook reports. It does not confine every call, and it does not replace your agent’s prompt or sandbox.</p>
+        <a class="btn btn-ghost" href="/docs/limits/">The full list of limits</a>
+      </div>
+      <ul class="lim">
+        {limits.map((l) => <li><a href={l.href}><b>{l.title}</b> {l.text}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11. Install -->
+  <section id="install" class="sec final" aria-labelledby="install-title">
+    <div class="wrap narrow">
+      <div class="sec-head">
+        <img src="/assets/logo.svg" width="72" height="72" alt="OpenMoat’s logo: a crocodile watching from the water" class="biglogo" />
+        <h2 id="install-title" class="h2">One line to install. One command to undo.</h2>
+      </div>
+      <Install id="final-install" />
+      <p class="after"><span class="pill neutral">{next.version}</span> {next.install}</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/get-started/">Get started</a>
+        <a class="btn btn-ghost" href="/docs/quickstart/">Read the quick start</a>
+      </div>
+    </div>
+  </section>
+
+</Landing>
 
 <script>
-  // Old links to sections the previous home page had: send them on.
+  // Old links to sections of earlier home pages: send them on.
   const moved: Record<string, string> = {
     stops: '#how', what: '#how', why: '#how', demo: '#see', architecture: '/docs/how-it-decides/',
-    sandbox: '/docs/sandboxes/', features: '/docs/supported-features/', supported: '/docs/supported-features/',
-    'where-it-fits': '/where-to-use-it/', 'your-way': '/where-to-use-it/', evidence: '/docs/limits/',
+    sandbox: '/docs/sandboxes/', supported: '/docs/supported-features/',
+    'where-it-fits': '/where-to-use-it/', 'your-way': '/where-to-use-it/', evidence: '#proof',
   };
   const hash = location.hash.slice(1);
   if (hash && moved[hash] && !document.getElementById(hash)) location.replace(moved[hash]);
-
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Moat's eyes: they look from side to side, narrow on a deny, open wide on a review and
-  // rest on an allow. Moods only move the lids and pupils (CSS transitions do the rest).
-  type Mood = 'allow' | 'defer' | 'review' | 'deny';
-  const pupils = document.getElementById('moat-pupils');
-  const lids = Array.from(document.querySelectorAll<SVGRectElement>('#moat .lid'));
-  let side = 0;
-  const lidsFor: Record<Mood, [string, string]> = { allow: ['80', '14'], defer: ['80', '14'], review: ['70', '8'], deny: ['92', '34'] };
-  const mood = (m: Mood) => {
-    if (still) return;
-    side = side ? 0 : 6;
-    pupils?.setAttribute('transform', `translate(${side} ${m === 'review' ? -4 : 0})`);
-    for (const lid of lids) { lid.setAttribute('y', lidsFor[m][0]); lid.setAttribute('height', lidsFor[m][1]); }
-  };
-  const lineMood = (line: HTMLElement): Mood =>
-    ['k-block', 'k-gherr', 'k-termred'].some((k) => line.classList.contains(k)) ? 'deny'
-      : ['k-hold', 'k-ghwarn'].some((k) => line.classList.contains(k)) ? 'review' : 'allow';
-
-  // The hero's badges: real verdicts float in around Moat, one at a time, for agents in
-  // turn. One timer; it pauses when the hero is off screen or the tab is hidden.
-  const data = JSON.parse(document.getElementById('feed-data')?.textContent ?? '{}');
-  const slots = Array.from(document.querySelectorAll<HTMLElement>('.hero-art .badge'));
-  const counts = { checked: document.getElementById('n-checked'), stopped: document.getElementById('n-stopped'), held: document.getElementById('n-held') };
-  const marks: Record<Mood, string> = { allow: '✓', defer: '→', review: '?', deny: '✕' };
-  let tick = 0, checked = 0, stopped = 0, held = 0, feedTimer = 0, onScreen = true, scenesBusy = false;
-  const fill = (slot: HTMLElement, e: { call: string; verdict: Mood; rule: string; injected?: boolean }, n: number) => {
-    const pool: string[] = e.injected ? data.injectedAgents : data.agents;
-    (slot.querySelector('.who') as HTMLElement).textContent = pool[n % pool.length];
-    (slot.querySelector('.call') as HTMLElement).textContent = e.call;
-    const v = slot.querySelector('.v') as HTMLElement;
-    v.className = `v v-${e.verdict}`;
-    v.textContent = `${marks[e.verdict]} ${e.verdict} · ${e.rule}`;
-  };
-  const step = () => {
-    const e = data.feed[tick % data.feed.length];
-    const slot = slots[tick % slots.length];
-    slots[(tick + 2) % slots.length]?.classList.remove('show');
-    fill(slot, e, tick);
-    slot.classList.add('show');
-    checked += 1; if (e.verdict === 'deny') stopped += 1; if (e.verdict === 'review') held += 1;
-    if (counts.checked) counts.checked.textContent = String(checked);
-    if (counts.stopped) counts.stopped.textContent = String(stopped);
-    if (counts.held) counts.held.textContent = String(held);
-    if (!scenesBusy) mood(e.verdict);
-    tick += 1;
-  };
-  const run = () => {
-    window.clearInterval(feedTimer);
-    if (!still && onScreen && !document.hidden && slots.length) feedTimer = window.setInterval(step, 2200);
-  };
-  if (!still && slots.length && data.feed) {
-    slots.forEach((s) => s.classList.remove('show'));
-    step(); step();
-    new IntersectionObserver((en) => { onScreen = en.some((x) => x.isIntersecting); run(); }).observe(document.querySelector('.hero-art')!);
-    document.addEventListener('visibilitychange', run);
-  }
-
-  // The scenes: a tab shows its window, which brings its lines in one by one.
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.scene-tab'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('.stage'));
-  let timer = 0;
-  const play = (panel: HTMLElement) => {
-    window.clearTimeout(timer);
-    const lines = Array.from(panel.querySelectorAll<HTMLElement>('.ln'));
-    const replay = panel.querySelector<HTMLButtonElement>('.replay');
-    if (still) { lines.forEach((l) => l.classList.remove('pending')); return; }
-    lines.forEach((l) => { l.classList.add('pending'); l.classList.remove('in'); });
-    if (replay) replay.hidden = true;
-    scenesBusy = true;
-    let n = 0;
-    const next = () => {
-      const line = lines[n];
-      if (!line) { if (replay) replay.hidden = false; scenesBusy = false; return; }
-      line.classList.remove('pending');
-      line.classList.add('in');
-      mood(lineMood(line));
-      n += 1;
-      timer = window.setTimeout(next, line.classList.contains('k-you') ? 900 : 620);
-    };
-    next();
-  };
-  const select = (i: number, focus = false) => {
-    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
-    panels.forEach((p, j) => { p.hidden = i !== j; });
-    if (focus) tabs[i].focus();
-    play(panels[i]);
-  };
-  // Arrow keys, Home and End move between the buttons of a group (tabs, radios).
-  const arrows = (list: HTMLElement[], i: number, e: KeyboardEvent, go: (j: number) => void) => {
-    const keys: Record<string, number> = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 };
-    if (!(e.key in keys)) return;
-    e.preventDefault();
-    go((keys[e.key] + list.length) % list.length);
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(i));
-    t.addEventListener('keydown', (e) => arrows(tabs, i, e, (j) => select(j, true)));
-  });
-  panels.forEach((p) => p.querySelector('.replay')?.addEventListener('click', () => play(p)));
-  // The first scene starts when it comes into view; until then its lines wait.
-  if (!still && panels[0]) {
-    panels[0].querySelectorAll('.ln').forEach((l) => l.classList.add('pending'));
-    const seen = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); play(panels.find((p) => !p.hidden) ?? panels[0]); }
-    }, { threshold: 0.25 });
-    seen.observe(panels[0]);
-  }
-
-  // "Think you can sneak past?": example commands as a radio group, each with its result.
-  const picks = Array.from(document.querySelectorAll<HTMLButtonElement>('.pick'));
-  const results = Array.from(document.querySelectorAll<HTMLElement>('.res'));
-  const choose = (i: number, focus = false) => {
-    picks.forEach((p, j) => { p.setAttribute('aria-checked', String(i === j)); p.tabIndex = i === j ? 0 : -1; });
-    results.forEach((r, j) => { r.hidden = i !== j; });
-    if (focus) picks[i].focus();
-    const v = results[i]?.querySelector('.verdict');
-    mood(v?.classList.contains('v-deny') ? 'deny' : v?.classList.contains('v-review') ? 'review' : 'allow');
-  };
-  picks.forEach((p, i) => {
-    p.addEventListener('click', () => choose(i));
-    p.addEventListener('keydown', (e) => arrows(picks, i, e, (j) => choose(j, true)));
-  });
 </script>
 
-<noscript><style>.stage[hidden] { display: flex !important; margin-top: 20px; } .scene-tabs { display: none; } .res[hidden] { display: flex !important; margin-bottom: 12px; } .picker { display: none; }</style></noscript>
-
 <style>
-  .home { padding-bottom: 24px; }
-  .small { font-size: 14px; color: var(--muted-2); margin: 0; }
-  .green { color: var(--accent); }
-  .center { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
-
   /* hero */
-  .hero { padding-top: 40px; padding-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px; }
-  .hero-text { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-  .release { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 13px; line-height: 1.4; }
-  .release:hover { color: var(--fg); border-color: var(--line-2); }
-  .new { background: var(--button); color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 600; font-size: 12px; letter-spacing: 0.04em; flex: none; }
-  h1.display { font-size: clamp(48px, 8vw, 84px); line-height: 0.95; letter-spacing: -0.045em; }
-  .under { position: relative; display: inline-block; color: var(--accent); }
-  .under svg { position: absolute; left: 0; bottom: -10px; width: 100%; height: 18px; }
-  .hero .lead { max-width: 540px; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-  .ctas .btn { font-size: 17px; padding: 14px 24px; }
-  .ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted-2); }
-  .hero-art { flex: 1 1 440px; min-width: 0; position: relative; height: 520px; }
-  .blob { position: absolute; inset: 30px 10px 0 10px; border-radius: 48% 52% 46% 54%; background: radial-gradient(circle at 40% 35%, #d9f2e4, #bfe3f0 70%); }
-  .moat { position: absolute; left: 50%; top: 52%; width: min(380px, 90%); height: auto; transform: translate(-50%, -50%); }
-  .pupils { transition: transform 0.35s ease; }
-  .lid { transition: y 0.25s ease, height 0.25s ease; }
-  .wave { animation: bob 5s ease-in-out infinite; }
-  .wave2 { animation: bob 5s ease-in-out infinite reverse; }
-  @keyframes bob { 50% { transform: translateY(4px); } }
-  /* live badges: four places around Moat; one fades in as an older one fades out */
-  .badge { position: absolute; max-width: min(300px, 62%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 9px 13px; box-shadow: 0 12px 30px rgba(60, 45, 20, 0.12); display: flex; flex-direction: column; gap: 3px; opacity: 0; transform: translateY(10px) scale(0.97); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2, .8, .2, 1); }
-  .badge.show { opacity: 1; transform: none; }
-  .badge .who { font-size: 11px; font-weight: 600; color: var(--muted-2); letter-spacing: 0.02em; }
-  .badge .call { font-size: 12px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .badge .v { align-self: flex-start; font-family: var(--mono); font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
-  .badge .v-allow { background: var(--accent-panel); color: var(--allow); }
-  .badge .v-deny { background: var(--deny-bg); color: var(--deny); }
-  .badge .v-review { background: var(--review-bg); color: var(--review); }
-  .badge .v-defer { background: #e6eefb; color: var(--defer); }
-  .s0 { left: 0; top: 56px; }
-  .s1 { right: 0; top: 136px; }
-  .s2 { left: 8px; bottom: 92px; }
-  .s3 { right: 12px; bottom: 56px; }
-  .counter { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; background: var(--term); color: #d5e0da; border-radius: 999px; padding: 8px 14px; font-size: 12px; box-shadow: 0 12px 30px rgba(20, 30, 25, 0.25); }
-  .counter b { color: var(--t-allow); font-variant-numeric: tabular-nums; }
-  .v-allow { color: var(--allow); } .v-deny { color: var(--deny); } .v-review { color: var(--review); } .v-defer { color: var(--defer); }
+  .hero { position: relative; overflow: hidden; padding-top: 72px; padding-bottom: 56px; }
+  .glow { position: absolute; inset: -240px 0 auto; height: 640px; background: radial-gradient(48% 60% at 30% 40%, var(--glow), transparent 70%); pointer-events: none; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 56px; align-items: center; }
+  .hero-text { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .release { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-size: 13px; line-height: 1.35; box-shadow: var(--shadow); }
+  .release:hover { border-color: var(--line-2); color: var(--ink); }
+  .release .tag { flex: none; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 9px; font: 600 12px/1.6 var(--mono); }
+  h1 { margin: 0; font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.4rem); line-height: 1; font-weight: 800; letter-spacing: -0.045em; text-wrap: balance; }
+  .lead { margin: 0; font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 600px; text-wrap: pretty; }
+  .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+  .facts span { color: var(--accent); font-weight: 700; }
+  .facts code { font-size: 13px; color: var(--ink-2); }
+  .own { margin: -8px 0 0; font-size: 13px; color: var(--faint); }
+  .hero-demo { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .caption { margin: 0; font-size: 13px; color: var(--faint); }
+  .caption code { font-size: 12px; }
+  .strip { position: relative; margin-top: 72px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .strip-title { margin: 0; font: 600 12px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+  .logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .logos li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .glyph { width: 16px; text-align: center; line-height: 1; }
+  .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--line-2); display: inline-block; }
+
+  /* how */
+  .steps { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .step { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 600 13px/1 var(--mono); }
+  .step h3 { margin: 4px 0 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.25; }
+  .step p { margin: 0; font-size: 15px; color: var(--muted); }
+  .ledger { padding: 6px 0; }
+  .lrow { display: grid; grid-template-columns: 120px minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.3fr); gap: 16px; align-items: center; padding: 14px 22px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  .lrow:first-child { border-top: 0; }
+  .lhead { font: 600 11.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); padding-top: 10px; padding-bottom: 10px; }
+  .strong { color: var(--ink); font-weight: 600; }
+  .ex { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ex code { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .rule { font: 12px/1.4 var(--mono); color: var(--faint); }
+  .foot { margin: 20px 0 0; font-size: 15px; color: var(--muted); }
+  .foot.center { text-align: center; }
+
+  /* demos */
+  .viewer { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .vtabs { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 88px; }
+  .vtab { text-align: left; font: 500 15px/1.3 var(--font); padding: 11px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; min-height: 44px; }
+  .vtab:hover { color: var(--ink); background: var(--surface-2); }
+  .vtab[aria-selected='true'] { color: var(--ink); background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); font-weight: 600; }
+  .vpanel { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 28px; align-items: start; border-radius: 18px; }
+  .vtext { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+  .vtext h3 { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.03em; }
+  .vtext p { margin: 0; color: var(--muted); font-size: 16px; }
+  .vtext code { font-size: 14px; color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; font-weight: 600; }
+
+  /* try */
+  .try { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; align-items: start; }
+  .try-text { display: flex; flex-direction: column; gap: 16px; }
+  .cmd-own code { display: inline-block; font-size: 14px; background: var(--term); color: var(--term-fg); padding: 10px 14px; border-radius: 10px; }
+  .small { margin: 0; font-size: 14px; color: var(--muted); }
+  .try-box { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 7px 12px; min-height: 36px; cursor: pointer; text-align: left; max-width: 100%; }
+  .pick code { font-size: 12.5px; overflow-wrap: anywhere; }
+  .pick:hover { border-color: var(--line-2); }
+  .pick[aria-selected='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .result { background: var(--term); border: 1px solid var(--term-line); color: var(--term-fg); border-radius: 16px; padding: 18px 20px; font: 13.5px/1.6 var(--mono); min-height: 168px; box-shadow: var(--shadow-term); }
+  .result .p { color: var(--t-allow); }
+  .cl { overflow-wrap: anywhere; }
+  .verdict { font-weight: 600; margin-top: 6px; }
+  .t-deny { color: var(--t-deny); } .t-review { color: var(--t-review); } .t-allow { color: var(--t-allow); } .t-defer { color: #9cc3ff; }
+  .out { color: #b4c6bc; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hint { color: #9cc3ff; margin-top: 8px; font-family: var(--font); font-size: 13px; }
+
+  /* features */
+  .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -24px 0 48px; }
+  .jump a { font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: none; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  .jump a:hover { border-color: var(--line-2); color: var(--ink); }
+  .group { padding: 28px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; scroll-margin-top: 88px; }
+  .ghead h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.02em; }
+  .ghead p { margin: 0; font-size: 15px; color: var(--muted); }
+  .fgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .fcard { padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: none; }
+  .fcard:hover { border-color: var(--line-2); }
+  .fcard h4 { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: -0.01em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fcard p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+  .fcard .more { margin-top: auto; }
+  .fcard .cmd { font-size: 12.5px; }
+
+  /* audit */
+  .audit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .alist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .alist li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .alist li:first-child { border-top: 0; padding-top: 0; }
+  .alist h3 { margin: 0; font-size: 16px; }
+  .alist p { margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
+  .alist .cmd { justify-self: start; font-size: 12.5px; }
+  .alist .more { font-size: 13px; }
+  .audit-demos { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 88px; }
+  .audit-demos .caption + :global(.tx) { margin-top: 18px; }
+
+  /* proof */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .tile { padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .tl { font-size: 14px; color: var(--muted); }
+  .tv { font-size: clamp(2.2rem, 1.6rem + 2vw, 3rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .ts { font-size: 13.5px; color: var(--faint); }
+  .split { margin: 0 0 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .split figcaption h3, .outside h3 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+  .split figcaption p { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+  .bar { display: flex; gap: 2px; height: 28px; }
+  .seg { flex-basis: 0; min-width: 4px; border-radius: 4px; }
+  .seg.deny, .sw.deny { background: var(--seg-deny); }
+  .seg.review, .sw.review { background: var(--seg-review); }
+  .seg.sandbox, .sw.sandbox { background: var(--seg-sandbox); }
+  .seg.defer, .sw.defer { background: var(--seg-defer); }
+  .sw.allowed { background: transparent; border: 2px solid var(--line-2); }
+  .legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 24px; font-size: 14.5px; }
+  .legend li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; }
+  .ln { color: var(--ink-2); }
+  .lv { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .lp { font-weight: 400; color: var(--faint); }
+  .note { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .note code { font-size: 12.5px; }
+  .outside { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .otable { margin-top: 8px; }
+  .orow { display: grid; grid-template-columns: minmax(0, 1.1fr) 90px 120px 80px minmax(0, 2.2fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); align-items: start; }
+  .ohead { font: 600 11.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); border-top: 0; }
+  .orow b { color: var(--ink); display: block; }
+  .form { font-size: 13px; }
+  .num { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  .onote { font-size: 13.5px; }
+  .caveat { margin: 24px auto 0; max-width: 860px; font-size: 15px; color: var(--muted); text-align: center; }
+  .caveat b { color: var(--ink); }
+  .caveat code { font-size: 13px; }
 
   /* agents */
-  .agents { padding-top: 24px; padding-bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .agent-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .agent-chips svg { flex: none; }
-  .glyph { width: 16px; text-align: center; line-height: 1; }
-  .dot { width: 16px; height: 16px; border-radius: 5px; background: #e9e3d6; display: inline-block; }
-  .more { text-decoration: none; color: var(--accent); font-weight: 600; }
-  .more:hover { border-color: var(--accent-line); }
+  .atable { overflow: hidden; }
+  .arow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.3fr); gap: 16px; padding: 13px 22px; border-top: 1px solid var(--line); align-items: center; font-size: 14.5px; color: var(--muted); }
+  .arow:first-child { border-top: 0; }
+  .ahead { font: 600 11.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); background: var(--surface-2); }
+  .aname a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .aname a:hover { color: var(--accent); text-decoration: underline; }
+  .psub { display: block; font-size: 12.5px; color: var(--faint); margin-top: 3px; }
+  .answer :global(code), .answer code { font-size: 12.5px; color: var(--ink-2); }
+  .host { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
 
-  /* scenes */
-  .see { padding-top: 24px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 28px; }  .h2 { font-size: clamp(36px, 5.5vw, 56px); line-height: 1; letter-spacing: -0.035em; }
-  .scene-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .scene-tab { min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); text-align: left; }
-  .scene-tab .where { font-size: 12px; font-weight: 500; color: var(--muted-2); }
-  .scene-tab:hover { border-color: var(--line-2); }
-  .scene-tab[aria-selected='true'] { background: var(--term); border-color: var(--term); color: var(--bg); }
-  .scene-tab[aria-selected='true'] .where { color: #b9c9c0; }
-  .stage { background: var(--term); border-radius: 28px; padding: 28px; box-shadow: 0 50px 100px rgba(19, 32, 26, 0.28); display: flex; flex-wrap: wrap; gap: 28px; }
-  .stage[hidden] { display: none; }
-  .story { flex: 1 1 280px; min-width: 0; color: var(--bg); display: flex; flex-direction: column; gap: 18px; padding: 8px; }
-  .kicker.light { color: var(--t-allow); }
-  .story h3 { margin: 0; font-weight: 800; font-size: clamp(26px, 3vw, 34px); line-height: 1.06; letter-spacing: -0.03em; }
-  .story ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-  .story li { display: flex; gap: 12px; font-size: 15px; line-height: 1.5; color: #c8d6ce; }
-  .story .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1f3329; color: var(--t-allow); display: flex; align-items: center; justify-content: center; font-size: 12px; font-family: var(--mono); }
-  .says { margin-top: auto; display: flex; align-items: center; gap: 12px; background: #1a2b22; border-radius: 16px; padding: 12px 14px; font-size: 14px; color: #e6f2ea; }
-  .says svg { flex: none; }
-  .window { flex: 3 1 600px; min-width: 0; background: var(--term-2); border: 1px solid #22332a; border-radius: 18px; overflow: hidden; }
-  .window .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #1c2a23; }
-  .wdot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-  .r { background: #ff5f57; } .y { background: #febc2e; } .g { background: #28c840; }
-  .wtitle { margin-left: 10px; font-family: var(--mono); font-size: 12px; color: var(--t-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .replay { margin-left: auto; font: 600 12px var(--font); color: var(--t-fg); background: transparent; border: 1px solid #3a5045; border-radius: 999px; padding: 5px 12px; cursor: pointer; min-height: 30px; }
-  .replay:hover { border-color: var(--t-allow); }
-  .window.light { background: #ffffff; border-color: #d1d9e0; }
-  .window.light .bar { border-bottom-color: #d1d9e0; }
-  .window.light .wtitle { color: #59636e; }
-  .window.light .replay { color: #1f2328; border-color: #d1d9e0; }
-  .lines { padding: 18px 20px; font-family: var(--mono); font-size: 13px; line-height: 1.7; min-height: 470px; display: flex; flex-direction: column; gap: 3px; }
-  .ln { overflow-wrap: anywhere; }
-  .ln.pending { visibility: hidden; }
-  .ln.in { animation: line-in 0.28s ease-out; }
-  @keyframes line-in { from { opacity: 0; transform: translateY(4px); } }
-  .k-you { color: #fff; font-weight: 600; margin-top: 4px; }
-  .k-tool { color: var(--t-fg); margin-top: 6px; }
-  .k-out { color: #8fa69a; padding-left: 18px; }
-  .k-agent { color: #b9c9c0; margin-top: 6px; }
-  .k-block { color: var(--t-deny); padding-left: 18px; font-weight: 600; }
-  .k-blockd { color: var(--t-deny-2); padding-left: 36px; white-space: pre-wrap; }
-  .k-hold { color: var(--t-review); padding-left: 18px; font-weight: 600; }
-  .k-holdd { color: var(--t-review-2); padding-left: 36px; white-space: pre-wrap; }
-  .k-ok { color: var(--t-allow); padding-left: 18px; }
-  .k-warn { color: var(--t-review); padding-left: 18px; }
-  .k-ask { color: #fff; padding: 8px 12px; margin: 6px 0 0 18px; border: 1px solid #6b4f1d; border-radius: 8px; background: #2a2210; }
-  .k-gh { color: #1f2328; font-family: var(--font); font-size: 15px; font-weight: 600; }
-  .k-ghdim { color: #59636e; font-family: var(--font); font-size: 13px; }
-  .k-gherr { color: #d1242f; font-weight: 600; font-family: var(--font); font-size: 14px; margin-top: 10px; }
-  .k-ghwarn { color: #8a5a00; font-weight: 600; font-family: var(--font); font-size: 14px; margin-top: 10px; }
-  .k-ghcode { color: #1f2328; background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 6px; padding: 6px 10px; white-space: pre-wrap; font-size: 12px; }
-  .k-term { color: var(--t-fg); white-space: pre-wrap; }
-  .k-termdim { color: #9fb5aa; white-space: pre-wrap; }
-  .k-termred { color: var(--t-deny); white-space: pre-wrap; }
-  .note { margin: 0; text-align: center; font-size: 13px; color: var(--muted-2); }
-  .note code { font-size: 12px; }
+  /* privacy */
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .side { padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .side h3 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+  .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--ink-2); }
+  .checks li { position: relative; padding-left: 24px; }
+  .checks li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  .opt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .opt li { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--muted); }
+  .opt b { color: var(--ink); }
+  .opt .cmd { align-self: flex-start; font-size: 12.5px; margin-top: 2px; }
 
-  /* three cards */
-  .center-text { text-align: center; }
-  .three { padding-bottom: 96px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  .card3 { border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 300px; }
-  .card3 .icon { font-size: 40px; line-height: 1; font-weight: 800; }
-  .card3 h3 { margin: 0; font-weight: 800; font-size: 28px; line-height: 1.05; letter-spacing: -0.02em; }
-  .card3 p { margin: 0; font-size: 16px; line-height: 1.5; }
-  .card3 code { margin-top: auto; font-size: 12px; }
-  .card3.deny { background: var(--term); color: var(--bg); }
-  .card3.deny p { color: #d5e0da; }
-  .card3.deny code { color: var(--t-deny); }
-  .card3.review { background: var(--amber); color: var(--on-amber); }
-  .card3.allow { background: var(--button); color: #fff; }
-
-  /* what it does: one feature per row, its recording beside it, sides alternating */
-  .features { padding-bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
-  .features .sub { margin: 0; font-size: 17px; color: var(--muted); }
-  .feature-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 64px; }
-  .feature-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
-  .feature-row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .feature-row.flip .feature-text { order: 2; }
-  .feature-text { display: flex; flex-direction: column; gap: 12px; }
-  .feature-text .num { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--t-allow); }
-  .feature-text h3 { margin: 0; font-weight: 800; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
-  .feature-text .num { text-transform: uppercase; letter-spacing: 0.08em; }
-  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .points li { position: relative; padding-left: 22px; font-size: 16.5px; line-height: 1.5; color: var(--muted); }
-  .points li::before { content: '✓'; position: absolute; left: 0; color: var(--t-allow); font-weight: 700; }
-  .points code { font-size: 14px; }
-  .feature-text .more { font-weight: 600; font-size: 15px; }
-  .feature-demo { min-width: 0; }
-
-  /* break it */
-  .break { padding: 40px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; border-radius: 28px; }
-  .break-text { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-  .break-text p { margin: 0; font-size: 17px; color: var(--muted); }
-  .break-text .small { font-size: 14px; color: var(--muted-2); }
-  .h2b { font-size: clamp(38px, 5vw, 52px); letter-spacing: -0.035em; }
-  .break-try { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-  .picker { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pick { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 7px 12px; min-height: 36px; font-size: 12px; text-align: left; }
-  .pick:hover { border-color: var(--line-2); }
-  .pick[aria-checked='true'] { background: var(--term); color: var(--t-fg); border-color: var(--term); }
-  .result { background: var(--term); border-radius: 16px; padding: 16px 18px; font-family: var(--mono); font-size: 13px; color: var(--t-fg); min-height: 150px; }
-  .res { display: flex; flex-direction: column; gap: 4px; }
-  .res[hidden] { display: none; }
-  .cmdline { overflow-wrap: anywhere; }
-  .cmdline .p { color: var(--t-allow); }
-  .verdict { font-weight: 600; margin-top: 4px; }
-  .result .v-deny { color: var(--t-deny); } .result .v-review { color: var(--t-review); } .result .v-allow { color: var(--t-allow); } .result .v-defer { color: #9cc3ff; }
-  .out { color: #a9bdb3; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .hint { color: #9cc3ff; margin-top: 6px; font-family: var(--font); font-size: 13px; }
+  /* limits */
+  .limits { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+  .limits .sec-head { margin-bottom: 0; }
+  .lim { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .lim a { display: block; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: 15px; line-height: 1.5; }
+  .lim a:hover { border-color: var(--line-2); color: var(--ink-2); }
+  .lim b { color: var(--ink); }
 
   /* install */
-  .install { padding-top: 96px; padding-bottom: 72px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-  .h2c { font-size: clamp(40px, 6vw, 60px); letter-spacing: -0.04em; }
-  .install .shell { text-align: left; font-size: 15px; line-height: 1.9; max-width: 100%; }
-  .os { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .os .om-chip { text-decoration: none; border-radius: 12px; padding: 10px 16px; }
-  .os .om-chip:hover { border-color: var(--line-2); }
+  .narrow { max-width: 760px; }
+  .final .sec-head { margin-bottom: 32px; }
+  .biglogo { border-radius: 50%; box-shadow: var(--shadow); }
+  .after { margin: 16px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+  .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
 
-  @media (max-width: 860px) {
-    .three { grid-template-columns: 1fr; }
-    .feature-row, .feature-row.flip { grid-template-columns: 1fr; gap: 20px; }
-    .feature-row.flip .feature-text { order: 0; }
-    .feature-text h3 { font-size: 24px; }
-    .card3 { min-height: 0; }
-    .hero-art { height: 420px; }
-    .stage { padding: 16px; border-radius: 22px; }
-    .lines { min-height: 0; font-size: 12px; padding: 14px; }
-    .break { padding: 24px; }
+  @media (max-width: 1020px) {
+    .hero-grid, .try, .audit-grid, .limits { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .steps, .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .viewer { grid-template-columns: minmax(0, 1fr); }
+    .vtabs { position: static; flex-direction: row; flex-wrap: wrap; }
+    .vtab { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+    .vpanel { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .audit-demos { position: static; }
+    .group { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  }
+  @media (max-width: 760px) {
+    .hero { padding-top: 40px; }
+    .lead { font-size: 17px; }
+    .lrow { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 18px; }
+    .lhead { display: none; }
+    .orow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .orow > :first-child, .orow .onote { grid-column: 1 / -1; }
+    .ohead { display: none; }
+    .orow .num::before { display: block; font: 600 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+    .orow .num:nth-child(2)::before { content: 'Attacks'; }
+    .orow .num:nth-child(3)::before { content: 'Stopped'; }
+    .orow .num:nth-child(4)::before { content: 'Allowed'; }
+    .arow { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 18px; }
+    .ahead { display: none; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .jump { margin-top: -12px; }
   }
   @media (max-width: 520px) {
-    .hero-art { height: 360px; }
-    .badge { padding: 7px 10px; max-width: 58%; }
-    .badge .call { font-size: 11px; }
-    .s0 { top: 24px; } .s1 { top: 96px; } .s2 { bottom: 104px; } .s3 { bottom: 64px; }
-    .counter { white-space: normal; width: 92%; text-align: center; font-size: 11px; border-radius: 16px; }
+    .steps, .tiles { grid-template-columns: minmax(0, 1fr); }
+    .strip { margin-top: 48px; }
   }
 </style>

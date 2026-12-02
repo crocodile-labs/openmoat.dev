@@ -8,7 +8,8 @@ the home page and the docs, built with [Astro](https://astro.build) and
 
 | Path | What |
 |---|---|
-| `src/pages/index.astro` | the home page; its scenes and the "sneak past" results are `src/data/scenes.ts`, which names where each OpenMoat line comes from |
+| `src/pages/index.astro` | the home page; its text, features, "Try it" results, benchmark numbers and limits are `src/data/landing.ts` (each with its source); its terminal stories are `src/data/transcripts.ts` |
+| `src/layouts/Landing.astro`, `src/components/landing/`, `src/styles/landing.css` | the home page's layout, header, footer and install box, in a light and a dark theme |
 | `src/pages/get-started.astro`, `src/pages/where-to-use-it.astro` | Get started (install by OS, `openmoat init`) and Where to use it (its situations and marks: `src/data/situations.ts`) |
 | `src/content/blog/*.md` | blog posts (front matter: title, description, summary, date, author, tag, minutes, optional notice); listed at `/blog/`, each at `/blog/<file name>/`, feed at `/blog/rss.xml` |
 | `src/components/SiteHeader.astro`, `SiteFooter.astro`, `MoatMark.astro`, `ThemeInit.astro`, `src/styles/site.css`, `src/layouts/Page.astro` | the header, footer, Moat's mark and the warm light look of every page outside the docs |
