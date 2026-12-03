@@ -108,6 +108,17 @@ const count = (v: V) => shown.filter((r) => r.v === v).length;
       if (text !== undefined) el.textContent = text;
       return el;
     };
+    // Astro scopes this component's styles to the elements it rendered (an
+    // `astro-…` class or a `data-astro-cid-…` attribute). Rows built here get
+    // the same marks, or none of the styles would reach them.
+    const model = list.firstElementChild;
+    const scopeClasses = model ? [...model.classList].filter((c) => c.startsWith('astro-')) : [];
+    const scopeAttrs = model ? [...model.attributes].filter((a) => a.name.startsWith('data-astro-cid')) : [];
+    const scoped = <T extends Element>(el: T): T => {
+      el.classList.add(...scopeClasses);
+      for (const a of scopeAttrs) el.setAttribute(a.name, a.value);
+      return el;
+    };
     const build = (r: { agent: string; call: string; v: string; rule: string }) => {
       const row = document.createElement('div');
       row.className = 'row enter'; row.setAttribute('role', 'row');
@@ -119,6 +130,7 @@ const count = (v: V) => shown.filter((r) => r.v === v).length;
       const rule = document.createElement('span'); rule.className = 'rule'; rule.textContent = r.rule;
       vd.append(pill, rule);
       row.append(cell('time', clock()), cell('agent', r.agent), call, vd);
+      for (const el of [row, ...row.querySelectorAll('*')]) scoped(el);
       return row;
     };
     const tick = (v: string) => {
