@@ -31,6 +31,15 @@ const icons: Record<string, string> = {
 </ol>
 
 <style>
+  /* the docs home's one bit of motion: each card fades up as it scrolls into view. CSS
+     only (a scroll-driven animation); where a browser lacks it, or motion is reduced,
+     the cards are simply there. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .part { animation: part-in linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    }
+  }
+  @keyframes part-in { from { opacity: 0; transform: translateY(16px); } }
   .parts { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.9rem; }
   .part { position: relative; display: flex; flex-direction: column; gap: 0.55rem; padding: 1.1rem; border: 1px solid var(--om-line); border-radius: 20px; background: var(--om-card); transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
   .part:hover { border-color: var(--sl-color-accent); transform: translateY(-2px); box-shadow: 0 14px 30px rgba(60, 45, 20, 0.08); }

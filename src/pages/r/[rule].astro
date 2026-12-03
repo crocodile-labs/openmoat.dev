@@ -24,7 +24,7 @@ const more = deny ? `openmoat why --last · https://openmoat.dev/r/${rule.id}` :
     <header class="page-head">
       <div class="titles">
         <a class="back" href="/r/">← Every rule</a>
-        <div class="top">
+        <div class="top" data-play data-seq="pop" style="--seq-step: 120ms">
           <span class={`pill ${rule.verdict}`}>{deny ? '✕ deny' : '? review'}</span>
           {rule.source === 'builtin' && <span class="pill neutral">built-in check</span>}
           {rule.source === 'policy' && <span class="pill neutral">in the default policy</span>}
@@ -36,7 +36,7 @@ const more = deny ? `openmoat why --last · https://openmoat.dev/r/${rule.id}` :
 
     <figure class="msg">
       <figcaption>What the agent, and you, read</figcaption>
-      <div class="term">
+      <div class="term" data-play data-seq="fade" style="--seq-step: 160ms">
         <div class={deny ? 'deny' : 'review'}>{heading}: {rule.title}</div>
         <div class="d">  call   …</div>
         <div class="d">  rule   moat: {rule.verdict} [{rule.id}] — {rule.reason ? `${rule.reason}: …` : '…'}</div>
@@ -47,11 +47,11 @@ const more = deny ? `openmoat why --last · https://openmoat.dev/r/${rule.id}` :
     </figure>
 
     <div class="cards">
-      <section class="card box">
+      <section class="card box" data-reveal>
         <h2>Why</h2>
         <p>{rule.why[0].toUpperCase() + rule.why.slice(1)}.</p>
       </section>
-      <section class="card box">
+      <section class="card box" data-reveal>
         <h2>What you can do</h2>
         {rule.next ? (
           <p>{code(rule.next).map((p) => (p.code ? <code>{p.part}</code> : p.part))}</p>
@@ -63,7 +63,7 @@ const more = deny ? `openmoat why --last · https://openmoat.dev/r/${rule.id}` :
       </section>
     </div>
 
-    <section class="card box own">
+    <section class="card box own" data-reveal>
       <h2>In your own terminal</h2>
       <p>Not through the agent: agents are denied every command that changes OpenMoat.</p>
       <div class="term">

@@ -8,6 +8,7 @@
 //                  panel's rows, pills, bars)
 //   [data-countup] counts from 0 to the number it holds, once, when in view; its text is
 //                  hidden from screen readers, which read a copy of the final number
+//   [data-reveal-in] the code blocks and tables inside it reveal like [data-reveal]
 //   .seg tab lists get an indicator that slides to the selected tab
 import { reduced } from './lifecycle';
 
@@ -22,6 +23,12 @@ export function motion(): (() => void) | void {
   }
   window.__omMotion = true;
   const observers: IntersectionObserver[] = [];
+
+  // Written content (a blog post) cannot carry attributes: its code blocks and tables below
+  // the fold reveal too. Ones already in view are left as they are, so nothing flickers.
+  document.querySelectorAll<HTMLElement>('[data-reveal-in] :is(pre, table)').forEach((el) => {
+    if (el.getBoundingClientRect().top > window.innerHeight) el.setAttribute('data-reveal', '');
+  });
 
   // reveal
   const reveal = new IntersectionObserver((entries) => {

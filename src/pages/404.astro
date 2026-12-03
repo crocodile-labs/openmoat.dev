@@ -14,7 +14,7 @@ const ways = [
     <p class="eyebrow">404</p>
     <h1>This page isn’t here.</h1>
     <p class="sub">The link may be old or mistyped. Try one of these.</p>
-    <div class="link-cards">
+    <div class="link-cards" data-play data-seq>
       {ways.map((w) => <a class="card" href={w.href}><b>{w.title}</b><span>{w.text}</span></a>)}
     </div>
   </div></div>
@@ -24,5 +24,6 @@ const ways = [
   .nf { max-width: 900px; min-height: 60vh; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
   .nf h1 { margin: 0; font-size: var(--h1-page); font-weight: 700; letter-spacing: -0.025em; }
   .mk { border-radius: 50%; margin-bottom: 6px; }
+  :global(html.motion) .mk { animation: om-bob 4s ease-in-out infinite; }
   .link-cards { width: 100%; text-align: left; margin-top: 24px; }
 </style>

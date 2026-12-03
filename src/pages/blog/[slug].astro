@@ -17,7 +17,7 @@ const text = encodeURIComponent(d.title);
 ---
 <Page title={`${d.title} · OpenMoat blog`} description={d.description} type="article" published={d.date}>
   <div class="canvas">
-    <header class="wrap head">
+    <header class="wrap head" data-reveal>
       <a class="back" href="/blog/">← All posts</a>
       <p class="eyebrow">{d.tag}</p>
       <h1>{d.title}</h1>
@@ -31,10 +31,10 @@ const text = encodeURIComponent(d.title);
 
   <article class="wrap body">
     {d.notice && <p class="notice"><span class="pill review">Note</span> {d.notice} <a href="/">What OpenMoat does today →</a></p>}
-    <div class="prose"><Content /></div>
+    <div class="prose" data-reveal-in><Content /></div>
 
     {(prev || next) && (
-      <nav class="pager" aria-label="More posts">
+      <nav class="pager" aria-label="More posts" data-play data-seq>
         {prev ? <a class="card" href={`/blog/${prev.id}/`}><span class="label">← Previous</span>{prev.data.title}</a> : <span></span>}
         {next && <a class="card nx" href={`/blog/${next.id}/`}><span class="label">Next →</span>{next.data.title}</a>}
       </nav>

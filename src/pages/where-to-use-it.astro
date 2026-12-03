@@ -16,7 +16,7 @@ const runs = [
 ---
 <Page title="Where to use OpenMoat" description="Pick your situation, a laptop, unattended agents, MCP servers, a team, CI, audit evidence or your own agent product, and see which parts of OpenMoat protect you there, with the first command.">
 <div class="canvas"><div class="page wrap uc">
-  <header class="page-head">
+  <header class="page-head" data-reveal>
     <div class="titles">
       <p class="eyebrow">Where to use it</p>
       <h1>Pick your situation.</h1>
@@ -42,7 +42,7 @@ const runs = [
         </div>
         <a class="btn btn-ghost" href={s.href}>Read the full guide →</a>
       </div>
-      <div class="right">
+      <div class="right" data-play data-seq>
         <span class="label">What protects you here</span>
         {s.core.map((id) => (
           <a class="part core" href={part(id).href}><span class="mk" aria-hidden="true">●</span><span><b>{part(id).name}</b><span>{part(id).does}</span></span><span class="sr-only"> (core)</span></a>
@@ -56,13 +56,13 @@ const runs = [
 
   <section class="matrix" aria-labelledby="matrix-title" data-reveal>
     <h2 id="matrix-title" class="h3">Every part, every situation</h2>
-    <div class="table-wrap card">
+    <div class="table-wrap card" data-play>
       <table>
         <caption class="sr-only">Which parts of OpenMoat each situation uses: core, helps, or not used</caption>
         <thead>
           <tr><th scope="col">Situation</th>{parts.map((p) => <th scope="col"><a href={p.href}>{p.col}</a></th>)}</tr>
         </thead>
-        <tbody>
+        <tbody data-seq style="--seq-step: 90ms">
           {situations.map((s) => (
             <tr>
               <th scope="row"><a href={s.href}>{s.title}</a></th>
@@ -81,7 +81,7 @@ const runs = [
 
   <section class="runs" aria-labelledby="runs-title" data-reveal>
     <h2 id="runs-title" class="h3">Where it runs</h2>
-    <div class="link-cards">
+    <div class="link-cards" data-play data-seq>
       {runs.map((r) => r.href
         ? <a class="card" href={r.href}><b>{r.name}</b><span>{r.text}</span></a>
         : <div class="card run"><b>{r.name}</b><span>{r.text}</span></div>)}

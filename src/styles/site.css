@@ -148,6 +148,21 @@ html.motion [data-reveal].in { animation: om-rise var(--dur-3) var(--ease) var(-
 @keyframes om-fade { from { opacity: 0; } }
 @keyframes om-slide-right { from { opacity: 0; transform: translateX(-12px); } }
 
+/* a sequence: inside a [data-play] block (or on it), the children of [data-seq] arrive one
+   after another once it plays. data-seq="fade" fades (terminal lines), "pop" scales in
+   (pills, tiles), anything else rises; --seq-step sets the gap (70 ms by default). */
+html.motion [data-play]:not(.play) [data-seq] > *, html.motion [data-play][data-seq]:not(.play) > * { opacity: 0; }
+.play [data-seq] > *, .play[data-seq] > * { animation: om-rise var(--dur-3) var(--ease) calc(var(--seq-step, 70ms) * var(--n, 0)) backwards; }
+.play [data-seq='fade'] > *, .play[data-seq='fade'] > * { animation-name: om-fade; animation-duration: var(--dur-2); }
+.play [data-seq='pop'] > *, .play[data-seq='pop'] > * { animation-name: om-pop; animation-duration: var(--dur-2); }
+[data-seq] > :nth-child(2) { --n: 1; } [data-seq] > :nth-child(3) { --n: 2; } [data-seq] > :nth-child(4) { --n: 3; }
+[data-seq] > :nth-child(5) { --n: 4; } [data-seq] > :nth-child(6) { --n: 5; } [data-seq] > :nth-child(7) { --n: 6; }
+[data-seq] > :nth-child(8) { --n: 7; } [data-seq] > :nth-child(9) { --n: 8; } [data-seq] > :nth-child(10) { --n: 9; }
+[data-seq] > :nth-child(11) { --n: 10; } [data-seq] > :nth-child(12) { --n: 11; } [data-seq] > :nth-child(13) { --n: 12; }
+[data-seq] > :nth-child(14) { --n: 13; } [data-seq] > :nth-child(15) { --n: 14; } [data-seq] > :nth-child(n + 16) { --n: 15; }
+/* a gentle bob, for a mark at rest */
+@keyframes om-bob { 50% { transform: translateY(-6px); } }
+
 /* micro-interactions */
 a.card, .link-cards > .card { transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease); }
 a.card:hover { transform: translateY(-2px); }

@@ -89,7 +89,7 @@ const daily = [
             <code><span class="p" aria-hidden="true">$ </span>openmoat init</code>
             <button type="button" class="copy" data-copy="openmoat init" aria-label="Copy openmoat init"><span class="copy-text">Copy</span></button>
           </div>
-          <figure class="term init" aria-label="openmoat init output, from docs/INSTALL.md">
+          <figure class="term init" aria-label="openmoat init output, from docs/INSTALL.md" data-play data-seq="fade" style="--seq-step: 170ms">
             <div class="hi">OpenMoat 0.31.0 · protecting the agents on this machine</div>
             <div class="dim pre">  Each file is backed up first · d shows the full diff · openmoat uninstall undoes it</div>
             <div class="pre gap">  Claude Code  ~/.claude    adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
@@ -117,7 +117,7 @@ const daily = [
           <div class="two">
             <div class="panel">
               <div class="panel-bar"><code class="pc">openmoat policy check "cat ~/.ssh/id_rsa"</code></div>
-              <div class="verdict">
+              <div class="verdict" data-play data-seq="pop" style="--seq-step: 180ms">
                 <span class="pill deny"><span class="dot" aria-hidden="true"></span>deny</span>
                 <dl>
                   <div><dt>Rule</dt><dd><a href="/r/secrets-paths/"><code>secrets-paths</code></a></dd></div>
@@ -127,7 +127,7 @@ const daily = [
             </div>
             <div class="panel">
               <div class="panel-bar"><code class="pc">openmoat doctor</code></div>
-              <div class="health">
+              <div class="health" data-play data-seq="pop" style="--seq-step: 220ms">
                 <div class="tile allow"><span>Policy</span><b aria-hidden="true">✓</b><span class="sr-only">lints</span></div>
                 <div class="tile allow"><span>Lock</span><b aria-hidden="true">✓</b><span class="sr-only">all intact</span></div>
                 <div class="tile allow"><span>Hooks</span><b aria-hidden="true">✓</b><span class="sr-only">set up</span></div>
@@ -142,7 +142,7 @@ const daily = [
           <p class="eyebrow">Step 4</p>
           <h2 id="t-daily">Use it every day</h2>
           <p class="sub">Run these in your own terminal while your agents work.</p>
-          <ul class="daily">
+          <ul class="daily" data-play data-seq>
             {daily.map((d) => (
               <li>
                 <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={d.icon} /></svg></span>
@@ -160,11 +160,11 @@ const daily = [
       <div class="card sit">
         <h2 id="t-situation" class="card-title">Your situation</h2>
         <p class="card-sub">What protects you there, and the first command.</p>
-        <div class="chips">
+        <div class="chips" data-play data-seq="pop" style="--seq-step: 50ms">
           {situations.map((s) => <a class="chip" href={`/where-to-use-it/#about-${s.id}`}>{s.title}</a>)}
         </div>
       </div>
-      <div class="link-cards">
+      <div class="link-cards" data-play data-seq>
         <a class="card" href="/docs/blocked/"><b>Something blocked?</b><span>Why it happened, and the one command.</span></a>
         <a class="card" href="/docs/turn-off/"><b>Turn it off or uninstall</b><span>Every change undone.</span></a>
         <a class="card" href="/docs/quickstart/"><b>The quick start</b><span>The same steps, in the docs.</span></a>
