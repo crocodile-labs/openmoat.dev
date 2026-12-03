@@ -223,6 +223,18 @@ starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--accent) 
 .sl-link-card:hover { border-color: var(--line-2) !important; }
 .pagination-links a { border-radius: var(--radius); background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
 
+/* ---- subtle motion only (nothing moves the content while you read) ---- */
+starlight-toc a { transition: color var(--dur-1) var(--ease), border-color var(--dur-2) var(--ease); }
+.sidebar-content a, .sidebar-content summary { transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
+.sl-link-card, .pagination-links a { transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.sl-link-card:hover, .pagination-links a:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.expressive-code .copy button { transition: transform var(--dur-1) var(--ease); }
+.expressive-code .copy button:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  starlight-toc a, .sidebar-content a, .sidebar-content summary, .sl-link-card, .pagination-links a, .expressive-code .copy button { transition: none; }
+  .sl-link-card:hover, .pagination-links a:hover { transform: none; }
+}
+
 /* the how-it-works diagram: one image per theme */
 .om-diagram { display: block; width: 100%; max-width: 760px; height: auto; margin: 1rem auto; border-radius: var(--radius-sm); }
 :root[data-theme='dark'] .om-diagram.light, :root[data-theme='light'] .om-diagram.dark { display: none; }
