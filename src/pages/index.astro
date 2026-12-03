@@ -16,13 +16,12 @@ import Mcp from '../components/mock/Mcp.astro';
 import Audit from '../components/mock/Audit.astro';
 import Bench from '../components/mock/Bench.astro';
 import Agents from '../components/mock/Agents.astro';
-import { agents as logos } from '../data/logos';
+import AgentMarquee from '../components/site/AgentMarquee.astro';
 import { agents, agentList } from '../data/agents';
 import { release, next, demos, groups, bench, outside, outsideVersion, limits } from '../data/landing';
 
 const title = 'OpenMoat: every tool call your AI agent makes, checked before it runs';
 const description = `OpenMoat checks each tool call your coding agent's hook reports before it runs: it denies reads of your secrets and sends to hosts your policy does not list, holds what outlives the session for your review, and records every decision. For ${agentList()}. Open source, runs on your machine.`;
-const strip = agents.map((a) => logos.find((l) => a.name.startsWith(l.name)) ?? { name: a.name, path: null, glyph: null });
 
 type Row = { id?: string; eyebrow: string; title: string; sub: string; points: string[]; href: string; link: string };
 const rows: Row[] = [
@@ -57,16 +56,8 @@ const rows: Row[] = [
   <section class="strip" aria-labelledby="strip-title">
     <div class="wrap">
       <p id="strip-title" class="eyebrow center">Works with {agents.length} coding agents</p>
-      <ul class="logos">
-        {strip.map((a) => (
-          <li>
-            {a.path ? <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d={a.path} /></svg>
-              : a.glyph ? <span class="glyph" aria-hidden="true">{a.glyph}</span> : <span class="initial" aria-hidden="true">{a.name[0]}</span>}
-            <span>{a.name.replace(' (1 and 2)', '')}</span>
-          </li>
-        ))}
-      </ul>
     </div>
+    <div class="logos"><AgentMarquee /></div>
   </section>
 
   <div id="features">
@@ -225,7 +216,13 @@ const rows: Row[] = [
 
 <style>
   /* hero */
-  .hero { padding-top: 72px; padding-bottom: 72px; background: linear-gradient(var(--bg), var(--bg-2)); border-bottom: 1px solid var(--line); }
+  .hero { position: relative; isolation: isolate; overflow: hidden; padding-top: 72px; padding-bottom: 72px; background: linear-gradient(var(--bg), var(--bg-2)); border-bottom: 1px solid var(--line); }
+  /* a faint grid and a slow green glow behind the hero; transform only, and still under
+     reduced motion (site.css stops every animation there) */
+  .hero::before, .hero::after { content: ''; position: absolute; pointer-events: none; z-index: -1; }
+  .hero::before { inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; opacity: 0.35; -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000, transparent); mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000, transparent); }
+  .hero::after { left: 50%; top: -260px; width: 900px; height: 600px; margin-left: -450px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); animation: drift 18s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes drift { from { transform: translate3d(-120px, 0, 0); } to { transform: translate3d(120px, 40px, 0); } }
   .hero-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; max-width: 860px; margin: 0 auto; }
   .release { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-size: 13px; box-shadow: var(--shadow); }
   .release:hover { border-color: var(--line-2); color: var(--ink); }
@@ -240,11 +237,7 @@ const rows: Row[] = [
   /* logos */
   .strip { padding: 40px 0; border-bottom: 1px solid var(--line); }
   .center { text-align: center; }
-  .logos { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
-  .logos .initial { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--line); color: var(--ink); font: 700 10px/1 var(--font); }
-  .logos li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
-  .glyph { width: 16px; text-align: center; line-height: 1; }
-  .dotmark { width: 12px; height: 12px; border-radius: 3px; background: var(--line-2); display: inline-block; }
+  .logos { margin: 18px auto 0; max-width: 1280px; }
 
   /* feature rows */
   .frow { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 64px; align-items: center; }

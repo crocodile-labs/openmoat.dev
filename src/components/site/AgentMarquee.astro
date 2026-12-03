@@ -1,0 +1,36 @@
+---
+// Every supported agent (src/data/agents.ts) with its mark, as a slowly running strip.
+// Pure CSS: two copies of the list side by side move left by one copy's width and repeat.
+// The second copy is hidden from screen readers and from the keyboard, so they get one
+// plain list. Hover or focus pauses it; with reduced motion it is a still, wrapped list.
+import AgentMark from '../AgentMark.astro';
+import { agents } from '../../data/agents';
+const items = agents.map((a) => ({ name: a.name.replace(' (1 and 2)', ''), href: a.docs }));
+---
+<div class="marquee">
+  <div class="rail">
+    <ul class="track" aria-label="Supported agents">
+      {items.map((a) => <li><a class="ag" href={a.href}><AgentMark name={a.name} size={18} /><span>{a.name}</span></a></li>)}
+    </ul>
+    <ul class="track dup" aria-hidden="true">
+      {items.map((a) => <li><a class="ag" href={a.href} tabindex="-1"><AgentMark name={a.name} size={18} /><span>{a.name}</span></a></li>)}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .marquee { position: relative; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .rail { display: flex; width: max-content; animation: om-marquee 48s linear infinite; }
+  .marquee:hover .rail, .marquee:focus-within .rail { animation-play-state: paused; }
+  .track { list-style: none; margin: 0; padding: 4px 0; display: flex; gap: 10px; padding-right: 10px; }
+  .ag { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: color 0.2s ease, border-color 0.2s ease; }
+  .ag span { color: var(--ink-2); }
+  .ag:hover, .ag:focus-visible { color: var(--accent); border-color: var(--accent-line); }
+  @keyframes om-marquee { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { -webkit-mask-image: none; mask-image: none; }
+    .rail { animation: none; width: auto; justify-content: center; }
+    .track { flex-wrap: wrap; justify-content: center; padding-right: 0; }
+    .dup { display: none; }
+  }
+</style>
