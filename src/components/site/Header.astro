@@ -8,7 +8,7 @@ import GitHubIcon from './GitHubIcon.astro';
 import { nav, github, current } from '../../data/nav';
 const path = Astro.url.pathname;
 ---
-<header class="hdr">
+<header class="hdr" data-header transition:animate="none">
   <div class="wrap bar">
     <Brand />
     <nav aria-label="Main" class="nav">
@@ -30,17 +30,24 @@ const path = Astro.url.pathname;
 </header>
 
 <style>
-  .hdr { position: sticky; top: 0; z-index: 40; background: var(--bg); background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+  .hdr { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); transition: background-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+  /* once the page scrolls (src/scripts/ui.ts): see-through with a blur and a soft shadow */
+  .hdr.scrolled { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); box-shadow: 0 6px 24px rgba(16, 24, 40, 0.06); }
+  .nav a { position: relative; }
+  .nav a::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-2) var(--ease); }
+  .nav a:hover::after, .nav a[aria-current='page']::after { transform: scaleX(1); }
   .bar { display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
   .nav { display: flex; gap: 2px; flex: 1 1 auto; }
   .nav a { color: var(--muted); text-decoration: none; font-size: 14.5px; font-weight: 500; padding: 8px 10px; border-radius: 8px; }
-  .nav a:hover { color: var(--ink); background: var(--surface-2); }
-  .nav a[aria-current='page'] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
   .actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .gh { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 10px; border-radius: 8px; min-height: 40px; }
   .gh:hover { color: var(--ink); background: var(--surface-2); }
   .start { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 15px; border-radius: var(--radius-sm); background: var(--button); color: var(--on-button); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
   .start:hover { background: var(--button-hover); color: var(--on-button); }
+  .start:active { transform: scale(0.97); }
+  .start { transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
   .menu { display: none; position: relative; }
   .menu summary { list-style: none; width: 40px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: grid; place-items: center; }
   .menu summary::-webkit-details-marker { display: none; }

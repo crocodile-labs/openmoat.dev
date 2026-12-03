@@ -21,7 +21,7 @@ const groups = [
     </header>
     <nav class="chips" aria-label="Groups">{groups.map((g) => <a class="chip" href={`#${g.id}`}>{g.name} <span class="count">{g.items.length}</span></a>)}</nav>
     {groups.map((g) => (
-      <section id={g.id} class="card group" aria-labelledby={`${g.id}-title`}>
+      <section id={g.id} class="card group" data-revealaria-labelledby={`${g.id}-title`}>
         <h2 id={`${g.id}-title`} class="card-title">{g.name}</h2>
         <p class="card-sub">{g.note}</p>
         <ul class="grid">

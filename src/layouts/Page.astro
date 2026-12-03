@@ -16,6 +16,7 @@ import '../styles/site.css';
 import GitHubLinks from '../components/GitHubLinks.astro';
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title: string;
@@ -46,13 +47,32 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="OpenMoat blog" href="/blog/rss.xml">
 <script is:inline>
-  // The theme the visitor chose (here or in the docs), else light, as the docs open.
+  // Before the page paints: the theme the visitor chose (here or in the docs; else light,
+  // as the docs open), and `motion` when they have not asked for reduced motion (the
+  // reveal and play start states in CSS apply only then). The router replaces <html>'s
+  // attributes on each navigation, so both are set again after every swap.
   (() => {
-    let t = null;
-    try { t = localStorage.getItem('starlight-theme'); } catch {}
-    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    const apply = (doc) => {
+      let t = null;
+      try { t = localStorage.getItem('starlight-theme'); } catch {}
+      doc.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      doc.documentElement.classList.toggle('motion', !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
+    apply(document);
+    // If the motion script never starts (blocked, failed), show everything after 3 s.
+    setTimeout(() => { if (!window.__omMotion) document.documentElement.classList.remove('motion'); }, 3000);
+    if (!window.__omTheme) {
+      window.__omTheme = true;
+      document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
+    }
   })();
 </script>
+<ClientRouter />
+<style is:global>
+  /* page changes: a short cross-fade; the header and footer stay put */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: var(--ease); }
+  @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
 <GitHubLinks />
 <noscript><style>html [role='tabpanel'][hidden] { display: grid !important; margin-top: 16px; } html [role='tablist'] { display: none; }</style></noscript>
 </head>
@@ -63,57 +83,9 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 <Footer />
 
 <script>
-  // Tabs: every [role=tablist] on the page. Click, or arrow keys, Home and End.
-  for (const list of document.querySelectorAll<HTMLElement>('[role="tablist"]')) {
-    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
-    const select = (i: number, focus: boolean) => {
-      tabs.forEach((t, j) => {
-        const on = i === j;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
-        if (panel) panel.hidden = !on;
-      });
-      if (focus) tabs[i].focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i, false));
-      t.addEventListener('keydown', (e) => {
-        const vertical = list.getAttribute('aria-orientation') === 'vertical';
-        const keys: Record<string, number> = { Home: 0, End: tabs.length - 1 };
-        keys[vertical ? 'ArrowDown' : 'ArrowRight'] = i + 1;
-        keys[vertical ? 'ArrowUp' : 'ArrowLeft'] = i - 1;
-        if (!(e.key in keys)) return;
-        e.preventDefault();
-        select((keys[e.key] + tabs.length) % tabs.length, true);
-      });
-    });
-    // The tab a link names (#linux), by its id, its data-hash or its panel's id; else, where the list asks
-    // for it (data-guess-os), the visitor's own system, read in the browser only.
-    const hash = location.hash.slice(1);
-    const byHash = hash ? tabs.findIndex((t) => t.id === hash || t.dataset.hash === hash || t.getAttribute('aria-controls') === hash) : -1;
-    if (byHash >= 0) select(byHash, false);
-    else if (list.hasAttribute('data-guess-os')) {
-      const ua = navigator.userAgent;
-      const os = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : '';
-      const byOs = tabs.findIndex((t) => t.dataset.os === os);
-      if (byOs >= 0) select(byOs, false);
-    }
-  }
-  // Copy buttons: data-copy holds the text.
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    const label = b.querySelector('.copy-text');
-    b.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(b.dataset.copy ?? '');
-        b.dataset.done = '';
-        if (label) label.textContent = 'Copied';
-        window.setTimeout(() => { delete b.dataset.done; if (label) label.textContent = 'Copy'; }, 1600);
-      } catch {
-        if (label) label.textContent = 'Select and copy';
-      }
-    });
-  }
+  // Tabs, copy buttons, motion, the live hero, the stepper and the blog filter, on every
+  // page view (src/scripts/site.ts).
+  import '../scripts/site';
 </script>
 </body>
 </html>

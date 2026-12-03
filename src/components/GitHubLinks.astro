@@ -1,11 +1,16 @@
 ---
-// Links to GitHub open in a new tab, so the reader keeps their place on the site.
+// Links to GitHub open in a new tab, so the reader keeps their place on the site. Run
+// when the page is ready, and again after each client-side navigation of the site pages.
 ---
 <script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('a[href^="https://github.com/"]').forEach((a) => {
+  (() => {
+    if (window.__omGitHub) return;
+    window.__omGitHub = true;
+    const mark = () => document.querySelectorAll('a[href^="https://github.com/"]').forEach((a) => {
       a.target = '_blank';
       a.rel = 'noopener';
     });
-  });
+    document.addEventListener('DOMContentLoaded', mark);
+    document.addEventListener('astro:after-swap', mark);
+  })();
 </script>

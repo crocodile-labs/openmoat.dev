@@ -25,13 +25,13 @@ const long = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month
       </div>
       <div class="actions"><a class="btn btn-ghost" href="/blog/rss.xml">RSS</a></div>
     </header>
-    <div class="chips filters" role="group" aria-label="Filter posts by tag">
+    <div class="chips filters" role="group" aria-label="Filter posts by tag" data-blog-filter>
       <button type="button" class="chip" data-tag="" aria-pressed="true">Latest</button>
       {allTags.map((t) => <button type="button" class="chip" data-tag={t} aria-pressed="false">{t}</button>)}
     </div>
 
     {featured && (
-      <a class="card featured post-item" href={`/blog/${featured.id}/`} data-tags={tagsOf(featured).join('|')}>
+      <a class="card featured post-item" data-reveal href={`/blog/${featured.id}/`} data-tags={tagsOf(featured).join('|')}>
         <PostCover cmd={featured.data.cover} result={featured.data.coverResult} tone={featured.data.coverTone} large />
         <div class="text">
           <p class="meta"><time datetime={day(featured.data.date)}>{long(featured.data.date)}</time> · {featured.data.author} · {featured.data.minutes} min read</p>
@@ -44,7 +44,7 @@ const long = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month
 
     <ul class="posts">
       {rest.map((post) => (
-        <li class="post-item" data-tags={tagsOf(post).join('|')}>
+        <li class="post-item" data-reveal data-tags={tagsOf(post).join('|')}>
           <a class="card row" href={`/blog/${post.id}/`}>
             <PostCover cmd={post.data.cover} result={post.data.coverResult} tone={post.data.coverTone} />
             <div class="text">
@@ -57,27 +57,11 @@ const long = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month
         </li>
       ))}
     </ul>
-    <p class="empty" hidden>No posts with this tag yet.</p>
+    <p class="empty" hidden data-blog-empty>No posts with this tag yet.</p>
   </div></div>
 </Page>
 
-<script>
-  // Tag filter: show the posts that carry the chosen tag; "Latest" shows all.
-  const chips = document.querySelectorAll<HTMLButtonElement>('.filters .chip');
-  const items = document.querySelectorAll<HTMLElement>('.post-item');
-  const empty = document.querySelector<HTMLElement>('.empty');
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    const tag = chip.dataset.tag ?? '';
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-    let shown = 0;
-    items.forEach((item) => {
-      const show = !tag || (item.dataset.tags ?? '').split('|').includes(tag);
-      item.hidden = !show;
-      if (show) shown++;
-    });
-    if (empty) empty.hidden = shown > 0;
-  }));
-</script>
+<!-- The tag filter is src/scripts/blog.ts, run on every page view by src/scripts/site.ts. -->
 
 <style>
   .blog { min-height: 60vh; }

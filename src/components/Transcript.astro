@@ -59,17 +59,8 @@ const glyph: Record<Kind, string> = { cmd: '$', ask: '›', allow: '✓', deny: 
 </style>
 
 <script>
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  for (const fig of document.querySelectorAll<HTMLElement>('[data-tx]')) {
-    const play = () => fig.classList.add('play');
-    if (!reduce && 'IntersectionObserver' in window) {
-      // Hidden until it scrolls into view; the animation then shows each line in turn
-      // (an animation's values win over these inline ones).
-      fig.querySelectorAll<HTMLElement>('.tx-l').forEach((l) => (l.style.opacity = '0'));
-      const seen = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { play(); seen.disconnect(); }
-      }, { threshold: 0.35 });
-      seen.observe(fig);
-    }
-  }
+  // The docs load this; the site pages run the same module from src/scripts/site.ts.
+  import { onPage } from '../scripts/lifecycle';
+  import { transcripts } from '../scripts/transcript';
+  onPage(transcripts);
 </script>

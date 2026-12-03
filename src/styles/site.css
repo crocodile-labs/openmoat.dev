@@ -138,6 +138,30 @@ a.card:hover { border-color: var(--line-2); color: var(--ink); box-shadow: var(-
 .copy[data-done] { color: var(--t-allow); }
 .copy:focus-visible { outline-color: #7dd3fc; }
 
+/* ---- motion (src/scripts/motion.ts) ----
+   Start states apply only under html.motion (JavaScript on, motion not reduced), so
+   without either, everything is simply shown. Transform and opacity only. */
+html.motion [data-reveal]:not(.in) { opacity: 0; }
+html.motion [data-reveal].in { animation: om-rise var(--dur-3) var(--ease) var(--d, 0ms) backwards; }
+@keyframes om-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes om-pop { from { opacity: 0; transform: scale(0.9); } }
+@keyframes om-fade { from { opacity: 0; } }
+@keyframes om-slide-right { from { opacity: 0; transform: translateX(-12px); } }
+
+/* micro-interactions */
+a.card, .link-cards > .card { transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease); }
+a.card:hover { transform: translateY(-2px); }
+.btn { transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+.btn:active, .copy:active, .chip:active { transform: scale(0.97); }
+.chip, .copy { transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+.copy[data-done] .copy-text::after { content: ' ✓'; display: inline-block; animation: om-pop var(--dur-2) var(--ease); }
+/* the segmented tabs' sliding indicator (created by motion.ts) */
+.seg.has-ind { position: relative; }
+.seg.has-ind > [role='tab'] { position: relative; z-index: 1; }
+.seg.has-ind > [role='tab'][aria-selected='true'] { background: transparent; box-shadow: none; }
+.seg-ind { position: absolute; left: 0; top: 0; border-radius: 7px; background: var(--surface); box-shadow: var(--shadow); pointer-events: none; }
+.seg-ind.ready { transition: transform var(--dur-2) var(--ease); }
+
 @media (max-width: 860px) {
   .sec { padding-top: var(--space-8); padding-bottom: var(--space-8); }
   .sec-head { margin-bottom: 36px; }

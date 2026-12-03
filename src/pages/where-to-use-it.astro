@@ -54,7 +54,7 @@ const runs = [
     </section>
   ))}
 
-  <section class="matrix" aria-labelledby="matrix-title">
+  <section class="matrix" aria-labelledby="matrix-title" data-reveal>
     <h2 id="matrix-title" class="h3">Every part, every situation</h2>
     <div class="table-wrap card">
       <table>
@@ -79,7 +79,7 @@ const runs = [
     <p class="legend"><span class="c">●</span> core for that situation · <span class="h">○</span> helps · <span class="n">·</span> not used there. Each row follows its guide in the docs. Not in the table: <a href="/docs/session-taint/">session taint</a> and <a href="/docs/injected-input/">injected input</a>, which make the hook stricter after a session read untrusted content.</p>
   </section>
 
-  <section class="runs" aria-labelledby="runs-title">
+  <section class="runs" aria-labelledby="runs-title" data-reveal>
     <h2 id="runs-title" class="h3">Where it runs</h2>
     <div class="link-cards">
       {runs.map((r) => r.href

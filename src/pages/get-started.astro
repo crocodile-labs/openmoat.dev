@@ -35,14 +35,14 @@ const daily = [
 <Page title="Get started with OpenMoat" description="Install OpenMoat, protect the coding agents on your machine with openmoat init, and see it decide. Nothing changes until you say yes, and openmoat uninstall puts it all back.">
 <div class="canvas">
   <div class="wrap gs">
-    <header class="intro">
+    <header class="intro" data-reveal>
       <p class="eyebrow">Set up OpenMoat</p>
       <h1>Start with your coding agents</h1>
       <p class="sub">Four steps, about two minutes. Nothing changes until you say yes.</p>
     </header>
 
     <div class="layout">
-      <nav class="stepper" aria-label="Setup steps">
+      <nav class="stepper" aria-label="Setup steps" data-stepper>
         <ol>
           {steps.map((s, i) => (
             <li><a href={`#${s.id}`} data-step={s.id}><span class="n" aria-hidden="true">{i + 1}</span><span class="tt"><b>{s.title}</b><span>{s.hint}</span></span></a></li>
@@ -52,7 +52,7 @@ const daily = [
       </nav>
 
       <div class="steps">
-        <section id="step-install" class="card step" aria-labelledby="t-install">
+        <section id="step-install" class="card step" data-revealaria-labelledby="t-install">
           <p class="eyebrow">Step 1</p>
           <h2 id="t-install">Install OpenMoat</h2>
           <p class="sub">Run it in your own terminal, not inside an agent.</p>
@@ -81,7 +81,7 @@ const daily = [
           </p>
         </section>
 
-        <section id="step-protect" class="card step" aria-labelledby="t-protect">
+        <section id="step-protect" class="card step" data-revealaria-labelledby="t-protect">
           <p class="eyebrow">Step 2</p>
           <h2 id="t-protect">Protect your agents</h2>
           <p class="sub">It finds your agents and asks once per agent; <kbd>d</kbd> shows the diff.</p>
@@ -110,7 +110,7 @@ const daily = [
           <p class="hint">Then start a new agent session. In Codex, trust the hook once in <code>/hooks</code>.</p>
         </section>
 
-        <section id="step-check" class="card step" aria-labelledby="t-check">
+        <section id="step-check" class="card step" data-revealaria-labelledby="t-check">
           <p class="eyebrow">Step 3</p>
           <h2 id="t-check">Check it works</h2>
           <p class="sub">Neither command runs anything an agent asked for.</p>
@@ -138,7 +138,7 @@ const daily = [
           </div>
         </section>
 
-        <section id="step-daily" class="card step" aria-labelledby="t-daily">
+        <section id="step-daily" class="card step" data-revealaria-labelledby="t-daily">
           <p class="eyebrow">Step 4</p>
           <h2 id="t-daily">Use it every day</h2>
           <p class="sub">Run these in your own terminal while your agents work.</p>
@@ -156,7 +156,7 @@ const daily = [
       </div>
     </div>
 
-    <section class="after" aria-labelledby="t-situation">
+    <section class="after" aria-labelledby="t-situation" data-reveal>
       <div class="card sit">
         <h2 id="t-situation" class="card-title">Your situation</h2>
         <p class="card-sub">What protects you there, and the first command.</p>
@@ -174,30 +174,7 @@ const daily = [
 </div>
 </Page>
 
-<script>
-  // The stepper: the step in view is marked current. Without IntersectionObserver (or
-  // JavaScript) the stepper stays a list of links.
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.stepper a[data-step]'));
-  const bar = document.querySelector<HTMLElement>('.stepper .bar span');
-  const mark = (id: string) => {
-    let n = 0;
-    links.forEach((a, i) => {
-      const on = a.dataset.step === id;
-      if (on) { a.setAttribute('aria-current', 'step'); n = i; } else a.removeAttribute('aria-current');
-      a.classList.toggle('done', false);
-    });
-    links.slice(0, n).forEach((a) => a.classList.add('done'));
-    if (bar) bar.style.width = `${((n + 1) / links.length) * 100}%`;
-  };
-  if ('IntersectionObserver' in window && links.length) {
-    const seen = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) mark(visible[0].target.id);
-    }, { rootMargin: '-35% 0px -55% 0px' });
-    links.forEach((a) => { const s = document.getElementById(a.dataset.step ?? ''); if (s) seen.observe(s); });
-    mark(links[0].dataset.step ?? '');
-  }
-</script>
+<!-- The stepper's script is src/scripts/stepper.ts, run on every page view by src/scripts/site.ts. -->
 
 <style>
   .gs { padding-top: 48px; padding-bottom: 72px; }
@@ -209,7 +186,12 @@ const daily = [
   /* stepper */
   .stepper { position: sticky; top: calc(var(--header-h) + 24px); }
   .stepper ol { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 4px; }
-  .stepper ol::before { content: ''; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: var(--line); }
+  .stepper ol::before, .stepper ol::after { content: ''; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: var(--line); }
+  /* the progress line fills down to the current step (--p, set by src/scripts/stepper.ts) */
+  .stepper ol::after { background: var(--accent); transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform var(--dur-3) var(--ease); }
+  .stepper a .n { transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease); }
+  .os:global(.has-ind) [aria-selected='true'] { background: transparent; }
+  .os :global(.seg-ind) { background: var(--button); box-shadow: none; }
   .stepper a { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink-2); }
   .stepper a:hover { background: var(--surface); }
   .n { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-2); color: var(--muted); font: 600 13px/1 var(--font); }
@@ -281,12 +263,12 @@ const daily = [
     .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .stepper { top: var(--header-h); z-index: 5; margin: 0 -24px; padding: 10px 24px; background: color-mix(in srgb, var(--bg-2) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .stepper ol { flex-direction: row; gap: 4px; }
-    .stepper ol::before { display: none; }
+    .stepper ol::before, .stepper ol::after { display: none; }
     .stepper li { flex: 1 1 0; min-width: 0; }
     .stepper a { justify-content: center; padding: 6px 4px; }
     .tt { display: none; }
     .bar { display: block; height: 3px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
-    .bar span { display: block; height: 100%; width: 25%; background: var(--accent); transition: width 0.25s ease; }
+    .bar span { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--q, 0.25)); transition: transform var(--dur-3) var(--ease); }
     .step { padding: 22px; }
     .step h2 { font-size: 22px; }
     .two { grid-template-columns: minmax(0, 1fr); }
