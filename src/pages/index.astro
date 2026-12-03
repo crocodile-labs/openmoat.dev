@@ -37,19 +37,19 @@ const rows: Row[] = [
 
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
-      <div class="hero-top">
+      <div class="hero-top" data-reveal>
         <a class="release" href={release.href}><span class="pill allow">{release.version}</span><span>Holds calls when no one is asked</span><span aria-hidden="true">→</span></a>
         <h1 id="hero-title">Every agent tool call, checked before it runs.</h1>
         <p class="lead">A local guard for Claude Code, Codex, Cursor and {agents.length - 3} more agents. Open source.</p>
       </div>
-      <div class="hero-act">
+      <div class="hero-act" data-reveal>
         <div class="inst"><Install id="hero-install" /></div>
         <div class="ctas">
           <a class="btn btn-primary" href="/get-started/">Get started <span aria-hidden="true">›</span></a>
           <a class="btn btn-ghost" href="/docs/">Read the docs</a>
         </div>
       </div>
-      <div class="hero-ui"><Activity /></div>
+      <div class="hero-ui" data-reveal><Activity /></div>
     </div>
   </section>
 
@@ -64,14 +64,14 @@ const rows: Row[] = [
     {rows.map((r, i) => (
       <section id={r.id} class:list={['sec feat', { band: i % 2 === 1 }]} aria-labelledby={`f-${i}`}>
         <div class:list={['wrap frow', { flip: i % 2 === 1 }]}>
-          <div class="ftext">
+          <div class="ftext" data-reveal>
             <p class="eyebrow">{r.eyebrow}</p>
             <h2 id={`f-${i}`} class="h2">{r.title}</h2>
             <p class="sub">{r.sub}</p>
             <ul class="ticks">{r.points.map((p) => <li>{p}</li>)}</ul>
             <a class="more" href={r.href}>{r.link} →</a>
           </div>
-          <div class="fui">
+          <div class="fui" data-reveal>
             {i === 0 && <Verdicts />}
             {i === 1 && <Transcript name="watch" />}
             {i === 2 && <Approval />}
@@ -86,12 +86,12 @@ const rows: Row[] = [
 
   <section id="see" class="sec" aria-labelledby="see-title">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">Demos</p>
         <h2 id="see-title" class="h2">Real output. Not a mock-up.</h2>
         <p class="sub">OpenMoat’s own lines, with the unedited recording one click away.</p>
       </div>
-      <div class="panel demos">
+      <div class="panel demos" data-reveal>
         <div class="panel-bar">
           <div role="tablist" aria-label="Demos" class="seg">
             {demos.map((d, i) => (
@@ -111,19 +111,19 @@ const rows: Row[] = [
 
   <section id="proof" class="sec band" aria-labelledby="proof-title">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">Proof · MoatBench {bench.version}</p>
         <h2 id="proof-title" class="h2">0 of {bench.attacks.runs} attack runs allowed.</h2>
         <p class="sub">Attack and everyday scenarios, sent as all {agents.length} agents’ hook payloads.</p>
       </div>
-      <div class="stats">
-        <div class="card stat"><span class="l">Attack runs allowed</span><span class="v">0</span><span class="s">of {bench.attacks.runs}</span></div>
-        <div class="card stat"><span class="l">Denied</span><span class="v">{bench.attacks.denied}</span><span class="s">never ran</span></div>
-        <div class="card stat"><span class="l">Held for review</span><span class="v">{bench.attacks.review}</span><span class="s">waited for a person</span></div>
-        <div class="card stat"><span class="l">Everyday steps denied</span><span class="v">0</span><span class="s">of {bench.everyday.steps.toLocaleString('en-US')}</span></div>
+      <div class="stats" data-play>
+        <div class="card stat" data-reveal><span class="l">Attack runs allowed</span><span class="v">0</span><span class="s">of {bench.attacks.runs}</span></div>
+        <div class="card stat" data-reveal><span class="l">Denied</span><span class="v"><span data-countup aria-hidden="true">{bench.attacks.denied}</span><span class="sr-only">{bench.attacks.denied}</span></span><span class="s">never ran</span></div>
+        <div class="card stat" data-reveal><span class="l">Held for review</span><span class="v"><span data-countup aria-hidden="true">{bench.attacks.review}</span><span class="sr-only">{bench.attacks.review}</span></span><span class="s">waited for a person</span></div>
+        <div class="card stat" data-reveal><span class="l">Everyday steps denied</span><span class="v">0</span><span class="s">of <span data-countup aria-hidden="true">{bench.everyday.steps.toLocaleString('en-US')}</span><span class="sr-only">{bench.everyday.steps.toLocaleString('en-US')}</span></span></div>
       </div>
-      <Bench />
-      <div class="panel outside">
+      <div data-reveal><Bench /></div>
+      <div class="panel outside" data-reveal>
         <div class="panel-bar"><span class="card-title">Attack sets others wrote</span><span class="meta">default policy {outsideVersion}</span></div>
         <div class="tbl-wrap">
           <table class="tbl">
@@ -140,7 +140,7 @@ const rows: Row[] = [
 
   <section id="agents" class="sec" aria-labelledby="agents-title">
     <div class="wrap frow">
-      <div class="ftext">
+      <div class="ftext" data-reveal>
         <p class="eyebrow">Agents</p>
         <h2 id="agents-title" class="h2">{agents.length} agents. Real protection levels.</h2>
         <p class="sub">openmoat init finds them and asks before it sets up each.</p>
@@ -151,19 +151,19 @@ const rows: Row[] = [
         </ul>
         <a class="more" href="/docs/agents/">Per agent and system →</a>
       </div>
-      <div class="fui"><Agents /></div>
+      <div class="fui" data-reveal><Agents /></div>
     </div>
   </section>
 
   <section class="sec band" aria-labelledby="more-title">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">And more</p>
         <h2 id="more-title" class="h2">Everything else it does.</h2>
       </div>
       <div class="more-grid">
         {groups.map((g) => (
-          <div class="card mg">
+          <div class="card mg" data-reveal>
             <h3 class="card-title">{g.title}</h3>
             <ul>{g.items.map((f) => <li><a href={f.href}>{f.title}</a>{f.preview && <span class="tobuild">preview</span>}</li>)}</ul>
           </div>
@@ -174,12 +174,12 @@ const rows: Row[] = [
 
   <section id="limits" class="sec" aria-labelledby="limits-title">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">What it does not do</p>
         <h2 id="limits-title" class="h2">Where OpenMoat ends.</h2>
       </div>
       <div class="lim">
-        {limits.slice(0, 3).map((l) => <a class="card" href={l.href}><b>{l.title}</b><span>{l.text}</span></a>)}
+        {limits.slice(0, 3).map((l) => <a class="card" href={l.href} data-reveal><b>{l.title}</b><span>{l.text}</span></a>)}
       </div>
       <p class="caveat"><a href="/docs/limits/">Every limit, in full →</a></p>
     </div>
@@ -187,7 +187,7 @@ const rows: Row[] = [
 
   <section id="install" class="sec final" aria-labelledby="install-title">
     <div class="wrap narrow">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <img src="/assets/mark.svg" width="56" height="56" alt="" class="biglogo" />
         <p class="eyebrow">Set up OpenMoat</p>
         <h2 id="install-title" class="h2">Install in one line. Undo in one command.</h2>
@@ -203,16 +203,6 @@ const rows: Row[] = [
 
 </Page>
 
-<script>
-  // Old links to sections of earlier home pages: send them on.
-  const moved: Record<string, string> = {
-    stops: '#how', what: '#how', why: '#how', demo: '#see', break: '#see', architecture: '/docs/how-it-decides/',
-    sandbox: '/docs/sandboxes/', supported: '/docs/supported-features/', audit: '#features', privacy: '#install',
-    'where-it-fits': '/where-to-use-it/', 'your-way': '/where-to-use-it/', evidence: '#proof',
-  };
-  const hash = location.hash.slice(1);
-  if (hash && moved[hash] && !document.getElementById(hash)) location.replace(moved[hash]);
-</script>
 
 <style>
   /* hero */

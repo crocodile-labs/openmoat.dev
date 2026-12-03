@@ -3,14 +3,14 @@
 // "See it decide", src/data/landing.ts).
 import { verdicts } from '../../data/landing';
 ---
-<div class="panel">
+<div class="panel vt" data-play>
   <div class="panel-bar"><span class="card-title">openmoat policy check</span><span class="meta">default policy</span></div>
   <div class="tbl-wrap">
     <table class="tbl">
       <thead><tr><th scope="col">Command</th><th scope="col">Verdict</th><th scope="col">What happens</th></tr></thead>
       <tbody>
-        {verdicts.map((v) => (
-          <tr>
+        {verdicts.map((v, i) => (
+          <tr style={`--i:${i}`}>
             <td><code>{v.example}</code></td>
             <td><span class={`pill ${v.v}`}><span class="dot" aria-hidden="true"></span>{v.label}</span><span class="rid">{v.rule}</span></td>
             <td>{v.then}</td>
@@ -23,4 +23,8 @@ import { verdicts } from '../../data/landing';
 
 <style>
   .rid { display: block; margin-top: 3px; font: 11.5px/1.3 var(--mono); color: var(--muted); }
+  /* when it scrolls in: the rows one by one, each verdict popping in after its row */
+  :global(html.motion) .vt:not(.play) tbody tr { opacity: 0; }
+  .vt.play tbody tr { animation: om-rise var(--dur-3) var(--ease) calc(var(--i) * 110ms) backwards; }
+  .vt.play tbody .pill { animation: om-pop var(--dur-2) var(--ease) calc(var(--i) * 110ms + 220ms) backwards; }
 </style>

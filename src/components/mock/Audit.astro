@@ -8,12 +8,12 @@ const events = [
   { n: 3, h: 'c95a…e417', what: 'shell pip install reqeusts', v: 'review', rule: 'package-near-miss' },
 ];
 ---
-<div class="audit">
+<div class="audit" data-play>
   <div class="panel">
     <div class="panel-bar"><span class="card-title">Audit log</span><span class="meta">keyed · hash-chained</span></div>
     <ol class="chain">
-      {events.map((e) => (
-        <li>
+      {events.map((e, i) => (
+        <li style={`--i:${i}`}>
           <span class="n">#{e.n}</span>
           <span class="what"><code>{e.what}</code><span class="h">prev {e.h}</span></span>
           <span class={`pill ${e.v}`}>{e.rule}</span>
@@ -41,4 +41,12 @@ const events = [
   .what code { font-size: 12.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .h { font: 11.5px/1.4 var(--mono); color: var(--muted); }
   .term { box-shadow: var(--shadow-term); font-size: 12.5px; }
+  /* when it scrolls in: each event arrives, the link to the next one draws, then the checkpoint */
+  .chain li:not(:last-child)::after { transform-origin: top; }
+  :global(html.motion) .audit:not(.play) .chain li, :global(html.motion) .audit:not(.play) .term { opacity: 0; }
+  :global(html.motion) .audit:not(.play) .chain li::after { transform: scaleY(0); }
+  .audit.play .chain li { animation: om-slide-right var(--dur-3) var(--ease) calc(var(--i) * 300ms) backwards; }
+  .audit.play .chain li::after { animation: link var(--dur-2) var(--ease) calc(var(--i) * 300ms + 250ms) backwards; }
+  .audit.play .term { animation: om-rise var(--dur-3) var(--ease) 1000ms backwards; }
+  @keyframes link { from { transform: scaleY(0); } }
 </style>

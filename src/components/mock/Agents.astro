@@ -3,14 +3,14 @@
 // README's generated table), plus the Continue CLI, which no hook checks yet.
 import { agents } from '../../data/agents';
 ---
-<div class="panel">
+<div class="panel at" data-play>
   <div class="panel-bar"><span class="card-title">Agents</span><span class="meta">openmoat init --hosts &lt;id&gt;</span></div>
   <div class="tbl-wrap">
     <table class="tbl">
       <thead><tr><th scope="col">Agent</th><th scope="col">Protection</th><th scope="col">Set up only this agent</th></tr></thead>
       <tbody>
-        {agents.map((a) => (
-          <tr>
+        {agents.map((a, i) => (
+          <tr style={`--i:${i}`}>
             <td><a href={a.docs}>{a.name}</a></td>
             <td><span class={`pill ${a.sandbox ? 'allow' : 'info'}`}>{a.protectionShort}</span>{a.protectionSub && <span class="sub2">{a.protectionSub}</span>}</td>
             <td><code>{a.host}</code></td>
@@ -27,6 +27,9 @@ import { agents } from '../../data/agents';
 </div>
 
 <style>
+  /* when it scrolls in: the protection pills fill in down the table */
+  :global(html.motion) .at:not(.play) tbody .pill { opacity: 0; }
+  .at.play tbody .pill { animation: om-pop var(--dur-2) var(--ease) calc(var(--i, 14) * 45ms) backwards; }
   td a { color: var(--ink); font-weight: 600; text-decoration: none; }
   td a:hover { color: var(--accent); text-decoration: underline; }
   .sub2 { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }

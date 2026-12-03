@@ -3,7 +3,7 @@
 // see on your phone"), with its sample request. Beside it, the same call answered in your
 // own terminal.
 ---
-<div class="appr">
+<div class="appr" data-play>
   <figure class="phone panel" aria-label="A held call, as the Telegram approval message shows it">
     <div class="panel-bar"><span class="avatar" aria-hidden="true"><img src="/assets/mark.svg" width="22" height="22" alt="" /></span><span class="card-title">OpenMoat bot</span><span class="meta">Telegram</span></div>
     <div class="msg">
@@ -42,6 +42,14 @@
   .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .b { text-align: center; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--line-2); font-weight: 600; font-size: 13px; color: var(--ink); }
   .b.ok { background: var(--button); border-color: var(--button); color: var(--on-button); }
+  /* when it scrolls in: the card slides in, then "Approve once" pulses once, then the terminal */
+  :global(html.motion) .appr:not(.play) :is(.phone, .side) { opacity: 0; }
+  .appr.play .phone { animation: om-slide-right var(--dur-3) var(--ease) backwards; }
+  .appr.play .side { animation: om-rise var(--dur-3) var(--ease) 500ms backwards; }
+  .b.ok { position: relative; }
+  .b.ok::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 4px var(--accent-line); opacity: 0; pointer-events: none; }
+  .appr.play .b.ok::after { animation: ring 1.1s var(--ease) 700ms 1; }
+  @keyframes ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
   .side { align-self: flex-end; width: min(100%, 400px); margin-top: -28px; box-shadow: var(--shadow-term); }
   @media (max-width: 760px) { .side { margin-top: 0; align-self: stretch; } }
 </style>
