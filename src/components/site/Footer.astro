@@ -18,10 +18,20 @@
     <span>© 2026 Crocodile Labs · MIT or Apache-2.0</span>
     <span>No tracking, no cookies · v0.31.0</span>
   </div>
+  <div class="giant" aria-hidden="true">OpenMoat</div>
 </footer>
 
 <style>
-  .ftr { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .ftr { border-top: 1px solid var(--line); background: var(--bg-2); position: relative; overflow: hidden; }
+  .ftr > .wrap { position: relative; z-index: 1; }
+  /* The wordmark set into the footer: full width, faded, its lower part cut by the page edge. */
+  .giant {
+    font: 800 clamp(72px, 19vw, 300px)/0.8 var(--font); letter-spacing: -0.06em; text-align: center;
+    white-space: nowrap; user-select: none; pointer-events: none;
+    margin: 8px 0 -0.14em;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #1f7a4f) 16%, transparent), transparent 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .top { padding-top: 56px; padding-bottom: 32px; display: flex; flex-wrap: wrap; gap: 40px; }
   .about { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
   .name { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
