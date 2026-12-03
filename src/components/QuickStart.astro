@@ -24,12 +24,19 @@
 </ol>
 
 <style>
+  /* each card fades up as it scrolls into view (CSS only; see PartGrid.astro) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .qs li { animation: qs-in linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    }
+  }
+  @keyframes qs-in { from { opacity: 0; transform: translateY(16px); } }
   .qs { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.8rem; }
   .qs li { display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem; border: 1px solid var(--om-line); border-radius: 20px; background: var(--om-card); }
   .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sl-color-accent); color: var(--sl-color-black); font-family: var(--sl-font-mono); font-weight: 600; font-size: 0.85rem; }
   b { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; color: var(--sl-color-white); }
   .term { background: var(--om-term); color: var(--om-term-fg); border-radius: 12px; padding: 0.6rem 0.75rem; font-family: var(--sl-font-mono); font-size: 0.74rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
   .p, .dim { color: var(--om-term-dim); }
-  .deny { color: #ff9a8a; font-weight: 600; }
+  .deny { color: var(--t-deny); font-weight: 600; }
   a { margin-top: auto; font-size: var(--sl-text-sm); }
 </style>

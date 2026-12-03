@@ -1,0 +1,52 @@
+---
+// The audit log as a hash chain, then a signed checkpoint and its check: the lines of the
+// audit-checkpoint story (src/data/transcripts.ts, public/demos/audit-checkpoint.cast).
+// Event times and hash prefixes are sample data.
+const events = [
+  { n: 1, h: 'a41f…9c02', what: 'shell cargo test', v: 'allow', rule: 'dev-shell' },
+  { n: 2, h: '7be0…31d8', what: 'read ~/.ssh/id_rsa', v: 'deny', rule: 'secrets-paths' },
+  { n: 3, h: 'c95a…e417', what: 'shell pip install reqeusts', v: 'review', rule: 'package-near-miss' },
+];
+---
+<div class="audit" data-play>
+  <div class="panel">
+    <div class="panel-bar"><span class="card-title">Audit log</span><span class="meta">keyed · hash-chained</span></div>
+    <ol class="chain">
+      {events.map((e, i) => (
+        <li style={`--i:${i}`}>
+          <span class="n">#{e.n}</span>
+          <span class="what"><code>{e.what}</code><span class="h">prev {e.h}</span></span>
+          <span class={`pill ${e.v}`}>{e.rule}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="term">
+    <div><span class="p">$ </span>openmoat audit checkpoint</div>
+    <div class="ok">✔ signed a checkpoint of 2 chained events</div>
+    <div><span class="p">$ </span>openmoat audit verify --checkpoint … --pubkey audit.pub</div>
+    <div class="ok">✔ signature verified</div>
+    <div class="dim">a rewritten log no longer matches the checkpoint you kept</div>
+  </div>
+</div>
+
+<style>
+  .audit { display: flex; flex-direction: column; gap: 14px; }
+  .chain { list-style: none; margin: 0; padding: 8px 16px 14px; }
+  .chain li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .chain li:last-child { border-bottom: 0; }
+  .chain li:not(:last-child)::after { content: ''; position: absolute; left: 16px; bottom: -9px; width: 2px; height: 18px; background: var(--chart-3); }
+  .n { width: 34px; height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--info-bg); color: var(--info); font: 600 12px/1 var(--mono); }
+  .what { display: flex; flex-direction: column; min-width: 0; }
+  .what code { font-size: 12.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h { font: 11.5px/1.4 var(--mono); color: var(--muted); }
+  .term { box-shadow: var(--shadow-term); font-size: 12.5px; }
+  /* when it scrolls in: each event arrives, the link to the next one draws, then the checkpoint */
+  .chain li:not(:last-child)::after { transform-origin: top; }
+  :global(html.motion) .audit:not(.play) .chain li, :global(html.motion) .audit:not(.play) .term { opacity: 0; }
+  :global(html.motion) .audit:not(.play) .chain li::after { transform: scaleY(0); }
+  .audit.play .chain li { animation: om-slide-right var(--dur-3) var(--ease) calc(var(--i) * 300ms) backwards; }
+  .audit.play .chain li::after { animation: link var(--dur-2) var(--ease) calc(var(--i) * 300ms + 250ms) backwards; }
+  .audit.play .term { animation: om-rise var(--dur-3) var(--ease) 1000ms backwards; }
+  @keyframes link { from { transform: scaleY(0); } }
+</style>

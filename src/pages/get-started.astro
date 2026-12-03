@@ -1,177 +1,277 @@
 ---
-// Get started: install, protect your agents, see it work (the approved Setup design).
-// Install lines: the openmoat repo's docs/INSTALL.md ("Install"). The init output is a
-// recording of a real `openmoat init` run (public/demos/init.cast, tools/record-demos/). The policy check output is a real run with the
-// default policy; the doctor line is its last line when nothing needs you
-// (crates/openmoat-cli/src/commands/doctor/human.rs).
+// Get started: a guided setup in four steps, a sticky stepper on the left and one card
+// per step. Facts and output come from the openmoat repository:
+//   install lines: docs/INSTALL.md "Install" (and README.md "Install")
+//   the `openmoat init` output: docs/INSTALL.md "Set up with openmoat init" (0.31.0)
+//   the policy check verdict: a real run with the default policy (src/data/landing.ts)
+//   the doctor rows: crates/openmoat-cli/src/commands/doctor.rs (policy, lock, audit log
+//     lines) and its last line when nothing needs you, "All good." (doctor/human.rs)
+//   `openmoat policy edit`: CHANGELOG 0.32.0 (before it, `openmoat edit`)
+// The OS tabs keep the ids #macos, #linux, #windows and #cargo, so old links open them.
+// Without JavaScript every step and every OS panel shows; the stepper is plain links.
 import Page from '../layouts/Page.astro';
-import MoatMark from '../components/MoatMark.astro';
-import Demo from '../components/Demo.astro';
+import { situations } from '../data/situations';
 
 const ways = [
-  { id: 'macos', label: 'macOS', cmd: 'brew install crocodile-labs/tap/openmoat', note: 'Homebrew. To upgrade later: brew update && brew upgrade openmoat. On macOS 12 and earlier, where Homebrew may stop, use the Linux and macOS install script instead.' },
-  { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh", note: 'Since 0.31.0: downloads the release for your system and its .sha256 file, checks the SHA-256 and stops with nothing installed on a mismatch, puts openmoat in ~/.cargo/bin, changes your PATH only after you answer yes, then asks “Run openmoat init now? [Y/n]”. The same script works on macOS. Homebrew works on Linux too: brew install crocodile-labs/tap/openmoat.' },
-  { id: 'windows', label: 'Windows', cmd: 'irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex', note: 'In PowerShell. Since 0.31.0: checks the download’s SHA-256 with Get-FileHash, asks before it changes your user PATH and before it runs openmoat init. On native Windows the hooks apply the policy, and Codex’s own sandbox is set up as on other systems. openmoat run is a preview there: it holds writes and processes, and reads and the network after openmoat agent-account setup. For the full OS sandbox, use WSL2.' },
-  { id: 'cargo', label: 'Rust', cmd: 'cargo install openmoat --locked', note: 'From crates.io, built from source (Rust 1.99).' },
+  { id: 'macos', label: 'macOS', cmd: 'brew install crocodile-labs/tap/openmoat', note: 'Homebrew. On macOS 12 and earlier, use the Linux script.' },
+  { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh", note: 'Checks the SHA-256 and asks before it changes your PATH. Works on macOS too.' },
+  { id: 'windows', label: 'Windows', cmd: 'irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex', note: 'In PowerShell. For the full OS sandbox, use WSL2.' },
+  { id: 'cargo', label: 'Rust', cmd: 'cargo install openmoat --locked', note: 'From crates.io, built from source.' },
+];
+const steps = [
+  { id: 'step-install', title: 'Install', hint: 'One line in your own terminal' },
+  { id: 'step-protect', title: 'Protect your agents', hint: 'openmoat init asks per agent' },
+  { id: 'step-check', title: 'Check it works', hint: 'A verdict and a health check' },
+  { id: 'step-daily', title: 'Use it every day', hint: 'Five commands worth knowing' },
+];
+const daily = [
+  { cmd: 'openmoat watch', text: 'Every call as it happens, in a second terminal.', href: '/docs/see-what-happened/watch-and-why/', icon: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' },
+  { cmd: 'openmoat why --last', text: 'Why the newest call was stopped, and where the rule is.', href: '/docs/blocked/', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01' },
+  { cmd: 'openmoat allow --last', text: 'Let a held call through. Only you, never the agent.', href: '/docs/allow-reference/', icon: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5' },
+  { cmd: 'openmoat policy edit', text: 'Change your rules; the diff is shown first.', href: '/docs/change-the-rules/', icon: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', badge: '0.32.0' },
+  { cmd: 'openmoat serve', text: 'Status and decisions in your browser, read-only.', href: '/docs/see-what-happened/web-console/', icon: 'M3 5h18v12H3zM8 21h8M12 17v4' },
 ];
 ---
 <Page title="Get started with OpenMoat" description="Install OpenMoat, protect the coding agents on your machine with openmoat init, and see it decide. Nothing changes until you say yes, and openmoat uninstall puts it all back.">
-<main class="gs wrap">
-  <div class="head">
-    <p class="kicker">Get started</p>
-    <h1 class="display">Protected in three steps</h1>
-    <p class="lead">Nothing changes until you say yes. Every file OpenMoat touches is backed up, and <code>openmoat uninstall</code> puts it back.</p>
+<div class="canvas">
+  <div class="wrap gs">
+    <header class="intro" data-reveal>
+      <p class="eyebrow">Set up OpenMoat</p>
+      <h1>Start with your coding agents</h1>
+      <p class="sub">Four steps, about two minutes. Nothing changes until you say yes.</p>
+    </header>
+
+    <div class="layout">
+      <nav class="stepper" aria-label="Setup steps" data-stepper>
+        <ol>
+          {steps.map((s, i) => (
+            <li><a href={`#${s.id}`} data-step={s.id}><span class="n" aria-hidden="true">{i + 1}</span><span class="tt"><b>{s.title}</b><span>{s.hint}</span></span></a></li>
+          ))}
+        </ol>
+        <div class="bar" aria-hidden="true"><span></span></div>
+      </nav>
+
+      <div class="steps">
+        <section id="step-install" class="card step" data-revealaria-labelledby="t-install">
+          <p class="eyebrow">Step 1</p>
+          <h2 id="t-install">Install OpenMoat</h2>
+          <p class="sub">Run it in your own terminal, not inside an agent.</p>
+          <div role="tablist" aria-label="Your system" class="seg os" data-guess-os>
+            {ways.map((w, i) => (
+              <button type="button" role="tab" id={w.id} data-os={w.id} aria-controls={`${w.id}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{w.label}</button>
+            ))}
+          </div>
+          {ways.map((w, i) => (
+            <div role="tabpanel" id={`${w.id}-panel`} aria-labelledby={w.id} hidden={i !== 0} class="way">
+              <div class="code">
+                <code><span class="p" aria-hidden="true">$ </span>{w.cmd}</code>
+                <button type="button" class="copy" data-copy={w.cmd} aria-label={`Copy the ${w.label} install command`}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                  <span class="copy-text">Copy</span>
+                </button>
+              </div>
+              <p class="hint">{w.note}</p>
+            </div>
+          ))}
+          <p class="verify">
+            <span class="label">Verify the download</span>
+            <a href="https://github.com/crocodile-labs/openmoat/blob/main/docs/INSTALL.md#install">Checksums</a>
+            <a href="https://github.com/crocodile-labs/openmoat/blob/main/docs/INSTALL.md#install">Build attestation</a>
+            <a href="/docs/upgrade/#upgrading-from-07-or-earlier">Upgrading from 0.7</a>
+          </p>
+        </section>
+
+        <section id="step-protect" class="card step" data-revealaria-labelledby="t-protect">
+          <p class="eyebrow">Step 2</p>
+          <h2 id="t-protect">Protect your agents</h2>
+          <p class="sub">It finds your agents and asks once per agent; <kbd>d</kbd> shows the diff.</p>
+          <div class="code solo">
+            <code><span class="p" aria-hidden="true">$ </span>openmoat init</code>
+            <button type="button" class="copy" data-copy="openmoat init" aria-label="Copy openmoat init"><span class="copy-text">Copy</span></button>
+          </div>
+          <figure class="term init" aria-label="openmoat init output, from docs/INSTALL.md" data-play data-seq="fade" style="--seq-step: 170ms">
+            <div class="hi">OpenMoat 0.31.0 · protecting the agents on this machine</div>
+            <div class="dim pre">  Each file is backed up first · d shows the full diff · openmoat uninstall undoes it</div>
+            <div class="pre gap">  Claude Code  ~/.claude    adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
+            <div class="pre">  Codex        ~/.codex     adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
+            <div class="pre">  OpenClaw     ~/.openclaw  already set up                <span class="ok">✔</span></div>
+            <div class="ok gap">✔ 3 agents protected</div>
+            <div class="pre dim gap">  Agent        Protection</div>
+            <div class="pre">  Claude Code  <span class="ok">✔</span> hook + OS sandbox</div>
+            <div class="pre">  Codex        <span class="ok">✔</span> hook + OS sandbox</div>
+            <div class="pre">  OpenClaw     <span class="ok">✔</span> hook only</div>
+            <div class="dim gap">Backups saved · undo everything: openmoat uninstall</div>
+          </figure>
+          <ul class="chips facts">
+            <li class="chip"><span class="dotc" aria-hidden="true"></span>Asks before each change</li>
+            <li class="chip"><span class="dotc" aria-hidden="true"></span>Backs up every file first</li>
+            <li class="chip"><span class="dotc" aria-hidden="true"></span><code>openmoat uninstall</code> undoes it</li>
+          </ul>
+          <p class="hint">Then start a new agent session. In Codex, trust the hook once in <code>/hooks</code>.</p>
+        </section>
+
+        <section id="step-check" class="card step" data-revealaria-labelledby="t-check">
+          <p class="eyebrow">Step 3</p>
+          <h2 id="t-check">Check it works</h2>
+          <p class="sub">Neither command runs anything an agent asked for.</p>
+          <div class="two">
+            <div class="panel">
+              <div class="panel-bar"><code class="pc">openmoat policy check "cat ~/.ssh/id_rsa"</code></div>
+              <div class="verdict" data-play data-seq="pop" style="--seq-step: 180ms">
+                <span class="pill deny"><span class="dot" aria-hidden="true"></span>deny</span>
+                <dl>
+                  <div><dt>Rule</dt><dd><a href="/r/secrets-paths/"><code>secrets-paths</code></a></dd></div>
+                  <div><dt>Reason</dt><dd>secret material: read ~/.ssh/id_rsa</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-bar"><code class="pc">openmoat doctor</code></div>
+              <div class="health" data-play data-seq="pop" style="--seq-step: 220ms">
+                <div class="tile allow"><span>Policy</span><b aria-hidden="true">✓</b><span class="sr-only">lints</span></div>
+                <div class="tile allow"><span>Lock</span><b aria-hidden="true">✓</b><span class="sr-only">all intact</span></div>
+                <div class="tile allow"><span>Hooks</span><b aria-hidden="true">✓</b><span class="sr-only">set up</span></div>
+                <div class="tile allow"><span>Audit log</span><b aria-hidden="true">✓</b><span class="sr-only">hash chain intact</span></div>
+                <p class="good">All good.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="step-daily" class="card step" data-revealaria-labelledby="t-daily">
+          <p class="eyebrow">Step 4</p>
+          <h2 id="t-daily">Use it every day</h2>
+          <p class="sub">Run these in your own terminal while your agents work.</p>
+          <ul class="daily" data-play data-seq>
+            {daily.map((d) => (
+              <li>
+                <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={d.icon} /></svg></span>
+                <code>{d.cmd}</code>{d.badge && <span class="pill info">{d.badge}</span>}
+                <p>{d.text}{d.badge && <> Before {d.badge}: <code>openmoat edit</code>.</>}</p>
+                <a class="more" href={d.href} aria-label={`${d.cmd}: docs`}>Docs →</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="after" aria-labelledby="t-situation" data-reveal>
+      <div class="card sit">
+        <h2 id="t-situation" class="card-title">Your situation</h2>
+        <p class="card-sub">What protects you there, and the first command.</p>
+        <div class="chips" data-play data-seq="pop" style="--seq-step: 50ms">
+          {situations.map((s) => <a class="chip" href={`/where-to-use-it/#about-${s.id}`}>{s.title}</a>)}
+        </div>
+      </div>
+      <div class="link-cards" data-play data-seq>
+        <a class="card" href="/docs/blocked/"><b>Something blocked?</b><span>Why it happened, and the one command.</span></a>
+        <a class="card" href="/docs/turn-off/"><b>Turn it off or uninstall</b><span>Every change undone.</span></a>
+        <a class="card" href="/docs/quickstart/"><b>The quick start</b><span>The same steps, in the docs.</span></a>
+      </div>
+    </section>
   </div>
-
-  <ol class="steps">
-    <li class="step card">
-      <div class="step-head"><span class="num" aria-hidden="true">1</span><h2>Install</h2><span class="aside" id="os-note">pick your system</span></div>
-      <div role="tablist" aria-label="Operating system" class="os-tabs">
-        {ways.map((w, i) => (
-          <button type="button" role="tab" id={w.id} aria-controls={`way-${w.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="os-tab tab-btn">{w.label}</button>
-        ))}
-      </div>
-      {ways.map((w, i) => (
-        <div role="tabpanel" id={`way-${w.id}`} aria-labelledby={w.id} class="way" hidden={i !== 0}>
-          <div class="cmd"><code><span class="p">$ </span><span class="text">{w.cmd}</span></code><button type="button" class="copy" aria-label={`Copy the ${w.label} install command`}>Copy</button></div>
-          <p class="note">{w.note}</p>
-        </div>
-      ))}
-      <p class="note more">Checksums and build attestations for every release file: <a href="https://github.com/crocodile-labs/openmoat/blob/main/docs/INSTALL.md#install">INSTALL.md</a>. Upgrading from 0.7 or earlier, when the command was <code>moat</code>? <a href="/docs/upgrade/#upgrading-from-07-or-earlier">Read this first</a>.</p>
-    </li>
-
-    <li class="step card">
-      <div class="step-head"><span class="num" aria-hidden="true">2</span><h2>Protect your agents</h2></div>
-      <div class="cmd"><code><span class="p">$ </span><span class="text">openmoat init</span></code><button type="button" class="copy" aria-label="Copy openmoat init">Copy</button></div>
-      <Demo name="init" caption={"A real `openmoat init` in a throwaway home where Claude Code, Codex and Gemini CLI are set up: `d` shows the diff for the first agent, then `y` for each, then `openmoat status`."}>
-      <div class="shell out" aria-label="openmoat init output, from a real 0.24.0 run">
-        <div class="hi">OpenMoat 0.24.0 · protecting the agents on this machine</div>
-        <div class="dim pre">  Each file is backed up first · d shows the full diff · openmoat uninstall undoes it</div>
-        <div class="pre">  Claude Code  ~/.claude    adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
-        <div class="pre">  Codex        ~/.codex     adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
-        <div class="ok">✔ 2 agents protected</div>
-        <div class="pre">  Agent               Protection</div>
-        <div class="pre">  Claude Code         <span class="ok">✔</span> hook + OS sandbox</div>
-        <div class="pre">  Codex               <span class="ok">✔</span> hook + OS sandbox</div>
-        <div class="hi gap">Next steps</div>
-        <div class="pre">  1. Try it: openmoat policy check "cat ~/.ssh/id_rsa"</div>
-        <div class="dim">Backups saved · undo everything: openmoat uninstall · check any time: openmoat status</div>
-      </div>
-      <p class="note">The output of a real 0.24.0 run. Since 0.25.0, <code>init</code> also asks whether to plant decoy keys and whether typing a hook-only agent’s name should start it sandboxed; both default to no.</p>
-      </Demo>
-      <p class="note"><b>d</b> shows exactly what changes before you answer. <code>init</code> asks once per agent it finds, and lists the steps left to you only for agents you have: in Codex, trust OpenMoat’s hooks once in <code>/hooks</code>; for OpenClaw, restart the Gateway. Then start a new agent session.</p>
-    </li>
-
-    <li class="step card">
-      <div class="step-head"><span class="num" aria-hidden="true">3</span><h2>See it work</h2></div>
-      <div class="two">
-        <div class="shell">
-          <div><span class="p">$ </span>openmoat policy check "cat ~/.ssh/id_rsa"</div>
-          <div class="deny">✕ deny</div>
-          <div class="dim pre">   rules : secrets-paths</div>
-          <div class="dim pre">   reason: secret material: read /Users/you/.ssh/id_rsa</div>
-          <div class="dim pre">   also  : shell "cat ~/.ssh/id_rsa"</div>
-        </div>
-        <div class="shell">
-          <div><span class="p">$ </span>openmoat doctor</div>
-          <div class="dim">…</div>
-          <div class="ok">All good.</div>
-          <div class="gap"><span class="p">$ </span>openmoat status</div>
-          <div class="dim">each agent’s protection, and what to fix</div>
-        </div>
-      </div>
-      <p class="note"><code>policy check</code> runs nothing: it shows the verdict, the rule and the reason for any command. While you work, <code>openmoat watch</code> follows the agents’ calls live and <code>openmoat why --last</code> explains the newest block.</p>
-    </li>
-  </ol>
-
-  <section class="next" aria-label="Next">
-    <a class="card" href="/where-to-use-it/"><b>Next: your situation</b><span>a laptop, unattended agents, MCP servers, a team, CI</span></a>
-    <a class="card" href="/docs/blocked/"><b>Something blocked?</b><span>why it happened, and one command to allow it</span></a>
-    <a class="card" href="/docs/turn-off/"><b>Turn it off or uninstall</b><span>every change undone</span></a>
-  </section>
-  <p class="foot"><MoatMark size={28} /><span>All the details: the <a href="/docs/quickstart/">quick start</a> in the docs and <a href="/docs/supported-features/">what each agent supports</a>.</span></p>
-</main>
+</div>
 </Page>
 
-<script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.os-tab'));
-  const ways = Array.from(document.querySelectorAll<HTMLElement>('.way'));
-  const select = (i: number, focus = false) => {
-    tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
-    ways.forEach((w, j) => { w.hidden = i !== j; });
-    if (focus) tabs[i].focus();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(i));
-    t.addEventListener('keydown', (e) => {
-      const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
-      if (!(e.key in keys)) return;
-      e.preventDefault();
-      select((keys[e.key] + tabs.length) % tabs.length, true);
-    });
-  });
-  // The tab named in the link (#linux), else the visitor's own system, read in the browser only.
-  const byHash = tabs.findIndex((t) => t.id === location.hash.slice(1));
-  const ua = navigator.userAgent;
-  const guess = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : '';
-  const byOs = tabs.findIndex((t) => t.id === guess);
-  if (byHash >= 0) select(byHash); else if (byOs >= 0) select(byOs);
-  const note = document.getElementById('os-note');
-  if (note && byHash < 0 && byOs >= 0) note.textContent = 'chosen for your system';
-
-  // Copy buttons: the command text only, never the prompt.
-  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) => {
-    b.addEventListener('click', async () => {
-      const text = b.parentElement?.querySelector('.text')?.textContent ?? '';
-      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
-      window.setTimeout(() => { b.textContent = 'Copy'; }, 1800);
-    });
-  });
-</script>
-<noscript><style>.way[hidden] { display: block !important; margin-top: 10px; } .os-tabs, .copy { display: none !important; }</style></noscript>
+<!-- The stepper's script is src/scripts/stepper.ts, run on every page view by src/scripts/site.ts. -->
 
 <style>
-  .gs { max-width: 1000px; padding-top: 40px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 36px; }
-  .head { display: flex; flex-direction: column; gap: 14px; }
-  .head h1 { font-size: clamp(40px, 7vw, 68px); }
-  .head code { font-size: 0.9em; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
-  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
-  .step { padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; border-radius: 24px; }
-  .step-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .step-head h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
-  .num { width: 38px; height: 38px; border-radius: 50%; background: var(--button); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 600; flex: none; }
-  .aside { margin-left: auto; font-size: 13px; color: var(--muted-2); }
-  .os-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .os-tab { min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-weight: 600; font-size: 14px; }
-  .os-tab:hover { border-color: var(--line-2); }
-  .os-tab[aria-selected='true'] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .way[hidden] { display: none; }
-  .cmd { display: flex; align-items: flex-start; gap: 12px; background: var(--term); border-radius: 14px; padding: 14px 16px; }
-  .cmd code { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; color: var(--t-fg); }
-  .p { color: #8fa69a; user-select: none; }
-  .copy { flex: none; background: transparent; border: 1px solid #3a5045; color: var(--t-fg); border-radius: 8px; padding: 8px 12px; font: 600 12px var(--font); cursor: pointer; min-height: 36px; }
-  .copy:hover { border-color: var(--t-allow); }
-  .note { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
-  .note.more { font-size: 14px; color: var(--muted-2); }
-  .note code { font-size: 0.92em; }
-  .out { font-size: 13px; }
-  .shell .pre { white-space: pre; }
-  .shell .hi { color: #fff; }
-  .shell .dim { color: #9fb5aa; }
-  .shell .ok { color: var(--t-allow); }
-  .shell .deny { color: var(--t-deny); font-weight: 600; }
-  .shell .gap { margin-top: 8px; }
-  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .two .shell { font-size: 13px; line-height: 1.75; }
-  .next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .next a { padding: 18px 20px; text-decoration: none; color: var(--fg); display: flex; flex-direction: column; gap: 4px; border-radius: 18px; }
-  .next a:hover { border-color: var(--line-2); color: var(--fg); }
-  .next span { color: var(--muted); font-size: 14px; }
-  .foot { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; }
-  .foot svg { flex: none; }
-  @media (max-width: 760px) {
-    .two, .next { grid-template-columns: 1fr; }
-    .step { padding: 18px; }
-    .aside { margin-left: 0; flex-basis: 100%; }
+  .gs { padding-top: 48px; padding-bottom: 72px; }
+  .intro { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin-bottom: 40px; }
+  .intro h1 { margin: 0; font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
+
+  /* stepper */
+  .stepper { position: sticky; top: calc(var(--header-h) + 24px); }
+  .stepper ol { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 4px; }
+  .stepper ol::before, .stepper ol::after { content: ''; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: var(--line); }
+  /* the progress line fills down to the current step (--p, set by src/scripts/stepper.ts) */
+  .stepper ol::after { background: var(--accent); transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform var(--dur-3) var(--ease); }
+  .stepper a .n { transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease); }
+  .os:global(.has-ind) [aria-selected='true'] { background: transparent; }
+  .os :global(.seg-ind) { background: var(--button); box-shadow: none; }
+  .stepper a { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink-2); }
+  .stepper a:hover { background: var(--surface); }
+  .n { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line-2); color: var(--muted); font: 600 13px/1 var(--font); }
+  .tt { display: flex; flex-direction: column; gap: 1px; padding-top: 3px; }
+  .tt b { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .tt span { font-size: 12.5px; color: var(--muted); }
+  .stepper a[aria-current='step'] { background: var(--surface); box-shadow: var(--shadow); }
+  .stepper a[aria-current='step'] .n { background: var(--button); border-color: var(--button); color: var(--on-button); }
+  .stepper a[aria-current='step'] b { color: var(--accent); }
+  .stepper a.done .n { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+  .bar { display: none; }
+
+  /* step cards */
+  .steps { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .step { padding: 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; scroll-margin-top: calc(var(--header-h) + 24px); }
+  .step h2 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+  .step .sub { font-size: 15px; margin-bottom: 8px; }
+  .step > * { max-width: 100%; }
+
+  .os { margin-top: 4px; }
+  .os [aria-selected='true'] { background: var(--button); color: var(--on-button); box-shadow: none; }
+  .way { width: 100%; }
+  .code { width: 100%; display: flex; align-items: center; gap: 12px; background: var(--term); border: 1px solid var(--term-line); border-radius: var(--radius); padding: 14px 14px 14px 18px; margin-top: 4px; }
+  .code code { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.6; color: #f1f6f3; overflow-wrap: anywhere; }
+  .code .p { color: var(--t-allow); user-select: none; }
+  .code.solo { max-width: 360px; }
+  .hint { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+  .hint code { font-size: 12.5px; }
+  .verify { margin: 12px 0 0; padding-top: 14px; border-top: 1px solid var(--line); width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 13.5px; }
+  .verify a { font-weight: 600; text-decoration: none; }
+  .verify a:hover { text-decoration: underline; }
+
+  .init { width: 100%; margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; overflow-x: auto; }
+  .init .pre { white-space: pre; }
+  .gap { margin-top: 10px; }
+  .facts { list-style: none; margin: 6px 0 0; padding: 0; }
+  .facts .chip { cursor: default; }
+  .facts code { font-size: 12px; }
+  .dotc { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  .two { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .two .panel { box-shadow: var(--shadow); }
+  .pc { font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .verdict { padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .verdict .pill { font-size: 14px; padding: 4px 12px; }
+  dl { margin: 0; display: grid; gap: 8px; width: 100%; }
+  dl div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; font-size: 13.5px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+  .health { padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .health .tile { padding: 10px 12px; }
+  .health .tile b { font-size: 15px; }
+  .good { grid-column: 1 / -1; margin: 4px 0 0; font: 600 13px/1.4 var(--mono); color: var(--allow); }
+
+  .daily { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .daily li { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--surface); }
+  .ic { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--info-bg); color: var(--info); flex-basis: 32px; }
+  .daily code { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .daily p { flex-basis: 100%; margin: 0; font-size: 13.5px; color: var(--muted); }
+  .daily p code { font-weight: 400; font-size: 12.5px; }
+  .daily .more { flex-basis: 100%; }
+
+  .after { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; }
+  .sit { padding: 20px 22px; }
+  .sit .chips { margin-top: 14px; }
+
+  /* small screens: the stepper becomes a progress bar across the top */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .stepper { top: var(--header-h); z-index: 5; margin: 0 -24px; padding: 10px 24px; background: color-mix(in srgb, var(--bg-2) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .stepper ol { flex-direction: row; gap: 4px; }
+    .stepper ol::before, .stepper ol::after { display: none; }
+    .stepper li { flex: 1 1 0; min-width: 0; }
+    .stepper a { justify-content: center; padding: 6px 4px; }
+    .tt { display: none; }
+    .bar { display: block; height: 3px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--q, 0.25)); transition: transform var(--dur-3) var(--ease); }
+    .step { padding: 22px; }
+    .step h2 { font-size: 22px; }
+    .two { grid-template-columns: minmax(0, 1fr); }
   }
+  @media (max-width: 480px) { .stepper { margin: 0 -16px; padding: 10px 16px; } }
 </style>

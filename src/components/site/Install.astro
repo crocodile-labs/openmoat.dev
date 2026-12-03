@@ -1,0 +1,46 @@
+---
+// The install line by OS, with a Copy button. The lines are src/data/landing.ts's
+// `install` (as docs/INSTALL.md gives them); Get started passes its own, longer list.
+// `id` keeps two copies on one page apart; with `bare`, each tab's id is the way's own
+// (#macos, #linux …), so old links to /get-started/#linux still open that tab.
+import { install } from '../../data/landing';
+type Way = { id: string; label: string; cmd: string; then: string; note?: string };
+interface Props { id: string; ways?: Way[]; bare?: boolean }
+const { id, ways = install, bare = false } = Astro.props;
+const tab = (w: Way) => (bare ? w.id : `${id}-${w.id}`);
+---
+<div class="inst">
+  <div role="tablist" aria-label="Your system" class="os" data-guess-os>
+    {ways.map((w, i) => (
+      <button type="button" role="tab" id={tab(w)} data-os={w.id} aria-controls={`${tab(w)}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="os-tab">{w.label}</button>
+    ))}
+  </div>
+  {ways.map((w, i) => (
+    <div role="tabpanel" id={`${tab(w)}-panel`} aria-labelledby={tab(w)} hidden={i !== 0} class="inst-panel">
+      <div class="line">
+        <code><span class="p" aria-hidden="true">$ </span>{w.cmd}</code>
+        <button type="button" class="copy" data-copy={w.cmd} aria-label={`Copy the ${w.label} install command`}>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <p class="then">{w.note ?? <>{w.then} <code>openmoat init</code>, which asks before it sets up each agent.</>}</p>
+    </div>
+  ))}
+</div>
+
+<style>
+  .inst { background: var(--term); border: 1px solid var(--term-line); border-radius: var(--radius); box-shadow: var(--shadow-term); overflow: hidden; color: var(--term-fg); }
+  .os { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--term-line); background: rgba(255, 255, 255, 0.03); }
+  .os-tab { font: 600 13.5px/1 var(--font); min-height: 36px; padding: 8px 14px; border-radius: 8px; border: 0; background: transparent; color: #a9bab1; cursor: pointer; }
+  .os-tab:hover { color: #fff; }
+  .os-tab[aria-selected='true'] { background: var(--t-allow); color: #05200f; }
+  .os-tab:focus-visible { outline-color: #7cc3e6; }
+  /* not `.panel`: that is the site-wide white product panel */
+  .inst-panel { padding: 16px 16px 14px 18px; }
+  .line { display: flex; align-items: flex-start; gap: 12px; }
+  .line code { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 1.6; color: #f1f6f3; overflow-wrap: anywhere; }
+  .p { color: var(--t-allow); user-select: none; }
+  .then { margin: 10px 0 0; font-size: 13px; line-height: 1.55; color: #a9bab1; }
+  .then code { color: #f1f6f3; font-size: 12.5px; }
+</style>

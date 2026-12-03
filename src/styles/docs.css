@@ -1,286 +1,244 @@
-/* Starlight theme for the OpenMoat docs: the site's warm light look (Moat's green, the
-   water's blue, amber, rounded cards, Geist), light by default; a warm dark theme for
-   those who choose it. Text colours are checked for 4.5:1 contrast on their background. */
-:root {
-  --sl-font: 'Geist Sans', system-ui, sans-serif;
-  --sl-font-mono: 'Geist Mono', ui-monospace, monospace;
-  --om-term: #13201a;
-  --om-term-fg: #dfe9e3;
-  --om-term-dim: #8fa69a;
-}
-:root[data-theme='light'], [data-theme='light'] ::backdrop {
-  --sl-color-white: #13201a;
-  --sl-color-gray-1: #1f2d26;
-  --sl-color-gray-2: #34433b;
-  --sl-color-gray-3: #4a5a52;
-  --sl-color-gray-4: #6b7a72;
-  --sl-color-gray-5: #d9d1bf;
-  --sl-color-gray-6: #ebe4d6;
-  --sl-color-gray-7: #f3eee3;
-  --sl-color-black: #f5f1e8;
-  --sl-color-accent-low: #d9efe1;
-  --sl-color-accent: #1d6b45;
-  --sl-color-accent-high: #0f4a2e;
-  --sl-color-text: #24332b;
-  --sl-color-bg-nav: rgba(255, 253, 248, 0.92);
-  --sl-color-bg-sidebar: #f5f1e8;
-  --sl-color-bg-inline-code: #ece5d6;
-  --sl-color-hairline-light: #e6dfd0;
-  --sl-color-hairline: #e6dfd0;
-  --sl-color-hairline-shade: #d9d1bf;
-  --sl-color-orange-high: #7a4f00;
-  --sl-color-orange-low: #fff1d6;
-  --sl-color-orange: #f0a93b;
-  --sl-color-blue-high: #1f5f8f;
-  --sl-color-blue-low: #dcecf7;
-  --sl-color-blue: #2b7fb8;
-  --sl-color-green-high: #1d6b45;
-  --sl-color-green-low: #dcf1e4;
-  --sl-color-green: #2f9a62;
-  --sl-color-red-high: #a1261a;
-  --sl-color-red-low: #fbe4e0;
-  --om-card: #fffdf8;
-  --om-line: #e6dfd0;
-}
-:root[data-theme='dark'] {
-  --sl-color-white: #f3efe6;
-  --sl-color-gray-1: #e2ddd2;
-  --sl-color-gray-2: #c8d6ce;
-  --sl-color-gray-3: #9fb5aa;
-  --sl-color-gray-4: #5f7268;
-  --sl-color-gray-5: #2a3b32;
-  --sl-color-gray-6: #172620;
-  --sl-color-black: #0f1915;
-  --sl-color-accent-low: #163626;
-  --sl-color-accent: #3fb177;
-  --sl-color-accent-high: #a6ebc6;
-  --om-card: #15231c;
-  --om-line: #24372d;
+/* The docs (Starlight), themed with the site's tokens (src/styles/tokens.css, loaded first
+   in customCss): Starlight's own variables are mapped onto the tokens below, so the docs,
+   the home page and every other page share one set of colours in both themes. The header
+   is a component override (src/components/docs/Header.astro); everything else is styled
+   here, through Starlight's variables and its stable class names. Docs content is unchanged. */
+:root, :root[data-theme='light'], :root[data-theme='dark'], [data-theme] ::backdrop {
+  --sl-font: var(--font);
+  --sl-font-mono: var(--mono);
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink-2);
+  --sl-color-gray-2: var(--ink-2);
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: var(--muted);
+  --sl-color-gray-5: var(--line-2);
+  --sl-color-gray-6: var(--line);
+  --sl-color-gray-7: var(--surface-2);
+  --sl-color-black: var(--bg);
+  --sl-color-accent-low: var(--accent-soft);
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--accent-strong);
+  --sl-color-text: var(--ink-2);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--on-button);
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--bg);
+  --sl-color-bg-sidebar: var(--bg);
+  --sl-color-bg-inline-code: var(--surface-2);
+  --sl-color-bg-accent: var(--button);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-shade: var(--line-2);
+  --sl-color-backdrop-overlay: rgba(15, 17, 21, 0.45);
+  --sl-color-orange-high: var(--review);
+  --sl-color-orange-low: var(--review-bg);
+  --sl-color-orange: var(--seg-review);
+  --sl-color-blue-high: var(--info);
+  --sl-color-blue-low: var(--info-bg);
+  --sl-color-blue: var(--chart);
+  --sl-color-green-high: var(--allow);
+  --sl-color-green-low: var(--allow-bg);
+  --sl-color-green: var(--accent);
+  --sl-color-red-high: var(--deny);
+  --sl-color-red-low: var(--deny-bg);
+  --sl-color-red: var(--seg-deny);
+  --sl-color-purple-high: var(--info);
+  --sl-color-purple-low: var(--info-bg);
+  --sl-color-purple: var(--chart);
+  --sl-nav-height: var(--header-h);
+  --sl-content-width: 48rem;
+  --sl-sidebar-width: 17.5rem;
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.2rem;
+  --sl-text-h4: 1.05rem;
+  --sl-text-body: 0.95rem;
+  --sl-line-height-headings: 1.2;
 }
 
-/* the page: dotted warm paper, a floating header */
-:root[data-theme='light'] body {
-  background-image: radial-gradient(#e3dccd 1px, transparent 1px);
-  background-size: 22px 22px;
+/* the frame: a white header with a bottom border, a white sidebar with a right border,
+   the content on the light grey canvas */
+.page > header.header { background: var(--bg); border-bottom: 1px solid var(--line); }
+.main-frame { background: var(--bg-2); }
+@media (min-width: 50rem) {
+  #starlight__sidebar, .sidebar-pane { background: var(--bg); border-inline-end: 1px solid var(--line); }
 }
-.page > header.header {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.site-title { font-weight: 800; letter-spacing: -0.03em; font-size: 1.3rem; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { text-underline-offset: 3px; }
 
-/* headings: heavy and tight, like the home page, with air above each section */
-.sl-markdown-content :is(h1, h2, h3, h4), h1#_top {
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--sl-color-white);
+/* the search button: a field with a key hint, as in a product console */
+site-search button[data-open-modal] {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--bg-2) !important;
+  color: var(--muted) !important;
+  min-height: 38px;
+  max-width: 26rem;
 }
-h1#_top { font-size: clamp(2.1rem, 4vw, 2.9rem); line-height: 1.05; }
-/* (the prose rules leave components alone: :not(:where(.not-content *)), as Starlight's do) */
-.sl-markdown-content h2:not(:where(.not-content *)) { font-size: clamp(1.5rem, 2.6vw, 1.9rem); line-height: 1.12; margin-top: 2.75rem; padding-top: 0.25rem; }
-.sl-markdown-content h3:not(:where(.not-content *)) { font-size: 1.22rem; line-height: 1.25; margin-top: 2rem; }
-.sl-markdown-content h4:not(:where(.not-content *)) { font-size: 1.02rem; margin-top: 1.5rem; }
-.sl-markdown-content h2:not(:where(.not-content *))::before {
-  content: ''; display: block; width: 2.25rem; height: 4px; border-radius: 4px;
-  background: var(--sl-color-orange); margin-bottom: 0.7rem;
-}
-/* text: readable line length, soft colour; lists with Moat's green markers */
+site-search button[data-open-modal]:hover { border-color: var(--line-2) !important; color: var(--ink) !important; }
+site-search kbd { border: 1px solid var(--line) !important; border-radius: 6px !important; background: var(--surface) !important; color: var(--muted) !important; }
+
+/* page title and headings: a console's page header, then calm section heads */
+h1#_top { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.1rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+.content-panel { border-top-color: var(--line); }
+.sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)) { color: var(--ink); letter-spacing: -0.015em; }
+.sl-markdown-content h2:not(:where(.not-content *)) { font-size: 1.4rem; font-weight: 700; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.sl-markdown-content h3:not(:where(.not-content *)) { font-size: 1.12rem; font-weight: 600; margin-top: 1.75rem; }
+.sl-markdown-content h4:not(:where(.not-content *)) { font-size: 1rem; font-weight: 600; margin-top: 1.4rem; }
 .sl-markdown-content > :is(p, ul, ol) { max-width: 72ch; }
 .sl-markdown-content p:not(:where(.not-content *)) { line-height: 1.7; }
-.sl-markdown-content ul:not(:where(.not-content *)) > li::marker { color: var(--sl-color-green); }
-.sl-markdown-content ol:not(:where(.not-content *)):not(.sl-steps) > li::marker { color: var(--sl-color-green-high); font-weight: 700; font-family: var(--sl-font-mono); }
+.sl-markdown-content ul:not(:where(.not-content *)) > li::marker { color: var(--accent); }
+.sl-markdown-content ol:not(:where(.not-content *)):not(.sl-steps) > li::marker { color: var(--accent); font-weight: 600; font-family: var(--mono); }
 .sl-markdown-content li:not(:where(.not-content *)) + li { margin-top: 0.35rem; }
-.sl-markdown-content strong { color: var(--sl-color-white); }
-/* inline code: a soft chip */
+.sl-markdown-content strong { color: var(--ink); }
 .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
-  background: var(--sl-color-bg-inline-code);
-  border: 1px solid var(--om-line);
-  border-radius: 7px;
-  padding: 0.08em 0.4em;
-  font-size: 0.86em;
-  color: var(--sl-color-gray-1);
-  overflow-wrap: anywhere;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px;
+  padding: 0.08em 0.38em; font-size: 0.86em; color: var(--ink); overflow-wrap: anywhere;
 }
 
-/* the sidebar's group labels read like the home page's section labels */
+/* ---- the sidebar: section labels in small caps, the current page on a tint with a bar ---- */
 .sidebar-content .group-label .large {
-  font-family: var(--sl-font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--sl-color-blue-high);
+  font-family: var(--font); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
 }
-:root[data-theme='dark'] .sidebar-content .group-label .large { color: #8cc7ec; }
+.sidebar-content a { border-radius: var(--radius-sm); color: var(--ink-2); font-size: 0.9rem; }
+.sidebar-content a:hover { color: var(--ink); background: var(--surface-2); }
 .sidebar-content a[aria-current='page'] {
-  border-radius: 10px;
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-accent-high);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--sl-color-accent);
+  background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
 }
-.sidebar-content a { border-radius: 10px; }
+.sidebar-content summary { border-radius: var(--radius-sm); }
 
 /* ---- tables (every one goes through src/plugins/om-tables.mjs) ----
-   A rounded, shadowed container that scrolls sideways when it must; a tinted header;
-   row dividers and a soft zebra; the first column bold; code cells as chips. */
+   A white card that scrolls sideways when it must, a grey header band with small uppercase
+   labels, thin row dividers, the first column in the ink colour. */
 .sl-markdown-content .om-table {
-  margin-block: 1.4rem;
-  border: 1px solid var(--om-line);
-  border-radius: 18px;
-  background: var(--om-card);
-  box-shadow: 0 10px 28px rgba(60, 45, 20, 0.07);
-  overflow-x: auto;
+  margin-block: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow); overflow-x: auto;
 }
 .sl-markdown-content .om-table table {
-  display: table;
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-collapse: collapse;
-  overflow: visible;
-  font-size: var(--sl-text-sm);
-  background: none;
+  display: table; width: 100%; margin: 0; border: 0; border-collapse: collapse;
+  overflow: visible; font-size: var(--sl-text-sm); background: none;
 }
 .sl-markdown-content .om-table :is(th, td) {
-  border: 0;
-  border-bottom: 1px solid var(--om-line);
-  padding: 0.75rem 1rem;
-  vertical-align: top;
-  text-align: start;
-  line-height: 1.55;
+  border: 0; border-bottom: 1px solid var(--line); padding: 0.7rem 0.95rem;
+  vertical-align: top; text-align: start; line-height: 1.55;
 }
 .sl-markdown-content .om-table thead th {
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-accent-high);
-  font-family: var(--sl-font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  background: var(--bg-2); color: var(--muted); font-family: var(--font);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
 }
-.sl-markdown-content .om-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--sl-color-gray-7, var(--sl-color-gray-6)) 55%, transparent); }
 .sl-markdown-content .om-table tbody tr:last-child > * { border-bottom: 0; }
-.sl-markdown-content .om-table tbody tr:hover { background: color-mix(in srgb, var(--sl-color-accent-low) 45%, transparent); }
-.sl-markdown-content .om-table tbody td:first-child { font-weight: 600; color: var(--sl-color-white); }
+.sl-markdown-content .om-table tbody tr:hover { background: var(--bg-2); }
+.sl-markdown-content .om-table tbody td:first-child { font-weight: 600; color: var(--ink); }
 .sl-markdown-content .om-table code { white-space: normal; }
-/* a cell that is exactly a verdict: a coloured chip (the word stays the text) */
-.om-v {
-  display: inline-block; font-family: var(--sl-font-mono); font-size: 0.74rem; font-weight: 700;
-  border-radius: 999px; padding: 0.15rem 0.6rem; letter-spacing: 0.02em;
-}
-.om-v-allow { background: var(--sl-color-green-low); color: var(--sl-color-green-high); }
-.om-v-defer { background: var(--sl-color-blue-low); color: var(--sl-color-blue-high); }
-.om-v-review { background: var(--sl-color-orange-low); color: var(--sl-color-orange-high); }
-.om-v-deny { background: var(--sl-color-red-low); color: var(--sl-color-red-high); }
+/* a cell that is exactly a verdict: a tinted pill (the word stays the text) */
+.om-v { display: inline-block; font-family: var(--font); font-size: 0.74rem; font-weight: 600; border-radius: 999px; padding: 0.12rem 0.6rem; }
+.om-v-allow { background: var(--allow-bg); color: var(--allow); }
+.om-v-defer { background: var(--defer-bg); color: var(--defer); }
+.om-v-review { background: var(--review-bg); color: var(--review); }
+.om-v-deny { background: var(--deny-bg); color: var(--deny); }
 .om-v-allow::before { content: '✓ '; } .om-v-defer::before { content: '→ '; }
 .om-v-review::before { content: '? '; } .om-v-deny::before { content: '✕ '; }
 
 /* one agent per row: agent tiles (mark and name, then each fact with its label) */
 .sl-markdown-content .om-table:has(> .om-agents) { border: 0; background: none; box-shadow: none; overflow: visible; }
 .sl-markdown-content table.om-agents, .sl-markdown-content table.om-agents tbody { display: block; }
-.sl-markdown-content table.om-agents thead {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
-.sl-markdown-content table.om-agents tbody {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0.75rem;
-}
+.sl-markdown-content table.om-agents thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sl-markdown-content table.om-agents tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0.75rem; }
 .sl-markdown-content table.om-agents tr {
-  display: flex; flex-direction: column; gap: 0.15rem;
-  padding: 0.95rem 1.05rem; border: 1px solid var(--om-line); border-radius: 18px;
-  background: var(--om-card) !important; box-shadow: 0 8px 22px rgba(60, 45, 20, 0.06);
+  display: flex; flex-direction: column; gap: 0.15rem; padding: 0.95rem 1.05rem;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface) !important; box-shadow: var(--shadow);
 }
-.sl-markdown-content table.om-agents tr:hover { border-color: var(--sl-color-accent); }
+.sl-markdown-content table.om-agents tr:hover { border-color: var(--line-2); }
 .sl-markdown-content table.om-agents td { display: block; border: 0 !important; padding: 0.2rem 0; }
 .sl-markdown-content table.om-agents td:first-child {
-  display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 800;
-  padding-bottom: 0.6rem; margin-bottom: 0.3rem; border-bottom: 1px solid var(--om-line) !important;
+  display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; font-weight: 600;
+  padding-bottom: 0.6rem; margin-bottom: 0.3rem; border-bottom: 1px solid var(--line) !important;
 }
 .sl-markdown-content table.om-agents td:not(:first-child)::before {
   content: attr(data-label); display: block; margin-bottom: 0.1rem;
-  font-family: var(--sl-font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--sl-color-gray-3);
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
 }
-.om-mark {
-  flex: none; width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center;
-  background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); font-size: 0.95rem;
-}
+.om-mark { flex: none; width: 30px; height: 30px; border-radius: 8px; display: inline-grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 0.9rem; }
 
 /* narrow screens: a table of up to four columns becomes one card per row */
 @media (max-width: 50rem) {
   .sl-markdown-content .om-table:has(> .om-stack) { border: 0; background: none; box-shadow: none; overflow: visible; }
   .sl-markdown-content table.om-stack, .sl-markdown-content table.om-stack :is(tbody, tr, td) { display: block; }
   .sl-markdown-content table.om-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .sl-markdown-content table.om-stack tr {
-    margin-bottom: 0.65rem; padding: 0.7rem 0.9rem; border: 1px solid var(--om-line); border-radius: 16px;
-    background: var(--om-card) !important;
-  }
+  .sl-markdown-content table.om-stack tr { margin-bottom: 0.65rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface) !important; }
   .sl-markdown-content table.om-stack td { border: 0 !important; padding: 0.25rem 0; }
   .sl-markdown-content table.om-stack td:not(:first-child)::before {
     content: attr(data-label); display: block;
-    font-family: var(--sl-font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--sl-color-gray-3);
+    font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
   }
 }
 
-/* ---- code blocks: the home page's dark terminal windows (theme in astro.config.mjs) ---- */
+/* ---- code blocks: dark terminal windows (theme in astro.config.mjs) ---- */
 .expressive-code { margin-block: 1.2rem !important; }
-.expressive-code .frame, .expressive-code figure { border-radius: 16px !important; }
-.expressive-code .frame { box-shadow: 0 14px 34px rgba(19, 32, 26, 0.16) !important; }
+.expressive-code .frame, .expressive-code figure { border-radius: var(--radius) !important; }
+.expressive-code .frame { box-shadow: var(--shadow-term) !important; }
 .expressive-code .frame.is-terminal .header::before {
-  /* the three window dots, in colour, like the home page's tool windows */
-  background: none !important;
-  -webkit-mask: none !important; mask: none !important;
+  background: none !important; -webkit-mask: none !important; mask: none !important;
   width: 52px !important; height: 12px !important; opacity: 1 !important;
   background-image: radial-gradient(circle at 6px 6px, #ff5f57 5px, transparent 5.5px), radial-gradient(circle at 26px 6px, #febc2e 5px, transparent 5.5px), radial-gradient(circle at 46px 6px, #28c840 5px, transparent 5.5px) !important;
 }
 
-/* ---- asides: warm cards with a coloured edge ---- */
+/* ---- asides: white cards with a tinted label row and a coloured edge ---- */
 .starlight-aside {
-  border: 1px solid var(--om-line);
-  border-inline-start: 5px solid var(--sl-color-asides-border, var(--sl-color-accent));
-  border-radius: 16px;
-  background: var(--om-card);
-  box-shadow: 0 8px 22px rgba(60, 45, 20, 0.05);
-  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--sl-color-asides-border, var(--accent));
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 0.95rem 1.1rem;
 }
-.starlight-aside--note { --sl-color-asides-border: var(--sl-color-blue); }
-.starlight-aside--tip { --sl-color-asides-border: var(--sl-color-green); }
-.starlight-aside--caution { --sl-color-asides-border: var(--sl-color-orange); }
-.starlight-aside--danger { --sl-color-asides-border: var(--sl-color-red-high); }
-.starlight-aside__title { font-weight: 800; letter-spacing: -0.01em; }
-.starlight-aside--note .starlight-aside__title { color: var(--sl-color-blue-high); }
-.starlight-aside--tip .starlight-aside__title { color: var(--sl-color-green-high); }
-.starlight-aside--caution .starlight-aside__title { color: var(--sl-color-orange-high); }
-.starlight-aside--danger .starlight-aside__title { color: var(--sl-color-red-high); }
+.starlight-aside--note { --sl-color-asides-border: var(--chart); }
+.starlight-aside--tip { --sl-color-asides-border: var(--accent); }
+.starlight-aside--caution { --sl-color-asides-border: var(--seg-review); }
+.starlight-aside--danger { --sl-color-asides-border: var(--seg-deny); }
+.starlight-aside__title { font-weight: 600; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.starlight-aside--note .starlight-aside__title { color: var(--info); }
+.starlight-aside--tip .starlight-aside__title { color: var(--allow); }
+.starlight-aside--caution .starlight-aside__title { color: var(--review); }
+.starlight-aside--danger .starlight-aside__title { color: var(--deny); }
 
-/* ---- Steps: numbered green discs on a soft line ---- */
-.sl-steps { --bullet-size: 1.9rem; }
-.sl-steps > li::before { background: var(--sl-color-accent) !important; color: var(--sl-color-black) !important; font-family: var(--sl-font-mono); font-weight: 700; box-shadow: none !important; }
-.sl-steps > li::after { background: var(--om-line) !important; }
+/* ---- badges ---- */
+.sl-badge { border-radius: 999px !important; font-family: var(--font) !important; font-weight: 600 !important; }
 
-/* ---- tabs ---- */
-starlight-tabs [role='tablist'] { border-bottom-color: var(--om-line); }
-starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--sl-color-accent) !important; color: var(--sl-color-accent-high) !important; font-weight: 700; }
-.sl-link-card, .card { border-radius: 18px !important; background: var(--om-card); }
-.sl-link-card:hover { border-color: var(--sl-color-accent) !important; }
-.pagination-links a { border-radius: 16px; background: var(--om-card); }
-:focus-visible { outline: 3px solid var(--sl-color-blue); outline-offset: 2px; }
+/* ---- the table of contents on the right ---- */
+starlight-toc h2, mobile-starlight-toc .toggle { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+starlight-toc a { color: var(--muted); font-size: 0.85rem; border-inline-start: 2px solid transparent; }
+starlight-toc a:hover { color: var(--ink); }
+starlight-toc a[aria-current='true'] { color: var(--accent); font-weight: 600; border-inline-start-color: var(--accent); }
+
+/* ---- Steps, tabs, cards, pagination ---- */
+.sl-steps { --bullet-size: 1.75rem; }
+.sl-steps > li::before { background: var(--accent-soft) !important; color: var(--accent) !important; font-family: var(--mono); font-weight: 600; box-shadow: none !important; }
+.sl-steps > li::after { background: var(--line) !important; }
+starlight-tabs [role='tablist'] { border-bottom-color: var(--line); }
+starlight-tabs [role='tab'][aria-selected='true'] { border-color: var(--accent) !important; color: var(--accent) !important; font-weight: 600; }
+.sl-link-card, .card { border-radius: var(--radius) !important; background: var(--surface); border-color: var(--line) !important; box-shadow: var(--shadow); }
+.sl-link-card:hover { border-color: var(--line-2) !important; }
+.pagination-links a { border-radius: var(--radius); background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+
+/* ---- subtle motion only (nothing moves the content while you read) ---- */
+starlight-toc a { transition: color var(--dur-1) var(--ease), border-color var(--dur-2) var(--ease); }
+.sidebar-content a, .sidebar-content summary { transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
+.sl-link-card, .pagination-links a { transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.sl-link-card:hover, .pagination-links a:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.expressive-code .copy button { transition: transform var(--dur-1) var(--ease); }
+.expressive-code .copy button:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  starlight-toc a, .sidebar-content a, .sidebar-content summary, .sl-link-card, .pagination-links a, .expressive-code .copy button { transition: none; }
+  .sl-link-card:hover, .pagination-links a:hover { transform: none; }
+}
 
 /* the how-it-works diagram: one image per theme */
-.om-diagram {
-  display: block;
-  width: 100%;
-  max-width: 760px;
-  height: auto;
-  margin: 1rem auto;
-  border-radius: 12px;
-}
-:root[data-theme='dark'] .om-diagram.light,
-:root[data-theme='light'] .om-diagram.dark {
-  display: none;
-}
+.om-diagram { display: block; width: 100%; max-width: 760px; height: auto; margin: 1rem auto; border-radius: var(--radius-sm); }
+:root[data-theme='dark'] .om-diagram.light, :root[data-theme='light'] .om-diagram.dark { display: none; }
 
 /* the supported-features table: marks keep their meaning in colour and in text */
-.om-yes { color: var(--sl-color-green-high); font-weight: 600; }
-.om-no { color: var(--sl-color-gray-3); }
+.om-yes { color: var(--allow); font-weight: 600; }
+.om-no { color: var(--muted); }

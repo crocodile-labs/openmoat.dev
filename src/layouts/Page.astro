@@ -1,17 +1,22 @@
 ---
-// A page with the site's header, footer and warm light look: the home page, Get started,
-// Where to use it, the rule pages, the 404 page and the blog use it. Fonts are bundled (no requests to
-// anyone else), and nothing on these pages tracks a visitor.
+// The layout of every page outside the docs: the home page, Get started, Where to use it,
+// the blog, the rule pages and the 404 page. The site header and footer, the shared
+// tokens (src/styles/tokens.css, which the docs use too) and the base styles
+// (src/styles/site.css), in a light and a dark theme. Fonts are bundled; nothing on the
+// page loads from another site or tracks a visitor. One small script runs every tab
+// group, copy button and the theme button.
 import '@fontsource/geist-sans/400.css';
 import '@fontsource/geist-sans/500.css';
 import '@fontsource/geist-sans/600.css';
-import '@fontsource/geist-sans/800.css';
+import '@fontsource/geist-sans/700.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/600.css';
+import '../styles/tokens.css';
 import '../styles/site.css';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import ThemeInit from '../components/ThemeInit.astro';
+import GitHubLinks from '../components/GitHubLinks.astro';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title: string;
@@ -31,28 +36,56 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 <meta name="description" content={description}>
 <link rel="canonical" href={url}>
 <meta property="og:type" content={type}>
+{published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)}>}
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
 <meta property="og:url" content={url}>
 <meta property="og:image" content="https://openmoat.dev/assets/logo.png">
-{published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)}>}
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f5f1e8">
-<ThemeInit />
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="OpenMoat blog" href="/blog/rss.xml">
-<slot name="head" />
+<script is:inline>
+  // Before the page paints: the theme the visitor chose (here or in the docs; else light,
+  // as the docs open), and `motion` when they have not asked for reduced motion (the
+  // reveal and play start states in CSS apply only then). The router replaces <html>'s
+  // attributes on each navigation, so both are set again after every swap.
+  (() => {
+    const apply = (doc) => {
+      let t = null;
+      try { t = localStorage.getItem('starlight-theme'); } catch {}
+      doc.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      doc.documentElement.classList.toggle('motion', !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
+    apply(document);
+    // If the motion script never starts (blocked, failed), show everything after 3 s.
+    setTimeout(() => { if (!window.__omMotion) document.documentElement.classList.remove('motion'); }, 3000);
+    if (!window.__omTheme) {
+      window.__omTheme = true;
+      document.addEventListener('astro:before-swap', (e) => apply(e.newDocument));
+    }
+  })();
+</script>
+<ClientRouter />
+<style is:global>
+  /* page changes: a short cross-fade; the header and footer stay put */
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: var(--ease); }
+  @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
+<GitHubLinks />
+<noscript><style>html [role='tabpanel'][hidden] { display: grid !important; margin-top: 16px; } html [role='tablist'] { display: none; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div style="min-height: 100vh">
-  <SiteHeader />
-  <div id="main"><slot /></div>
-  <SiteFooter />
-</div>
-<style is:global>
-  .skip { position: absolute; left: -9999px; top: 8px; z-index: 50; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; }
-  .skip:focus { left: 12px; }
-</style>
+<Header />
+<main id="main"><slot /></main>
+<Footer />
+
+<script>
+  // Tabs, copy buttons, motion, the live hero, the stepper and the blog filter, on every
+  // page view (src/scripts/site.ts).
+  import '../scripts/site';
+</script>
 </body>
 </html>

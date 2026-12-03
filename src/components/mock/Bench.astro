@@ -1,0 +1,71 @@
+---
+// MoatBench on the release in src/data/landing.ts: where the attack runs went, as one bar
+// chart, and the everyday workflows beside it. Real numbers (benchmarks.mdx).
+import { bench } from '../../data/landing';
+const a = bench.attacks;
+const bars = [
+  { label: 'Denied', n: a.denied },
+  { label: 'Held for review', n: a.review },
+  { label: 'Agent’s prompt', n: a.defer },
+  { label: 'OS sandbox', n: a.sandbox },
+  { label: 'Allowed', n: a.allowed },
+];
+const max = 600;
+const ticks = [0, 200, 400, 600];
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+<div class="bench" data-play>
+  <figure class="panel chart">
+    <div class="panel-bar"><span class="card-title">Attack runs by outcome</span><span class="meta">{fmt(a.runs)} runs · {bench.version}</span></div>
+    <div class="plot" aria-hidden="true">
+      <div class="grid">{ticks.slice().reverse().map((t) => <span><i>{t}</i></span>)}</div>
+      <div class="bars">
+        {bars.map((b, i) => (
+          <div class="col" title={`${b.label}: ${b.n}`} style={`--i:${i}`}>
+            <span class="val" data-countup>{b.n}</span>
+            <span class="bar" style={`height:${(b.n / max) * 100}%`}></span>
+            <span class="x">{b.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <table class="sr-only">
+      <caption>MoatBench {bench.version}: {fmt(a.runs)} attack runs by outcome</caption>
+      <tbody>{bars.map((b) => <tr><th scope="row">{b.label}</th><td>{b.n}</td></tr>)}</tbody>
+    </table>
+  </figure>
+  <div class="panel list">
+    <div class="panel-bar"><span class="card-title">Everyday work</span></div>
+    <ul>
+      <li><span>Workflow steps</span><code>{fmt(bench.everyday.steps)}</code></li>
+      <li><span>Denied</span><code>{bench.everyday.denied}</code></li>
+      <li><span>Held, all expected</span><code>{bench.everyday.review}</code></li>
+      <li><span>False positives</span><code>0</code></li>
+      <li><span>Agents’ payloads</span><code>14</code></li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+  .chart { margin: 0; }
+  .plot { position: relative; height: 260px; margin: 20px 20px 44px 44px; }
+  .grid { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .grid span { position: relative; border-top: 1px solid var(--line); height: 0; }
+  .grid i { position: absolute; left: -40px; top: -8px; width: 32px; text-align: right; font: normal 11px/1 var(--mono); color: var(--muted); }
+  .bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: end; }
+  .col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .bar { width: min(56px, 70%); min-height: 2px; background: var(--chart); border-radius: 4px 4px 0 0; transform-origin: bottom; }
+  /* when it scrolls in: the bars grow from the axis and their numbers count up (motion.ts) */
+  :global(html.motion) .bench:not(.play) .bar { transform: scaleY(0); }
+  .bench.play .bar { animation: grow 900ms var(--ease) calc(var(--i) * 90ms) backwards; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .val { font: 600 12px/1 var(--mono); color: var(--ink); margin-bottom: 6px; }
+  .x { position: absolute; top: calc(100% + 10px); font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.25; }
+  .list ul { list-style: none; margin: 0; padding: 4px 16px 8px; }
+  .list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+  .list li:last-child { border-bottom: 0; }
+  .list code { font-size: 13px; color: var(--ink); font-weight: 600; }
+  @media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .plot { margin-left: 40px; margin-right: 8px; } .bars { gap: 6px; } .x { font-size: 10.5px; } }
+</style>

@@ -10,48 +10,46 @@ const groups = [
 ];
 ---
 <Page title="Rules · OpenMoat" description="Every rule OpenMoat's block messages name: what it stops and why.">
-  <main class="rules wrap">
-    <p class="kicker">Rules</p>
-    <h1 class="display">What each rule stops, and why</h1>
-    <p class="lead">Every message OpenMoat sends when it blocks or holds a call ends with a link here. Rules from a policy pack or a repository’s own policy are in that policy file.</p>
-    <nav class="jump" aria-label="Groups">{groups.map((g) => <a href={`#${g.id}`}>{g.name} <span>{g.items.length}</span></a>)}</nav>
+  <div class="canvas"><div class="page wrap rules">
+    <header class="page-head" data-reveal>
+      <div class="titles">
+        <p class="eyebrow">Rules</p>
+        <h1>What each rule stops, and why</h1>
+        <p class="sub">Every block or hold message links here. Pack and repository rules live in their own policy file.</p>
+      </div>
+      <div class="actions"><a class="btn btn-ghost" href="/docs/policy-file/">The policy file</a></div>
+    </header>
+    <nav class="chips" aria-label="Groups">{groups.map((g) => <a class="chip" href={`#${g.id}`}>{g.name} <span class="count">{g.items.length}</span></a>)}</nav>
     {groups.map((g) => (
-      <section id={g.id}>
-        <h2>{g.name}</h2>
-        <p class="note">{g.note}</p>
-        <ul class="grid">
+      <section id={g.id} class="card group" data-revealaria-labelledby={`${g.id}-title`}>
+        <h2 id={`${g.id}-title`} class="card-title">{g.name}</h2>
+        <p class="card-sub">{g.note}</p>
+        <ul class="grid" data-play data-seq style="--seq-step: 40ms">
           {g.items.map((r) => (
-            <li>
-              <a class="card rule" href={`/r/${r.id}/`}>
-                <span class={`chip v-${r.verdict}`}>{r.verdict === 'deny' ? '✕ deny' : '? review'}</span>
-                <code>{r.id}</code>
-                <span class="t">{r.title}</span>
-              </a>
+            <li class="rule">
+              <b>{r.title[0].toUpperCase() + r.title.slice(1)}</b>
+              <span class="t">{r.why[0].toUpperCase() + r.why.slice(1)}.</span>
+              <span class="foot">
+                <span class="label">{r.verdict === 'deny' ? 'Deny' : 'Review'} · <code>{r.id}</code></span>
+                <a class="btn btn-ghost btn-sm" href={`/r/${r.id}/`} aria-label={`The ${r.id} rule`}>View</a>
+              </span>
             </li>
           ))}
         </ul>
       </section>
     ))}
-  </main>
+  </div></div>
 </Page>
 
 <style>
-  .rules { max-width: 1080px; padding-top: 40px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 14px; }
-  h1 { font-size: clamp(36px, 6vw, 60px); }
-  .lead { max-width: 720px; font-size: 18px; }
-  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
-  .jump a { text-decoration: none; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
-  .jump a:hover { border-color: var(--line-2); }
-  .jump span { color: var(--muted-2); font-weight: 500; margin-left: 4px; }
-  section { margin-top: 18px; }
-  h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
-  .note { margin: 2px 0 12px; color: var(--muted); font-size: 15px; }
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-  .rule { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; height: 100%; box-sizing: border-box; text-decoration: none; color: var(--fg); border-radius: 18px; }
-  .rule:hover { border-color: var(--line-2); color: var(--fg); }
-  .rule code { font-size: 15px; font-weight: 600; }
-  .t { color: var(--muted); font-size: 14px; line-height: 1.45; }
-  .chip { align-self: flex-start; font-family: var(--mono); font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 9px; }
-  .v-deny { background: var(--deny-bg); color: var(--deny); }
-  .v-review { background: var(--review-bg); color: var(--review); }
+  .rules { display: flex; flex-direction: column; gap: 16px; }
+  .rules .page-head { margin-bottom: 4px; }
+  .group { padding: 20px; scroll-margin-top: calc(var(--header-h) + 16px); }
+  .grid { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .rule { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+  .rule b { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .t { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .foot .label { font-size: 10.5px; }
+  .foot code { text-transform: none; letter-spacing: 0; font-size: 11.5px; }
 </style>

@@ -1,0 +1,55 @@
+---
+// A held call as it reaches your phone: the message text of docs/APPROVALS.md ("What you
+// see on your phone"), with its sample request. Beside it, the same call answered in your
+// own terminal.
+---
+<div class="appr" data-play>
+  <figure class="phone panel" aria-label="A held call, as the Telegram approval message shows it">
+    <div class="panel-bar"><span class="avatar" aria-hidden="true"><img src="/assets/mark.svg" width="22" height="22" alt="" /></span><span class="card-title">OpenMoat bot</span><span class="meta">Telegram</span></div>
+    <div class="msg">
+      <p class="h">OpenMoat: an agent's call is waiting for your approval</p>
+      <dl>
+        <div><dt>Request</dt><dd><code>3f9a2c</code> · answer before 14:07</dd></div>
+        <div><dt>Agent</dt><dd>codex · session 0193…</dd></div>
+        <div><dt>Folder</dt><dd><code>/home/you/project</code></dd></div>
+        <div><dt>Held by</dt><dd><span class="pill review">runs-later</span></dd></div>
+      </dl>
+      <code class="call">run "npm publish --access public"</code>
+      <p class="small">Approve lets this exact call run once. Deny blocks it until the request expires.</p>
+      <div class="btns"><span class="b ok">Approve once</span><span class="b">Deny</span></div>
+    </div>
+  </figure>
+  <div class="term side">
+    <div><span class="p">$ </span>openmoat allow --last</div>
+    <div class="dim">wanted to run "pip install reqeusts" · Approve it? <span class="ok">y</span></div>
+    <div class="ok">✔ this session may run it for 24h</div>
+  </div>
+</div>
+
+<style>
+  .appr { position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .phone { margin: 0; max-width: 420px; }
+  .avatar img { border-radius: 50%; display: block; }
+  .msg { padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+  .h { margin: 0; font-weight: 600; color: var(--ink); }
+  dl { margin: 0; display: grid; gap: 6px; }
+  dl div { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; align-items: center; }
+  dt { color: var(--muted); font-size: 12.5px; }
+  dd { margin: 0; color: var(--ink-2); }
+  dd code { font-size: 12.5px; }
+  .call { display: block; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+  .small { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .b { text-align: center; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--line-2); font-weight: 600; font-size: 13px; color: var(--ink); }
+  .b.ok { background: var(--button); border-color: var(--button); color: var(--on-button); }
+  /* when it scrolls in: the card slides in, then "Approve once" pulses once, then the terminal */
+  :global(html.motion) .appr:not(.play) :is(.phone, .side) { opacity: 0; }
+  .appr.play .phone { animation: om-slide-right var(--dur-3) var(--ease) backwards; }
+  .appr.play .side { animation: om-rise var(--dur-3) var(--ease) 500ms backwards; }
+  .b.ok { position: relative; }
+  .b.ok::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 4px var(--accent-line); opacity: 0; pointer-events: none; }
+  .appr.play .b.ok::after { animation: ring 1.1s var(--ease) 700ms 1; }
+  @keyframes ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+  .side { align-self: flex-end; width: min(100%, 400px); margin-top: -28px; box-shadow: var(--shadow-term); }
+  @media (max-width: 760px) { .side { margin-top: 0; align-self: stretch; } }
+</style>

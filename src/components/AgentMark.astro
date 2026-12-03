@@ -1,0 +1,18 @@
+---
+// An agent's mark (src/data/logos.ts), in currentColor: its logo, or for an agent with no
+// official mark a neutral monogram, one letter in a rounded square, drawn at the same
+// size and weight as the logos. Decoration only: the name beside it says what it is.
+import { agents } from '../data/logos';
+interface Props { name: string; size?: number }
+const { name, size = 16 } = Astro.props;
+const base = name.replace(' (1 and 2)', '');
+const logo = agents.find((l) => l.name === base);
+const letter = logo?.glyph ?? base.charAt(0).toUpperCase();
+---
+{logo?.path
+  ? <svg class="om-agent-mark" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false"><path fill="currentColor" d={logo.path} /></svg>
+  : <svg class="om-agent-mark" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2" /><text x="12" y="16.5" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Geist Sans, system-ui, sans-serif" fill="currentColor">{letter}</text></svg>}
+
+<style>
+  .om-agent-mark { flex: none; display: block; }
+</style>

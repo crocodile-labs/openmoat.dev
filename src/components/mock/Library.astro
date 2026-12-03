@@ -1,0 +1,39 @@
+---
+// The rules as a library of cards: real rules of the default policy and OpenMoat's own
+// checks (src/data/rules.ts), each linking its page at /r/<id>.
+import { rules } from '../../data/rules';
+const pick = ['secrets-paths', 'pipe-to-shell', 'runs-later', 'package-near-miss', 'injected-input', 'canary'];
+const shown = pick.map((id) => rules.find((r) => r.id === id)).filter((r) => r !== undefined);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<div class="lib panel" data-play>
+  <div class="panel-bar"><span class="card-title">Rules</span><span class="meta">{rules.length} rules</span></div>
+  <ul class="cards">
+    {shown.map((r, i) => (
+      <li class="rc" style={`--i:${i}`}>
+        <b>{cap(r.title)}</b>
+        <p>{cap(r.why)}.</p>
+        <div class="foot">
+          <span class="label">{r.verdict === 'deny' ? 'Deny' : 'Review'} · <code>{r.id}</code></span>
+          <a class="btn btn-ghost btn-sm" href={`/r/${r.id}/`} aria-label={`The ${r.id} rule`}>View</a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .cards { list-style: none; margin: 0; padding: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; background: var(--bg-2); }
+  .rc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .rc b { font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+  .rc p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .foot .label { font-size: 10.5px; }
+  .foot code { text-transform: none; letter-spacing: 0; font-size: 11px; }
+  /* when it scrolls in: the cards cascade */
+  :global(html.motion) .lib:not(.play) .rc { opacity: 0; }
+  .lib.play .rc { animation: om-rise var(--dur-3) var(--ease) calc(var(--i) * 80ms) backwards; }
+  .rc { transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+  .rc:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  @media (max-width: 520px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+</style>
