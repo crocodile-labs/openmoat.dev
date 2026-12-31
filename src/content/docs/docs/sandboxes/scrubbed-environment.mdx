@@ -13,7 +13,7 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
   when={[["Unattended agents", "/docs/solutions/unattended-agents/"], ["On a laptop", "/docs/solutions/on-a-laptop/"]]}
   cmd={"openmoat run --print-boundary -- claude"}
   outNote={"Prints what a run here would start with, the environment included: which names would pass, which would be withheld and which hold a placeholder. Names only, never a value."}
-  change={"`sandbox.env: scrubbed` in your own policy (`openmoat edit`) for every run, or `openmoat run --scrub-env` for one. Pass a name on with `--env NAME` once, or `sandbox.env_allow` for good."}
+  change={"`sandbox.env: scrubbed` in your own policy (`openmoat policy edit`) for every run, or `openmoat run --scrub-env` for one. Pass a name on with `--env NAME` once, or `sandbox.env_allow` for good."}
   limits={"Only what `openmoat run` starts is scrubbed. An agent started without it gets your whole environment, and the agent's own API key stays on its list, so its commands can read that key."}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["Token broker", "/docs/keep-tokens-safe/"], ["Secrets and .env files", "/docs/env-files/"], ["Required protection", "/docs/team-rules/required-protection/"]]}
   demo="scrub-env"

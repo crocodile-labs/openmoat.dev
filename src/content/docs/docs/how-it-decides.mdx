@@ -106,7 +106,7 @@ read /p/run.sh, which session a wrote after it read untrusted content (fetch cra
 - For a `Write`, which sends the whole file, the log keeps the content's hash, so the file stops counting once a change made outside the agent (an editor, `git checkout`) gives it other content. An `Edit` or a shell write records no hash, so that file keeps counting.
 - A `Write` of the whole file by a session that read no untrusted content clears it. An `Edit` by such a session does not: what the tainted session wrote may still be there.
 - Not followed: a file copied or renamed, files a build or script writes, and files a search tool (`Grep`, `Glob`) reads.
-- To turn it off, set `taint: { provenance: false }` in the policy with `openmoat edit`.
+- To turn it off, set `taint: { provenance: false }` in the policy with `openmoat policy edit`.
 
 ## Allowed means no prompt
 
@@ -127,7 +127,7 @@ OpenMoat denies what must never happen and stays quiet about the rest. A call no
 
 <Aside type="note" title="Deny always wins">
 
-A deny rule cannot be overridden by an allow rule, by `openmoat allow`, or by a repository's policy. To change what is denied you edit the policy itself with `openmoat edit`.
+A deny rule cannot be overridden by an allow rule, by `openmoat allow`, or by a repository's policy. To change what is denied you edit the policy itself with `openmoat policy edit`.
 
 To see these answers without an agent, run `openmoat demo`: it decides a few example calls with your policy and runs nothing.
 

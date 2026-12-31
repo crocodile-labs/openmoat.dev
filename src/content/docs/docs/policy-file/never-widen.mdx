@@ -52,6 +52,8 @@ Both policies, in two contexts (a macOS-like home with project `/p`, and a Linux
 
 The example above is a 0.30.0 run; since 0.31.0 its last line names shell commands and `requests:` rules among the proven kinds, and whole calls alone as checked over cases.
 
+Since 0.32.0, a stricter default, such as the catch-all `"*": defer` changed to `review`, is proved in about a second. Before, any changed default made the check search every file path and shell command up to its state limit, which took minutes and left `fs.write` and shell commands checked over cases only. A default made less strict is still searched in full.
+
 **Settings** are compared one by one: a new `sandbox.read_roots` entry, a removed or wider `executables` pin, `require_signed_repo_policy` turned off, `unattended: defer`, `mcp.trust_first_sight`, `sandbox.strict` turned off, `hooks.foreign` back to `warn`, a lower `defaults` verdict and the like widen. `taint:` is ranked key by key: `trifecta: review` → `deny` narrows, `deny` → `review` widens. A changed `staging:`, `check_diff:`, `require:` or brokered secret is not ranked (exit 3).
 
 ## Where the same check runs
@@ -59,6 +61,8 @@ The example above is a 0.30.0 run; since 0.31.0 its last line names shell comman
 | Where | What it does with a widening |
 |---|---|
 | `openmoat policy upgrade` | lists it and applies the upgrade only with `--accept-widening`; without it the policy is left as it is and the command exits 3. An upgrade that only narrows says so and needs nothing more |
+| `openmoat policy edit` | shows what your edit widens before `Apply? [y/N]` |
+| `openmoat doctor --accept`, `openmoat init` over drift (from 0.32.0) | shows a policy edited by hand as a diff against the one last accepted, lists each widening and re-pins only with `--accept-widening` ([Change the rules](/docs/change-the-rules/#what-doctor---accept-shows-from-0320)) |
 | `openmoat trust` | shows what trusting a repository policy widens |
 | `openmoat policy install` | shows what a pack widens |
 | `openmoat policy check-diff --base` (the merge check) | reports each widening of a policy file it reads as a `diff-widens` deny, one finding per case, with the rules before and after |

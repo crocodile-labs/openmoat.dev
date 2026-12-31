@@ -15,13 +15,13 @@ export type Verdict = 'allow' | 'defer' | 'review' | 'deny';
 // The install lines, as Get started and docs/INSTALL.md give them.
 export const install = [
   { id: 'macos', label: 'macOS', cmd: 'brew install crocodile-labs/tap/openmoat', then: 'Homebrew. Then run' },
-  { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh", then: 'Checks the download’s SHA-256, asks before it changes your PATH, then offers to run' },
-  { id: 'windows', label: 'Windows', cmd: 'irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex', then: 'In PowerShell. Checks the SHA-256, asks before it changes your PATH, then offers to run' },
+  { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh", then: 'Checks the download’s SHA-256 (and its build attestation when gh is signed in), asks before it changes your PATH, then offers to run' },
+  { id: 'windows', label: 'Windows', cmd: 'irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex', then: 'In PowerShell. Checks the SHA-256 (and the build attestation when gh is signed in), asks before it changes your PATH, then offers to run' },
 ];
 
-export const release = { href: '/docs/releases/v0-31-0/', version: '0.31.0', text: 'holds calls when no one is asked, checks lockfiles before an install, and installs in one line' };
-// What the next release adds that this page mentions, marked with its number.
-export const next = { version: '0.32.0', install: 'From 0.32.0, the one-line installers also check the release’s build attestation when the GitHub CLI is signed in, and install nothing if it fails.' };
+export const release = { href: '/docs/releases/v0-32-0/', version: '0.32.0', hero: 'Shows a hand-edited policy before it is accepted', text: 'shows a policy edited by hand as a diff before it is accepted, ends a Claude Code session’s proxy credential with the session, and checks the build attestation at install' };
+// A recent change this page mentions, marked with the release that brought it.
+export const next = { version: '0.32.0', install: 'Since 0.32.0, the one-line installers also check the release’s build attestation when the GitHub CLI is signed in, and install nothing if it fails.' };
 
 export const verdicts: { v: Verdict; label: string; when: string; then: string; example: string; rule: string }[] = [
   { v: 'allow', label: 'allow', when: 'Normal development work', then: 'The call runs.', example: 'cargo test', rule: 'dev-shell' },

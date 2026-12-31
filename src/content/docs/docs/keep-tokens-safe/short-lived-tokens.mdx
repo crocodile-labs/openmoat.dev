@@ -38,7 +38,7 @@ secrets:
 The agent sends `X-Vault-Token: moat-secret:vault:placeholder`; the proxy puts the token in place of the placeholder. Then:
 
 ```bash
-openmoat edit                                  # add the secret
+openmoat policy edit                           # add the secret
 openmoat run -- claude                         # the run's proxy runs the program
 openmoat sandbox show                          # lists the secret as handled by openmoat proxy
 ```

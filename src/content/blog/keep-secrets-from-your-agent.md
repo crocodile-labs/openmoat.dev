@@ -57,7 +57,7 @@ One thing to know before you try it: because the sandbox comes from the same pol
 
 OpenMoat denies variable names that look like secrets: anything ending in `_KEY`, `_TOKEN`, `_SECRET` or `_PASSWORD`, anything starting with `AWS_`, and a few known names like `GITHUB_TOKEN` and `NPM_TOKEN`.
 
-`DATABASE_URL` often holds a password too, but its name does not say so. `echo $DATABASE_URL` goes to your agent's prompt. Deny it yourself with `openmoat edit`, which shows the diff before it applies:
+`DATABASE_URL` often holds a password too, but its name does not say so. `echo $DATABASE_URL` goes to your agent's prompt. Deny it yourself with `openmoat policy edit`, which shows the diff before it applies:
 
 ```yaml
 deny:

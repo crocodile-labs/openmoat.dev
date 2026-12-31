@@ -32,7 +32,7 @@ import FeatureTop from '../../../components/FeatureTop.astro';
 - **The provenance record** (from 0.16.0). An agent's `openmoat provenance --write-notes` is denied (`kernel-self`), and its `git notes` on the `openmoat` ref and `git update-ref` of `refs/notes/openmoat` need review (`provenance-notes`) ([Provenance](/docs/see-what-happened/provenance/)).
 - **The state directory's access list on Windows** (from 0.21.0). `openmoat init` gives the state directory an access list of your account and `SYSTEM` only (inheritance off, every other entry removed) and refuses a state directory another account owns; `openmoat doctor` reads back which account owns it and its access list and names any other account that may change or read it. This keeps other accounts out, not the agent, which runs as you: `kernel-self` keeps the agent out.
 - **Person-only commands.** Those commands also refuse to run when an agent started them, even through a terminal wrapper, and read your answer from the terminal itself, not from their input.
-- **The policy lock (`kernel-integrity`).** `openmoat init` records the SHA-256 of the policy, every hook file it installed and the agents' settings in `~/.moat/policy.lock`. Every call checks them; a pinned file changed, removed or replaced by a symlink without a person accepting it (**drift**) denies every call until you re-pin. `openmoat edit`, `openmoat allow` and `openmoat trust` re-pin after their own change. From 0.15.0, `openmoat allow --last` and `openmoat policy upgrade` (and `--undo`) refuse to re-pin when a pinned file or the lock changed while they waited for your answer, so a change made meanwhile is never pinned unseen.
+- **The policy lock (`kernel-integrity`).** `openmoat init` records the SHA-256 of the policy, every hook file it installed and the agents' settings in `~/.moat/policy.lock`. Every call checks them; a pinned file changed, removed or replaced by a symlink without a person accepting it (**drift**) denies every call until you re-pin. `openmoat policy edit`, `openmoat allow` and `openmoat trust` re-pin after their own change. From 0.15.0, `openmoat allow --last` and `openmoat policy upgrade` (and `--undo`) refuse to re-pin when a pinned file or the lock changed while they waited for your answer, so a change made meanwhile is never pinned unseen.
 - **Pinned programs (`executables`).** `openmoat init` records where common programs (`git`, `npm`, `node`, `python3`, `cargo`, `curl`, `ssh`, `sudo`, …) resolve. A command whose program now resolves elsewhere (a `git` planted in `node_modules/.bin`) is denied.
 - **It fails closed.** If its own check errors or hangs, OpenMoat blocks the call (`kernel-error`, or `no decision within 30 s`), in the format of the event it was given (a `ConfigChange` is blocked as one).
 
@@ -95,11 +95,11 @@ reports it, and `openmoat uninstall` removes it.
 |---|---|---|
 | `openmoat` | Shows a changed pinned file first, with `Accept these changes? [y/N]` | `openmoat` |
 | `openmoat doctor` | What drifted, and every other check of the installation | `openmoat doctor` |
-| `openmoat doctor --accept` | Accept the current files and re-pin. Terminal only | `openmoat doctor --accept` |
+| `openmoat doctor --accept [--accept-widening]` | Accept the current files and re-pin. From 0.32.0 a changed policy is shown as a diff first, and one that loosens is re-pinned only with `--accept-widening`. Terminal only | `openmoat doctor --accept` |
 | `openmoat init` | Re-pin, keeping the hook files already in the lock | `openmoat init` |
 | `openmoat status` | Each agent's protection level, and pinned files that changed | `openmoat status --format json` |
 
-Commands that only a person in a terminal may run (refused without a terminal, refused when an agent started them, and denied to agents by `kernel-self`): `openmoat` (its questions), `openmoat init` over an existing lock, `uninstall`, `allow`, `edit`, `secret add`, `trust`, `doctor --accept`, `doctor --bundle`, `sandbox sync`, `policy upgrade` (except `--dry-run`), `policy install`, `policy trust-key`, `policy remove`, `mcp accept`, `mcp wrap`, `mcp unwrap`, `audit anchor`, `proxy ca init`, `proxy install` and `proxy uninstall`. The full list: [Commands](/docs/commands/).
+Commands that only a person in a terminal may run (refused without a terminal, refused when an agent started them, and denied to agents by `kernel-self`): `openmoat` (its questions), `openmoat init` over an existing lock, `uninstall`, `allow`, `policy edit`, `secret add`, `trust`, `doctor --accept`, `doctor --bundle`, `sandbox sync`, `policy upgrade` (except `--dry-run`), `policy install`, `policy trust-key`, `policy remove`, `mcp accept`, `mcp wrap`, `mcp unwrap`, `audit anchor`, `proxy ca init`, `proxy install` and `proxy uninstall`. The full list: [Commands](/docs/commands/).
 
 ## Settings
 
@@ -123,5 +123,10 @@ Since 0.27.0:
 - **Every loosening is recorded**, gate on or off, under the session `policy-changes`: `openmoat show --session policy-changes`.
 - **`kernel-self` covers more:** the gate's secret and state files (`~/.moat/audit.key.gate`, `~/.moat/gate.json`) and `openmoat team`, after `openmoat policy upgrade`.
 - **A slow check is denied** in the agent's own format at OpenMoat's deadline, before any agent's hook time limit runs out ([A slow check is denied](/docs/hook-deadline/)).
+
+Since 0.32.0:
+
+- **A hand edit is shown before it is re-pinned.** `openmoat doctor --accept`, and `openmoat init` over drift, show a policy changed outside `openmoat policy edit` as a diff against the copy kept at the last re-pin (`~/.moat/policy.accepted.yaml`), then run the never-widen check. A change that loosens is listed and re-pinned only with `--accept-widening` ([What `doctor --accept` shows](/docs/change-the-rules/#what-doctor---accept-shows-from-0320)).
+- **`openmoat edit` is now `openmoat policy edit`**, with no alias, and still denied to agents by `kernel-self` in every spelling.
 
 [What the lock is not](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#what-the-lock-is-not). More in [Limits](/docs/limits/).

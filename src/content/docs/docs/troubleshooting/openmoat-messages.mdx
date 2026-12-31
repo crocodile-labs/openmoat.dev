@@ -12,7 +12,7 @@ Errors from `openmoat` itself start with `moat:`. Lines from `openmoat status` a
 
 | Message | Means | Run |
 |---|---|---|
-| ``moat: `openmoat allow` must be run by a person in a terminal, not from a hook or script`` (the same for `edit`, `trust`, `uninstall`, `secret add`, `sandbox sync`, `doctor --accept`, `audit anchor`, `mcp …`, `proxy uninstall`) | There is no terminal: a script, a hook or an agent's shell ran it | Run it in a terminal of your own |
+| ``moat: `openmoat allow` must be run by a person in a terminal, not from a hook or script`` (the same for `policy edit`, `trust`, `uninstall`, `secret add`, `sandbox sync`, `doctor --accept`, `audit anchor`, `mcp …`, `proxy uninstall`) | There is no terminal: a script, a hook or an agent's shell ran it | Run it in a terminal of your own |
 | ``moat: `openmoat allow` must be run by a person, not by an agent: it was started from `<agent>`. Run it in a terminal of your own`` | An agent is among the programs that started it, a terminal wrapper included | Run it in a terminal of your own, not one inside the agent or the Cursor editor |
 | `moat: refusing to <do this> while the policy lock shows drift (kernel-integrity):` | A pinned file changed; OpenMoat changes nothing over it | `openmoat doctor`, then `openmoat doctor --accept` |
 | `moat: … has no .moat/policy.yaml` (`openmoat trust`) | The project has no repository policy at its root | Run it in the repository, or name it: `openmoat trust ~/code/app` |
@@ -37,7 +37,7 @@ Errors from `openmoat` itself start with `moat:`. Lines from `openmoat status` a
 
 | Message | Means | Run |
 |---|---|---|
-| `the edited policy does not lint:` | `openmoat edit` found an error; nothing was written | `y` at `Edit again? [y/N]` |
+| `the edited policy does not lint:` | `openmoat policy edit` found an error; nothing was written | `y` at `Edit again? [y/N]` |
 | `duplicate rule id …`, `rule … has no patterns`, `bad glob …`, `bad shell pattern … (unbalanced quotes?)`, `unsupported policy version …` | `openmoat policy lint` found an error | Fix the rule it names ([The policy file](/docs/policy-file/)) |
 | ``warning: … `ask:` is the old name of `review:` and is read as it; `openmoat policy upgrade` renames it`` | The policy was written before 0.14.0; it still works | `openmoat policy upgrade` ([Upgrading from ask to review](/docs/upgrade/ask-to-review/)) |
 | ``the policy has both `ask:` and `review:`; `ask` is the old name of `review` …`` | A file with both names, which cannot be read either way | Move the `ask:` rules into `review:` |

@@ -49,23 +49,23 @@ OpenClaw's Gateway serves a local port. Since 0.27.0 it runs under `openmoat run
 
 What each agent does with a tool call when OpenMoat's hook fails in a way the hook cannot catch itself (its binary is gone, it is killed, the agent's time limit runs out). "Fails open" means the call runs unchecked then; `openmoat doctor` names such an agent with the way out: start it with `openmoat run`, whose OS sandbox holds the boundary when the hook does not, and add [`require.run: full-boundary`](/docs/team-rules/required-protection/#require-openmoat-runs-full-boundary) so `openmoat run` refuses to start without it.
 
-| Agent | Hook cannot start, crashes or exits non-zero | Hook times out | Time limit | Fails open |
-|---|---|---|---|---|
-| Claude Code | blocks the call from 2.1.295 (`openmoat init` asks for it); runs it before | the same | 600 s | before 2.1.295 |
-| Codex | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no |
-| Cursor | blocks the call | blocks the call | 600 s | no |
-| OpenClaw | blocks the call | blocks the call | 45 s | no |
-| GitHub Copilot CLI | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no |
-| pi | blocks the call | blocks the call | 45 s | no |
-| Gemini CLI | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no |
-| OpenCode | blocks the call | blocks the call | 45 s | no |
-| Hermes Agent | blocks the call | blocks the call | 30 s | no |
-| Cline CLI | runs the call | blocks the call: OpenMoat's deadline* | 120 s | yes: cannot start, crashes or exits non-zero |
-| goose | blocks the call | blocks the call | 60 s | no |
-| Antigravity CLI | blocks the call | blocks the call: OpenMoat's deadline* (the agent documents nothing for a timeout) | 600 s | no |
-| Qwen Code | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no |
-| Crush | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no |
-| Continue CLI | runs the call | runs the call | 600 s | yes: it fires no hook |
+| Agent | Hook cannot start, crashes or exits non-zero | Hook times out | Time limit | Fails open | Under `sandbox.strict: true` (from 0.32.0) |
+|---|---|---|---|---|---|
+| Claude Code | blocks the call from 2.1.295 (`openmoat init` asks for it); runs it before | the same | 600 s | before 2.1.295 | every call denied outside `openmoat run` (`hook-fails-open`) unless every copy found is 2.1.295 or later and OpenMoat's entry carries `onFailure: "block"` |
+| Codex | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no | decided as usual |
+| Cursor | blocks the call | blocks the call | 600 s | no | decided as usual |
+| OpenClaw | blocks the call | blocks the call | 45 s | no | decided as usual |
+| GitHub Copilot CLI | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no | decided as usual |
+| pi | blocks the call | blocks the call | 45 s | no | decided as usual |
+| Gemini CLI | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no | decided as usual |
+| OpenCode | blocks the call | blocks the call | 45 s | no | decided as usual |
+| Hermes Agent | blocks the call | blocks the call | 30 s | no | decided as usual |
+| Cline CLI | runs the call | blocks the call: OpenMoat's deadline* | 120 s | yes: cannot start, crashes or exits non-zero | every call denied outside `openmoat run` (`hook-fails-open`) |
+| goose | blocks the call | blocks the call | 60 s | no | decided as usual |
+| Antigravity CLI | blocks the call | blocks the call: OpenMoat's deadline* (the agent documents nothing for a timeout) | 600 s | no | decided as usual |
+| Qwen Code | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no | decided as usual |
+| Crush | blocks the call | blocks the call: OpenMoat's deadline* | 600 s | no | decided as usual |
+| Continue CLI | runs the call | runs the call | 600 s | yes: it fires no hook | every call denied outside `openmoat run` (`hook-fails-open`) |
 
 \* OpenMoat's guard answers deny at 30 s, before the agent's limit (since 0.27.0, [A slow check is denied](/docs/hook-deadline/)). The agent runs the call only when the guard cannot answer at all: stopped, or killed together with the hook command. Codex, Gemini CLI, Qwen Code and Crush block a missing or killed `openmoat` since 0.26.0, through the hook command `openmoat init` writes.
 

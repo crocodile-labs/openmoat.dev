@@ -39,17 +39,26 @@ You are setting OpenMoat up for the first time on a machine. Already have 0.7 or
 
    What it does, step by step:
 
-   1. **Downloads and checks.** It downloads the release archive for your system (on Linux the static build, which runs on any distribution) and its `.sha256` file, and checks the archive's SHA-256 with `sha256sum`, `shasum` or `openssl`. On a mismatch, or with no tool to check it, it stops and installs nothing.
+   1. **Downloads and checks.** It downloads the release archive for your system (on Linux the static build, which runs on any distribution) and its `.sha256` file, and checks the archive's SHA-256 with `sha256sum`, `shasum` or `openssl`. On a mismatch, or with no tool to check it, it stops and installs nothing. That checksum comes from the same release as the archive, so it catches a damaged download, not a release whose files were replaced. So since 0.32.0, when the GitHub CLI (`gh`) is installed and signed in, it also checks the archive's **build attestation** (a signature, kept by GitHub outside the release's files, that says which workflow built this exact file) with `gh attestation verify`, which passes only for a file OpenMoat's release workflow built on a GitHub-hosted runner. If that fails, it prints `gh`'s reason and installs nothing. Without `gh` (or signed out, or too old) it says `Not checked: the build attestation` and prints the commands to check it by hand.
    2. **Installs.** `openmoat` and `moat` go into `~/.cargo/bin` (`$CARGO_HOME/bin` when set). No administrator rights are needed.
    3. **PATH, only if you say yes.** When that folder is not on your PATH, it asks before it adds one `export PATH=…` line to your shell's startup file.
    4. **`openmoat init`, only if you say yes.** It asks `Run openmoat init now? [Y/n]`. With no person at the terminal (CI, a container) it asks nothing, changes nothing else and prints the command to run.
 
-   `sh -s -- --no-init` or `--no-modify-path` skip a question, and `OPENMOAT_VERSION=0.31.0` installs that release instead of the latest. The script is served from the repository's `main` branch: to read it first, download it (`curl -fsSLO <url>`), then run `sh install.sh`.
+   `sh -s -- --no-init` or `--no-modify-path` skip a question, and `OPENMOAT_VERSION=0.32.0` installs that release instead of the latest.
+
+   To install only an archive whose build attestation was verified, add `--require-attestation` or set `OPENMOAT_REQUIRE_ATTESTATION=1`. Then a missing, signed-out or too old `gh` stops the script before it downloads anything:
+
+   ```bash
+   # gh installed and signed in first: https://cli.github.com, then gh auth login
+   curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh -s -- --require-attestation
+   ```
+
+   The script is served from the repository's `main` branch: to read it first, download it (`curl -fsSLO <url>`), then run `sh install.sh`.
 
    </TabItem>
    <TabItem label="Windows">
 
-   PowerShell, since 0.31.0. The same steps, with `Get-FileHash` for the check and your user PATH; `$env:OPENMOAT_NO_INIT = "1"` and `$env:OPENMOAT_NO_MODIFY_PATH = "1"` skip a question.
+   PowerShell, since 0.31.0. The same steps, with `Get-FileHash` for the check, the build attestation through `gh` as above, and your user PATH; `$env:OPENMOAT_NO_INIT = "1"` and `$env:OPENMOAT_NO_MODIFY_PATH = "1"` skip a question, and `$env:OPENMOAT_REQUIRE_ATTESTATION = "1"` stops without a verified attestation.
 
    ```powershell
    irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex

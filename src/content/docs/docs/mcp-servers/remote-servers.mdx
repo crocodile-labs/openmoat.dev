@@ -84,7 +84,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | \
 openmoat mcp login demo --url http://127.0.0.1:9/mcp --forget         # undo
 ```
 
-And the sign-in, against an MCP server with OAuth of your own on this machine (at port 3000 here), once an allow rule of your policy names its address and port (`openmoat edit`, then an `allow` rule with `net: ["127.0.0.1:3000"]`):
+And the sign-in, against an MCP server with OAuth of your own on this machine (at port 3000 here), once an allow rule of your policy names its address and port (`openmoat policy edit`, then an `allow` rule with `net: ["127.0.0.1:3000"]`):
 
 ```bash
 openmoat mcp login local --url http://127.0.0.1:3000/mcp            # answer y, open the address

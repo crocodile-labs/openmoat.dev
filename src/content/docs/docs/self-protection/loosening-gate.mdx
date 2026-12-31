@@ -57,7 +57,7 @@ Code from your authenticator app to confirm `openmoat allow`: 492039
 ```
 
 - **Asked every time, `--yes` included:** `allow` (not `--remove` or `--prune`), `trust` (not `--revoke`), `doctor --accept` and `init` over drift, `hooks accept` and `mcp accept` of something new or changed, `mcp unwrap`, `policy trust-key`, `policy upgrade --undo`, `audit checkpoint --new-key`, `uninstall`, `proxy uninstall`, `approvals connect`, `approvals allow` and `gate remove`.
-- **Asked when the change widens the policy** ([the never-widen check](/docs/policy-file/never-widen/)): `edit`, `secret add`, `policy upgrade --accept-widening`, `policy install` and `policy remove`.
+- **Asked when the change widens the policy** ([the never-widen check](/docs/policy-file/never-widen/)): `policy edit`, `secret add`, `policy upgrade --accept-widening`, `policy install` and `policy remove`.
 - **Asked nothing:** commands that only tighten, the hooks themselves, and answering one held call.
 - **A wrong, missing or already-used code** refuses the command (exit 64) and changes nothing. After five wrong codes in 15 minutes the gate waits for the rest of the window.
 

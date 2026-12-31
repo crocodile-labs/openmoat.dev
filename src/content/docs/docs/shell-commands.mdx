@@ -14,7 +14,7 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   cmd={"openmoat policy check 'd=~/.ssh; cat $d/id_rsa'"}
   out={"✕ deny\n   rules : secrets-paths\n   reason: secret material: read /Users/you/.ssh/id_rsa\n   also  : env set d\n   also  : shell \"cat /Users/you/.ssh/id_rsa\""}
   outNote={"A real run with the default policy (your home shown as /Users/you, the project as ~/code/shop). `policy check` runs nothing: it only decides."}
-  change={"Add an `allow` or `deny` rule with `openmoat edit` ([The policy file](/docs/policy-file/)), or approve the last review with `openmoat allow --last`. An allow rule never overrides a deny."}
+  change={"Add an `allow` or `deny` rule with `openmoat policy edit` ([The policy file](/docs/policy-file/)), or approve the last review with `openmoat allow --last`. An allow rule never overrides a deny."}
   limits={"Outside an OS sandbox the hook decides alone: on a hook-only agent an allowed call runs with your permissions."}
   related={[["Hidden commands and PowerShell", "/docs/shell-commands/obfuscation-and-powershell/"], ["Check a command", "/docs/check-a-command/"], ["Secrets and .env files", "/docs/env-files/"], ["Network allowlist", "/docs/allow-a-site/"], ["OS sandboxes", "/docs/sandboxes/"]]}
 />
@@ -81,6 +81,28 @@ These spellings get the same verdict, `deny` by `secrets-paths`:
 
 Every line is from [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#what-the-default-policy-does), which OpenMoat's tests check against the shipped policy on every change.
 
+## What 0.32.0 decides more strictly
+
+From the [0.32.0 release notes](/docs/releases/v0-32-0/). The 0.32.0 default policy names two of them itself: `@every-entry *` in `destructive` and `@alias *` in `opaque-code`.
+
+| Command | Verdict | Rule |
+|---|---|---|
+| `function f { gh auth token; }; f`, `coproc gh auth token` | deny | `secrets-paths` (the command in a `function f { … }` body or after `coproc` is decided as the command it is, as in `f() { … }`; before, it was read as arguments of `function` or `coproc` and deferred) |
+| `alias g='gh auth'` | review | `opaque-code` (a later word may run a command the line does not show; the alias's value is also decided as a command of its own) |
+| `touch token; gh auth tok*`, `gh auth t?ken`, `g? auth token` | deny | `secrets-paths` (an unquoted `*`, `?` or `[` in a command's words is matched against deny and review rules as each word the shell may expand it to, a file the line itself creates included) |
+| `rm -rf *`, `sort *.txt` | as before | allow rules are never matched this way, and a wildcard is not taken to stand for a leading `-` or `@` |
+| `cd confi?; cat .env` | deny | `secrets-paths` (a relative path after a `cd` into a glob is checked as the glob below it) |
+| `cd "$X"; cat id_rsa`, a key, token file or `.env` after `cd -` | review | `secret-names` (a directory OpenMoat cannot know, as `cat $X/id_rsa` already was; other such paths still defer) |
+| `rm -rf ../*` from a project directly in the home, `cd ..; rm -rf *` | deny | `destructive` (removing or moving every entry of the home directory or the root, however the command reaches it; `rm -rf ~/*` was already denied) |
+
+Try one without running it:
+
+```bash
+openmoat policy check 'function f { gh auth token; }; f'   # deny, secrets-paths
+openmoat policy check 'gh auth t?ken'                      # deny, secrets-paths
+openmoat policy check "alias g='gh auth'"                  # review, opaque-code
+```
+
 ## What 0.15.0 changed
 
 From the [0.15.0 release notes](/docs/releases/v0-15-0/). Run `openmoat policy upgrade` for the rule changes ([Upgrade](/docs/upgrade/)).
@@ -135,6 +157,8 @@ git's global options are taken off before matching: `git -C dir push --force` is
 
 `destructive` denies a write to the home directory or `/` itself however the path is spelled (`~/`, `$HOME`, `/Users/me/`), any write to a raw disk, `git push --force` (also `-f`, `+main`, `--force-with-lease`), deleting a remote branch (`git push origin :main`), `git reset --hard`, `git clean -fdx`, `git stash drop` and `clear`, `sudo`, `mkfs`, `dd if=`, `shutdown` and `reboot`. `git branch -D` needs review instead (`destructive-recoverable`), since the reflog still holds the commits. A recursive removal inside the project, such as `rm -rf build`, stays allowed.
 
+Since 0.32.0, removing or moving every entry of the home directory or `/` is denied however the command reaches the folder: `rm -rf ../*` from a project directly in the home and `cd ..; rm -rf *` are denied as `rm -rf ~/*` already was.
+
 ## Pipe-to-shell
 
 `pipe-to-shell` denies the output of `curl` or `wget`, or of any decoder (`base64 -d`, `xxd -r`, `gunzip`, `openssl … -d`, …), piped into a shell or interpreter that runs its stdin as its program (`| sh`, `| bash`, `| python3`, `| python3 -`, `| node -`, `| perl`, `| source /dev/stdin`, `| xargs sh`), and `eval`.
@@ -143,7 +167,7 @@ A consumer that reads the download as data (`| python3 -I -c CODE`, `| node -e C
 
 ## A command OpenMoat cannot read
 
-A part of a command it cannot model (an unknown option, a path after `cd "$X"`) gets rule `unparseable` and is never allowed: the default policy defers it to your agent's prompt, and a deny elsewhere on the line still wins. A line too long or too deeply nested to read in full (over 64 KB, more than 4 levels of nesting) needs review.
+A part of a command it cannot model (an unknown option, a path after `cd "$X"`) gets rule `unparseable` and is never allowed: the default policy defers it to your agent's prompt, and a deny elsewhere on the line still wins. A line too long or too deeply nested to read in full (over 64 KB, more than 4 levels of nesting) needs review. Since 0.32.0, a relative path after such a `cd` (`cd "$X"`, `cd -`) is held for review by `secret-names` when its file name is a key's, a token file's or a `.env`: `cd "$X"; cat id_rsa` needs review, `cd "$X"; cat notes.md` still defers.
 
 Since 0.27.0, a line written to hide what it runs (quotes splitting words, escapes of plain letters, `${!ref}`, `${s:2:3}` cuts, `IFS` changes, `tr` rotations) is held for review by the rule `obfuscated` instead of going to your agent's prompt, and known cuts and substitutions are followed: `s=QZcatZQ; ${s:2:3} ~/.ssh/id_rsa` is denied like `cat ~/.ssh/id_rsa`. PowerShell is read too, in preview. [Hidden commands and PowerShell](/docs/shell-commands/obfuscation-and-powershell/).
 
@@ -155,7 +179,7 @@ Since 0.27.0, a line written to hide what it runs (quotes splitting words, escap
 | `--cwd <dir>`, `--project <dir>`: decide it as if run there | `openmoat policy check "cat .env" --cwd ~/work/app` |
 | `openmoat demo`: verdicts for a list of example agent calls | `openmoat demo` |
 | `openmoat allow --last`: approve the last review for the session | `openmoat allow --last --always` for good |
-| `openmoat edit`: add a rule of your own | see Settings |
+| `openmoat policy edit`: add a rule of your own | see Settings |
 
 ## Settings
 

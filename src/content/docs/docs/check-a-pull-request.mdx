@@ -166,9 +166,9 @@ The check is a GitHub Action, listed on GitHub Marketplace as [OpenMoat merge ch
            with:
              fetch-depth: 0             # the base and head commits and what they share
              persist-credentials: false
-         - uses: crocodile-labs/openmoat@c0c2c14960fa2c6db9b142b0b78a8c3a9fe4760a # v0.31.0
+         - uses: crocodile-labs/openmoat@670585b129ac7471b2f18bcc48e38583e759a21a # v0.32.0
            with:
-             version: 0.31.0            # the same release, without the leading v
+             version: 0.32.0            # the same release, without the leading v
              fail-on: review            # review (default), deny or never
              # policy: ci/openmoat.yaml # read as the pull request's base has it
    ```

@@ -80,7 +80,7 @@ A page or a message uses a word you have not met yet.
 | **MCP gateway**, `mcp-unattributed` | The same proxy passing a call only when the agent's hook decided exactly that call; a call nobody checked is refused. [The MCP gateway](/docs/mcp-servers/gateway/) |
 | **page open**, `browser_open` | A browser MCP call that only opens a page, checked like `WebFetch`; `mcp: { browser_open: net }` keeps it a connection. [Browser page opens](/docs/mcp-servers/browser-pages/) |
 | `encoded-egress` | Denies a URL carrying 80 or more characters of base64 or hex once the session read a secret. [Session taint](/docs/session-taint/) |
-| **session credential**, `proxy-session` | What each request to `openmoat proxy` must carry, issued to one agent session; a request without one gets `407`. [Agent sessions only](/docs/egress-proxy/sessions/) |
+| **session credential**, `proxy-session` | What each request to `openmoat proxy` must carry, issued to one agent session; a request without one gets `407`. From 0.32.0 a Claude Code session's credential stops working when the session ends. [Agent sessions only](/docs/egress-proxy/sessions/) |
 | **TLS termination**, **proxy CA**, `proxy-secret-route` | `openmoat run`'s proxy decrypting HTTPS to a `tls: terminate` secret's host with its own certificate authority, and refusing requests the secret's `allow` rules do not name. [Secrets over HTTPS](/docs/keep-tokens-safe/https-injection/) |
 | **SDK** | `openmoat-sdk` and `@openmoat/sdk`: OpenMoat's decision engine as a library for your own agent. It decides; your code enforces. [The SDK](/docs/sdk/) |
 

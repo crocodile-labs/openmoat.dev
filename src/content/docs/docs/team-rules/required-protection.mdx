@@ -33,7 +33,7 @@ An entry in `agents` (a host id, as `openmoat status --format json` names it) ta
 ## Set it
 
 ```bash
-openmoat edit                # add `require:` to your policy
+openmoat policy edit         # add `require:` to your policy
 openmoat status              # each agent's level and whether it meets it
 openmoat sandbox sync        # put OpenMoat's sandbox settings back for Claude Code, Codex, Cursor
 openmoat run -- gemini       # start an agent OpenMoat writes no sandbox for in an OS sandbox
@@ -55,7 +55,7 @@ The step depends on what is missing:
 |---|---|
 | OpenMoat's sandbox settings for the agent are missing or differ from the policy | `openmoat sandbox sync` |
 | OpenMoat writes no sandbox for the agent | `openmoat run` |
-| No OS sandbox exists on this system | `openmoat edit`, to lower that agent's line |
+| No OS sandbox exists on this system | `openmoat policy edit`, to lower that agent's line |
 
 **`openmoat run` refuses to start** a program it cannot bring to the level: any program when it has no sandbox on this system and `hook-and-os-sandbox` is required, a program that is no agent OpenMoat knows (no hook of OpenMoat's would check its calls, and only `protection` applies to it), and an agent whose hook does not run. Calls inside the run meet `hook-and-os-sandbox`.
 

@@ -15,7 +15,7 @@ Since 0.26.0. 0.25.0, and any older binary, refuses a policy that uses `when:`, 
   when={[["MCP servers", "/docs/solutions/mcp-servers/"], ["Team policy", "/docs/solutions/team-policy/"]]}
   cmd={"openmoat policy lint"}
   outNote={"Rejects `when` on an `allow` or `defer` group, a condition with no test or two, an empty list, an exclusion (`!`) and a name with spaces."}
-  change={"Add `when:` to a deny or review group in your policy with `openmoat edit`."}
+  change={"Add `when:` to a deny or review group in your policy with `openmoat policy edit`."}
   limits={"Only on `deny` and `review`. An OS sandbox cannot read arguments, so there a conditional group's paths and hosts apply as if every condition held. The SDK passes no MCP arguments."}
   related={[["The policy file", "/docs/policy-file/"], ["Patterns", "/docs/policy-file/patterns/"], ["Verdicts", "/docs/policy-file/verdicts/"], ["MCP servers", "/docs/mcp-servers/"]]}
 />

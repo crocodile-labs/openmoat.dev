@@ -22,7 +22,7 @@ OpenMoat never ignores it, because that would drop the team's deny rules. Fix th
 
 ## A repository's allow rules stopped applying after `openmoat trust`
 
-Your policy has `require_signed_repo_policy: true`, so only a signature by a trusted key lets a repository policy allow. `openmoat status` in the project says `not signed by a trusted key: tightening only`. Ask the maintainer to sign `.moat/policy.yaml` with `-n openmoat-repo-policy` (a signature made before 0.9.0 no longer counts), or remove the setting with `openmoat edit`.
+Your policy has `require_signed_repo_policy: true`, so only a signature by a trusted key lets a repository policy allow. `openmoat status` in the project says `not signed by a trusted key: tightening only`. Ask the maintainer to sign `.moat/policy.yaml` with `-n openmoat-repo-policy` (a signature made before 0.9.0 no longer counts), or remove the setting with `openmoat policy edit`.
 
 ## `openmoat policy install` refuses a pack
 
@@ -44,15 +44,15 @@ The agent did not run OpenMoat's hook for it (`openmoat status` says whether eac
 
 ## Sandboxed commands get `407 Proxy Authentication Required`
 
-From 0.12.0 `openmoat proxy` serves agent sessions only. Run `openmoat init` once so Claude Code gets its `SessionStart` hook, then start a new Claude Code session; until then its sandboxed commands get `407`. A Codex started with `HTTP_PROXY` pointing at `openmoat proxy` sends no credential: run it under `openmoat run -- codex`, or set `sandbox.proxy_serve_without_credential: true` (which `openmoat policy lint`, `doctor` and `status` warn about). See [The proxy serves agent sessions only](/docs/egress-proxy/sessions/).
+From 0.12.0 `openmoat proxy` serves agent sessions only. Run `openmoat init` once so Claude Code gets its `SessionStart` hook, then start a new Claude Code session; until then its sandboxed commands get `407`. A Codex started with `HTTP_PROXY` pointing at `openmoat proxy` sends no credential: run it under `openmoat run -- codex`, or set `sandbox.proxy_serve_without_credential: true` (which `openmoat policy lint`, `doctor` and `status` warn about). From 0.32.0 a process a Claude Code session left running gets `407` too once the session ends: its credential ended with the session, and a resume issues a new one. See [The proxy serves agent sessions only](/docs/egress-proxy/sessions/).
 
 ## A request to a brokered secret's host gets `403`
 
-The secret has `allow` rules and the request is not one they name; `openmoat show` lists it under `proxy-secret-route` with its method. Widen the rules with `openmoat edit` if the request is one you mean. A `502` under `proxy-tls` means the client could not complete the terminated tunnel: it ignores `SSL_CERT_FILE` and `NODE_EXTRA_CA_CERTS` (Go programs such as `gh` on macOS), pins certificates or speaks only HTTP/2. See [Secrets over HTTPS](/docs/keep-tokens-safe/https-injection/).
+The secret has `allow` rules and the request is not one they name; `openmoat show` lists it under `proxy-secret-route` with its method. Widen the rules with `openmoat policy edit` if the request is one you mean. A `502` under `proxy-tls` means the client could not complete the terminated tunnel: it ignores `SSL_CERT_FILE` and `NODE_EXTRA_CA_CERTS` (Go programs such as `gh` on macOS), pins certificates or speaks only HTTP/2. See [Secrets over HTTPS](/docs/keep-tokens-safe/https-injection/).
 
 ## A connection to a port other than 443 or 80 is refused
 
-Through `openmoat proxy` and `openmoat run`, a host allowed without a port is reached on ports 443 and 80 only, and any other port is refused (`proxy-port`). Add a rule that names the port with `openmoat edit`, and keep the bare host in it too, because the hook decides by host alone and a `host:port` pattern matches nothing there:
+Through `openmoat proxy` and `openmoat run`, a host allowed without a port is reached on ports 443 and 80 only, and any other port is refused (`proxy-port`). Add a rule that names the port with `openmoat policy edit`, and keep the bare host in it too, because the hook decides by host alone and a `host:port` pattern matches nothing there:
 
 ```yaml
 allow:
