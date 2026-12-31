@@ -1,6 +1,6 @@
 ---
 title: "Protection score and strict mode"
-description: "openmoat doctor and openmoat run show one 0 to 100 score for how much of the OS boundary is in force, name each missing part and what brings it; sandbox.strict: true refuses any run below 100."
+description: "openmoat doctor and openmoat run show one 0 to 100 score for how much of the OS boundary is in force, name each missing part and what brings it; sandbox.strict: true refuses any run below 100 and, from 0.32.0, denies the calls of an agent whose hook fails open outside openmoat run."
 sidebar:
   label: "Protection score and strict mode"
 ---
@@ -16,7 +16,7 @@ Since 0.26.0.
   cmd={"openmoat doctor"}
   out={"protection  isolated    95/100; missing: landlock_udp (not on this system: needs Landlock ABI 10, Linux 7.2; …)\nprotection  lightweight 80/100; missing: landlock_udp (…); isolated_view (…)\nprotection  hook-only   0/100: no kernel feature is in force; …"}
   outNote={"On Linux 7.1 with bubblewrap, as SANDBOX.md in the openmoat repository shows it."}
-  change={"`sandbox.strict: true` in your own policy (`openmoat edit`) makes `openmoat run` start only with the whole score. A repository policy or a pack cannot set it."}
+  change={"`sandbox.strict: true` in your own policy (`openmoat policy edit`) makes `openmoat run` start only with the whole score, and from 0.32.0 denies every call of an agent whose hook fails open outside `openmoat run`. A repository policy or a pack cannot set it."}
   limits={"A score compares runs on one system, not systems. On Linux strict mode needs the Isolated tier on Linux 7.2 or later; on other kernels it refuses every run."}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["The boundary record", "/docs/sandboxes/boundary-record/"], ["Linux tiers and Landlock", "/docs/sandboxes/linux-tiers/"], ["Required protection", "/docs/team-rules/required-protection/"], ["openmoat run on Windows", "/docs/sandboxes/windows/"]]}
   demo="print-boundary"
@@ -64,6 +64,15 @@ sandbox:
 - **After the start**, a feature the launch did not confirm stops the agent and its processes, with a `deny` boundary row.
 
 On Linux that means the Isolated tier on Landlock ABI 10 (Linux 7.2) or later. On a kernel or system without it, strict mode refuses every run, which is what it is for. Windows runs are always refused under it, since nothing holds name lookups there yet (`windows_dns`, ADR-135); since 0.31.0 the refusal says so and names the ways out.
+
+### Agents whose hook fails open (from 0.32.0)
+
+An agent "fails open" when it runs a call unchecked if OpenMoat's hook crashes or cannot start. With `sandbox.strict: true`, `openmoat guard` denies every call of such an agent outside `openmoat run`, with rule `hook-fails-open`:
+
+- **The Cline CLI and the Continue CLI**, always.
+- **Claude Code**, unless every copy found is 2.1.295 or later and OpenMoat's entry carries `onFailure: "block"` (which `openmoat init` writes). A version that cannot be read is a refusal.
+
+Inside `openmoat run` the OS sandbox holds the boundary when the hook does not, so those calls are decided as usual. `openmoat doctor` names each such agent with its fix (update the agent and run `openmoat init`, start it with `openmoat run`, or turn `sandbox.strict` off), and `openmoat doctor --verbose` lists every agent's hook-failure state. Which agents fail open: [If the hook fails](/docs/agents/protection/#if-the-hook-fails). Without strict mode nothing changes.
 
 A repository policy or a pack cannot set or clear it. [`require.run: full-boundary`](/docs/team-rules/required-protection/#require-openmoat-runs-full-boundary) stays the lighter requirement: a sandbox and a network of the agent's own, whatever the kernel's newer steps. Turning `sandbox.strict` off counts as a widening in [`openmoat policy diff --widen`](/docs/policy-file/never-widen/).
 

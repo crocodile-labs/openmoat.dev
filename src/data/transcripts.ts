@@ -140,7 +140,7 @@ export const transcripts: Record<string, Transcript> = {
   doctor: {
     title: 'openmoat · doctor',
     lines: [
-      { k: 'info', t: 'the policy was edited outside openmoat edit' },
+      { k: 'info', t: 'the policy was edited outside openmoat policy edit' },
       { k: 'cmd', t: 'openmoat doctor' },
       { k: 'deny', t: 'Lock  ~/.moat/policy.yaml was modified', tag: 'needs you' },
       { k: 'review', t: 'Codex  installed but not trusted in Codex', tag: 'run /hooks' },

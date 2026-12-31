@@ -45,7 +45,7 @@ scripts/vm/build-image.sh ~/openmoat-vm            # builds the kernel and root 
 scripts/vm/boot-test.sh ~/openmoat-vm              # boots it once and prints PASS or FAIL
 ```
 
-Then paste the printed `sandbox.vm` block into your policy (`openmoat edit`), sign the binary you run with the Virtualization entitlement, and start the agent:
+Then paste the printed `sandbox.vm` block into your policy (`openmoat policy edit`), sign the binary you run with the Virtualization entitlement, and start the agent:
 
 ```bash
 codesign --force --sign - --entitlements crates/openmoat-cli/macos/openmoat.entitlements "$(command -v openmoat)"

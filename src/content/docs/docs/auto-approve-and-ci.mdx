@@ -96,16 +96,24 @@ openmoat doctor            # warns while your policy still says unattended: defe
 ```
 
 The upgrade only narrows, so it needs no `--accept-widening`. To keep the earlier
-behaviour, set `unattended: defer` with `openmoat edit`; `openmoat doctor` then warns.
+behaviour, set `unattended: defer` with `openmoat policy edit`; `openmoat doctor` then warns.
 
-- **Which modes count:** only modes the agent's hook is told about. From 0.31.0 that is
-  Claude Code's `bypassPermissions` and `auto` (and `acceptEdits` for file edits and `mkdir`,
+- **Which modes count:** only modes the agent's hook is told about. From 0.32.0 that is
+  Claude Code's `bypassPermissions` (and `acceptEdits` for file edits and `mkdir`,
   `touch`, `rm`, `rmdir`, `mv`, `cp`, `sed`), Codex's approval policy `never` (its payload says
   `bypassPermissions`), Qwen Code's `yolo`, `auto` and `auto_edit` (for a file edit), GitHub
   Copilot CLI with `COPILOT_ALLOW_ALL` set, goose with `GOOSE_MODE=auto`, pi without a screen
   (print and JSON mode), Hermes Agent with `HERMES_YOLO_MODE` set, and Antigravity CLI with
   its always-proceed setting.
-- **What you see:** where the agent can still ask (Claude Code's `auto` and `acceptEdits`,
+- **Claude Code's `auto` mode is not held, from 0.32.0.** In `auto`, Claude Code runs its
+  own checker on every call and still puts OpenMoat's reviews to you, so a call no rule
+  names (`sleep 10`, a variable) is left to Claude Code, as in `default`. 0.31.0 counted
+  `auto` as asking no one, which only turned harmless calls into prompts. The policy is
+  unchanged, so `openmoat policy diff --widen` reports nothing. If you set
+  `unattended: defer` after 0.31.0 only to stop those prompts, set it back to `review` with
+  `openmoat policy edit`: that narrows the policy, so it needs no `--accept-widening`, and
+  `openmoat doctor` stops warning.
+- **What you see:** where the agent can still ask (Claude Code's `acceptEdits`,
   Qwen Code's modes), the review is the agent's own prompt, so it holds only while someone
   answers it. Where it cannot, the call is denied with how to approve it:
   `openmoat allow --last`, or your [phone](/docs/remote-approvals/).

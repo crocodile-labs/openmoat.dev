@@ -15,7 +15,7 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   cmd={"openmoat policy check \"cat .env\""}
   out={"✕ deny\n   rules : secrets-paths\n   reason: secret material: read /Users/you/code/shop/.env\n   also  : shell \"cat .env\""}
   outNote={"A real run with the default policy (your home shown as /Users/you, the project as ~/code/shop). `policy check` runs nothing: it only decides."}
-  change={"Deny a variable or a file with another name yourself, with `openmoat edit`: an `env.read` or `fs.read` pattern in a `deny` rule."}
+  change={"Deny a variable or a file with another name yourself, with `openmoat policy edit`: an `env.read` or `fs.read` pattern in a `deny` rule."}
   limits={"Only the names OpenMoat knows count as secrets: a password in `SENTRY_URL` is read unless you deny it. A variable you export before starting the agent still reaches the programs it runs."}
   related={[["Agent logins", "/docs/env-files/agent-credentials/"], ["Card numbers", "/docs/env-files/card-numbers/"], ["Decoy keys", "/docs/env-files/decoy-keys/"], ["Scrubbed environment", "/docs/sandboxes/scrubbed-environment/"], ["Token broker", "/docs/keep-tokens-safe/"], ["Shell commands", "/docs/shell-commands/"]]}
 />
@@ -78,13 +78,13 @@ Inline code run with `python -c`, `node -e`, `ruby -e`, `perl -e`, `php -r` and 
 | `openmoat policy check "<command>"`: is it denied? | `openmoat policy check 'echo $SENTRY_URL'` |
 | `openmoat policy check "<path>" --kind fs-read`: a file tool's read | `openmoat policy check "~/.aws/credentials" --kind fs-read` |
 | `openmoat secret add`: give the agent a token it cannot read | `openmoat secret add gh` ([Token broker](/docs/keep-tokens-safe/)) |
-| `openmoat edit`: deny a file or variable of your own | see below |
+| `openmoat policy edit`: deny a file or variable of your own | see below |
 
 ## Settings
 
 ### Protect a variable with another name
 
-Some variables hold a password although their names do not say so, such as `SENTRY_URL` or `AMQP_URL`. Deny them yourself with `openmoat edit`:
+Some variables hold a password although their names do not say so, such as `SENTRY_URL` or `AMQP_URL`. Deny them yourself with `openmoat policy edit`:
 
 ```yaml
 deny:

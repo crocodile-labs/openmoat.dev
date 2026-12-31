@@ -14,7 +14,7 @@ import FeatureTop from '../../../components/FeatureTop.astro';
   cmd={"openmoat policy check \"$PWD/.github/workflows/ci.yml\" --kind fs-write"}
   out={"? review\n   rules : runs-later\n   reason: CI, commit hooks, the editor or the agent host run this later, outside any sandbox: write /Users/you/code/shop/.github/workflows/ci.yml"}
   outNote={"A real run with the default policy (your home shown as /Users/you, the project as ~/code/shop). `policy check` runs nothing: it only decides."}
-  change={"These are rule groups of your policy: narrow one with `openmoat edit`, or allow one call with `openmoat allow --last`."}
+  change={"These are rule groups of your policy: narrow one with `openmoat policy edit`, or allow one call with `openmoat allow --last`."}
   limits={"Only the agent's own writes: a script the agent runs in its sandbox may still write these files."}
   related={[["Merge check", "/docs/check-a-pull-request/"], ["Session taint", "/docs/session-taint/"], ["Self-protection", "/docs/self-protection/"]]}
 />
@@ -65,7 +65,7 @@ Other container runs still defer to your agent's prompt. A key folder mounted in
 
 ## Settings
 
-These are rule groups of your policy: narrow one with `openmoat edit`, or allow one call with `openmoat allow --last`. Run `openmoat policy upgrade` to take the 0.17.0 paths into a policy from an earlier release.
+These are rule groups of your policy: narrow one with `openmoat policy edit`, or allow one call with `openmoat allow --last`. Run `openmoat policy upgrade` to take the 0.17.0 paths into a policy from an earlier release.
 
 ## Limits
 

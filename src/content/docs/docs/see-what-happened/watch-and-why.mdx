@@ -61,7 +61,7 @@ Your policy now decides each part of the call as
   deny    read ~/.ssh/id_ed25519  (secrets-paths)
 
 How to change it
-  · `secrets-paths` is a deny rule of your policy (~/.moat/policy.yaml:17); only you can change it, with `openmoat edit`. An allow rule never overrides a deny
+  · `secrets-paths` is a deny rule of your policy (~/.moat/policy.yaml:17); only you can change it, with `openmoat policy edit`. An allow rule never overrides a deny
 
 More: https://openmoat.dev/r/secrets-paths
 ```
@@ -71,7 +71,7 @@ More: https://openmoat.dev/r/secrets-paths
 | Rules that decided it | each rule's title, `why`, the recorded reason, and where it is: your policy and line, your `openmoat allow` rules, the repository's `.moat/policy.yaml`, a policy pack, the policy's `defaults:` (no rule matched), or a built-in check |
 | Your policy now decides | the call decided again, part by part, with the policy as it is now; if you changed the policy since, what would happen now |
 | Context | what else shaped it: session taint, code the session wrote, text from another MCP server, a changed MCP server, OpenMoat's own files changed |
-| How to change it | `openmoat edit` for a deny of your policy, `openmoat allow --last` (or `--always`) for the newest review, the repository's owners for its rules |
+| How to change it | `openmoat policy edit` for a deny of your policy, `openmoat allow --last` (or `--always`) for the newest review, the repository's owners for its rules |
 
 `--format json` prints the same as one document (`rules`, `decided_now`, `context`, `change`, `page`).
 

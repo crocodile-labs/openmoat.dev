@@ -72,7 +72,7 @@ This is the honest part. With prompts off, everything the policy has no rule for
 
 A force push is denied, but an ordinary push is not. If an injected instruction asks for a plain push of bad code, auto-approve mode lets it through. Network rules still limit where data can go, because agents may connect only to hosts the policy allows. But an allowed host, like `api.github.com` or a package registry, can still receive data from an allowed command.
 
-If you want any of these stopped too, add a rule with `openmoat edit`. It checks the change and shows the diff before it applies.
+If you want any of these stopped too, add a rule with `openmoat policy edit`. It checks the change and shows the diff before it applies.
 
 ## The commands inside the commands
 

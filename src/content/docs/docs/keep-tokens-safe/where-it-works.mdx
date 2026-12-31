@@ -16,6 +16,6 @@ A `plain_http: true` secret goes only to port 80 of its host, or to the port its
 
 `openmoat run` removes the environment variables brokered secrets are read from before it starts the agent, so neither the agent nor its commands hold the real value.
 
-`openmoat secret list` shows each brokered secret's host, header and source (never the value), and whether a deny rule covers that source. A `keychain` source, set with `openmoat edit` ([POLICY.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#21-brokered-secrets-secrets)), works through `openmoat proxy` only, on macOS and Linux.
+`openmoat secret list` shows each brokered secret's host, header and source (never the value), and whether a deny rule covers that source. A `keychain` source, set with `openmoat policy edit` ([POLICY.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/POLICY.md#21-brokered-secrets-secrets)), works through `openmoat proxy` only, on macOS and Linux.
 
 The `secrets:` entry and its keys: [Token broker settings](/docs/keep-tokens-safe/#settings).

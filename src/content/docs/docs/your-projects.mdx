@@ -80,7 +80,7 @@ openmoat policy check "/Users/you/work/app/deploy/prod/app.yaml" --kind fs-write
 | A host (a docs site, an API) | `openmoat allow --site docs.rs` | every project, every agent | until removed |
 | The call that was just held for review | `openmoat allow --last` | that agent session; a command only in the project it was held in | 24 h |
 | That command for good | `openmoat allow --last --always` | every project, every agent | until removed |
-| A read-only folder, a pattern, a port | `openmoat edit` | every project, every agent | until you change it |
+| A read-only folder, a pattern, a port | `openmoat policy edit` | every project, every agent | until you change it |
 
 `--dir` and `--site` write a rule into your policy, and your policy applies everywhere: there is no `--dir` or `--site` for one project. For an allow in one repository only, put it in that repository's `.moat/policy.yaml` (below). `openmoat allowed` lists everything you allowed, with the command that takes each back. What each one opens: [Every allow and what it opens](/docs/allow-reference/). Folders outside the project: [Work across several repos](/docs/work-across-repos/).
 
@@ -157,7 +157,7 @@ openmoat trust --revoke    # ✔ revoked: the repository policy of /Users/you/wo
 
 Your own policy has no switch that limits a rule to one project: `${project}` names whichever project the call runs in, and the reserved `scope:` key has no effect yet. Two ways work:
 
-- **Name the project's paths.** `fs.read` and `fs.write` patterns are absolute paths, so a rule on a path holds for that project only. Add it with `openmoat edit`:
+- **Name the project's paths.** `fs.read` and `fs.write` patterns are absolute paths, so a rule on a path holds for that project only. Add it with `openmoat policy edit`:
 
   ```yaml
   deny:

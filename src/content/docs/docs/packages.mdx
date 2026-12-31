@@ -51,7 +51,7 @@ A malicious package version is usually found and taken down within days. Inside 
 
 - A cut-off you set yourself is kept: the variable already set, a `before=` line in the project's `.npmrc`, or `exclude-newer` in `pyproject.toml` or `uv.toml`.
 - A project with a `uv.lock` is left alone, so uv does not resolve the lockfile again every day.
-- To change the days, set `sandbox.package_min_release_age_days` with `openmoat edit`; `0` turns it off. To install this week's release once, start `openmoat run` with your own cut-off in the variable.
+- To change the days, set `sandbox.package_min_release_age_days` with `openmoat policy edit`; `0` turns it off. To install this week's release once, start `openmoat run` with your own cut-off in the variable.
 - It covers npm and uv only, not pip, pnpm, Yarn or Bun, and only inside `openmoat run`. It delays a malicious version; it does not detect one.
 
 ## Lockfiles checked before an install

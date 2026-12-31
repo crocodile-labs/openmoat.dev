@@ -18,7 +18,7 @@ Each feature page has the same four parts: **what it does**, **why it matters**,
 Words used below:
 
 - **Preview**: it works and is documented, but has had less real-world use; its page says what has been tried.
-- **New in 0.31.0**: in the latest release, 0.31.0 ([what it brings](/docs/releases/v0-31-0/)).
+- **New in 0.32.0**: in the latest release, 0.32.0 ([what it brings](/docs/releases/v0-32-0/)).
 
 Every command runs in your own terminal. Agents are denied the commands that change OpenMoat ([Self-protection](/docs/self-protection/)).
 
@@ -29,7 +29,7 @@ OpenMoat checks each tool call an agent is about to make, before it runs: allow,
 | Feature | What it does | Try it |
 |---|---|---|
 | [Policy engine](/docs/how-it-decides/) | Decides each call the agent's hook reports, from what the call really does. Fails closed. | `openmoat demo` |
-| [Shell commands](/docs/shell-commands/) | Reads a command line as the shell would, including pipes, variables and commands hidden in other commands. | `openmoat policy check 'd=~/.ssh; cat $d/id_rsa'` |
+| [Shell commands](/docs/shell-commands/) | Reads a command line as the shell would, including pipes, variables and commands hidden in other commands; new in 0.32.0, `function` and `coproc` bodies and globs in a command's words. | `openmoat policy check 'd=~/.ssh; cat $d/id_rsa'` |
 | [Hidden commands and PowerShell](/docs/shell-commands/obfuscation-and-powershell/) | Holds a line written to hide what it runs; reads PowerShell (preview). | `openmoat policy check "echo Y2F0IC5lbnY= \| base64 -d \| sh"` |
 | [Check a command](/docs/check-a-command/) | Shows the verdict, rule and reason for any action, without running it. | `openmoat policy check "cat ~/.ssh/id_rsa"` |
 | [Block messages and why](/docs/blocked/) | Every block says what was stopped and why; `why` explains any decision. | `openmoat why --last` |
@@ -37,7 +37,7 @@ OpenMoat checks each tool call an agent is about to make, before it runs: allow,
 | [Self-protection and lock](/docs/self-protection/) | Pins the policy and hook files; an agent cannot change them or approve itself. | `openmoat policy check "openmoat allow --last"` |
 | [A code before loosening](/docs/self-protection/loosening-gate/) | Asks for a code from your authenticator app before anything is loosened. | `openmoat gate setup` |
 | [Approve from your phone](/docs/remote-approvals/) | Sends a held call to Telegram; your approval lets that exact call run once. | `openmoat approvals connect telegram` |
-| [Change the rules](/docs/change-the-rules/) | Edit, lint and upgrade your policy; every change is checked and shown first. | `openmoat edit` |
+| [Change the rules](/docs/change-the-rules/) | Edit, lint and upgrade your policy; every change is checked and shown first. New in 0.32.0: `openmoat edit` is now `openmoat policy edit`, and `doctor --accept` shows a hand edit as a diff first. | `openmoat policy edit` |
 
 ## 2. Confine
 
@@ -48,18 +48,18 @@ Code an allowed call runs is held by the operating system, not only by the hook.
 | [OS sandboxes](/docs/sandboxes/) | Writes the agents' own sandbox settings from your policy. | `openmoat sandbox show` |
 | [openmoat run](/docs/sandboxes/openmoat-run/) | Starts any agent, and everything it runs, in one OS sandbox with the network through OpenMoat's proxy. | `openmoat run -- claude` |
 | [Confine agents by default](/docs/sandboxes/confine/) | Typing an agent's name starts it under `openmoat run`. | `openmoat confine gemini-cli` |
-| [Protection score and strict mode](/docs/sandboxes/protection-score/) | A score out of 100 for the boundary a run gets; strict mode refuses less. | `openmoat run --print-boundary -- claude` |
+| [Protection score and strict mode](/docs/sandboxes/protection-score/) | A score out of 100 for the boundary a run gets; strict mode refuses less, and new in 0.32.0 denies the calls of an agent whose hook fails open. | `openmoat run --print-boundary -- claude` |
 | [Scrubbed environment](/docs/sandboxes/scrubbed-environment/) | Passes only an allowlist of your environment variables to the agent. | `openmoat run --scrub-env -- claude` |
 | [Linux tiers](/docs/sandboxes/linux-tiers/) | The Isolated tier: the agent sees only the project and the paths you name. | `openmoat run --isolate -- codex` |
 | [Snapshots and restore](/docs/snapshots/) | Snapshots the project's files and puts them back after an agent's damage. | `openmoat snapshot` · `openmoat restore` |
 | [Windows (preview)](/docs/sandboxes/windows/) | `openmoat run` on native Windows; the agent as its own account. | `openmoat agent-account setup` |
-| [macOS VM guest (preview, new in 0.31.0)](/docs/sandboxes/macos-vm/) | The agent in a Linux virtual machine on your Mac. | `openmoat run --isolate -- <agent>` |
+| [macOS VM guest (preview, from 0.31.0)](/docs/sandboxes/macos-vm/) | The agent in a Linux virtual machine on your Mac. | `openmoat run --isolate -- <agent>` |
 
 ## 3. Network and secrets
 
 | Feature | What it does | Try it |
 |---|---|---|
-| [Egress proxy](/docs/egress-proxy/) | Network from the sandbox reaches only the hosts your policy lists. | `openmoat proxy` |
+| [Egress proxy](/docs/egress-proxy/) | Network from the sandbox reaches only the hosts your policy lists; new in 0.32.0, a Claude Code session's credential ends with the session. | `openmoat proxy` |
 | [Network allowlist](/docs/allow-a-site/) | Allows a host, for good or for a time. | `openmoat allow --site api.example.com --for 2h` |
 | [Token broker](/docs/keep-tokens-safe/) | The agent holds a placeholder; the proxy adds your real token for one host. | `openmoat secret add gh` |
 | [HTTPS injection](/docs/keep-tokens-safe/https-injection/) | Puts the token only into the HTTPS requests your rules name; from 0.31.0, at your choice, also for Claude Code sessions under the standalone proxy. | `openmoat proxy ca init` |
@@ -122,7 +122,7 @@ Rules that look at what the session did before the call.
 | [Other hooks the agents run](/docs/other-hooks/) | Lists the other hooks, plugins and git programs agents load; from 0.31.0 one you have not accepted holds that agent's calls. | `openmoat hooks accept` |
 | [Is my agent still protected?](/docs/hook-liveness/) | Warns when an agent ran sessions and no call reached OpenMoat. | `openmoat status` |
 | [Merge check and GitHub Action](/docs/check-a-pull-request/) | Flags a pull request's CI and hook edits, look-alike packages, lockfiles and keys. | `openmoat policy check-diff --base main` |
-| [Auto-approve and CI](/docs/auto-approve-and-ci/) | Holds calls in modes where the agent asks no one (the default since 0.31.0). | `openmoat policy upgrade` |
+| [Auto-approve and CI](/docs/auto-approve-and-ci/) | Holds calls in modes where the agent asks no one (the default since 0.31.0; Claude Code's `auto` is not held from 0.32.0). | `openmoat policy upgrade` |
 
 ## 9. Build on it
 

@@ -2,7 +2,7 @@
 // Get started: a guided setup in four steps, a sticky stepper on the left and one card
 // per step. Facts and output come from the openmoat repository:
 //   install lines: docs/INSTALL.md "Install" (and README.md "Install")
-//   the `openmoat init` output: docs/INSTALL.md "Set up with openmoat init" (0.31.0)
+//   the `openmoat init` output: docs/INSTALL.md "Set up with openmoat init" (0.32.0)
 //   the policy check verdict: a real run with the default policy (src/data/landing.ts)
 //   the doctor rows: crates/openmoat-cli/src/commands/doctor.rs (policy, lock, audit log
 //     lines) and its last line when nothing needs you, "All good." (doctor/human.rs)
@@ -14,7 +14,7 @@ import { situations } from '../data/situations';
 
 const ways = [
   { id: 'macos', label: 'macOS', cmd: 'brew install crocodile-labs/tap/openmoat', note: 'Homebrew. On macOS 12 and earlier, use the Linux script.' },
-  { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh", note: 'Checks the SHA-256 and asks before it changes your PATH. Works on macOS too.' },
+  { id: 'linux', label: 'Linux', cmd: "curl --proto '=https' --tlsv1.2 -LsSf https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.sh | sh", note: 'Checks the SHA-256, and the build attestation when gh is signed in, and asks before it changes your PATH. Works on macOS too.' },
   { id: 'windows', label: 'Windows', cmd: 'irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex', note: 'In PowerShell. For the full OS sandbox, use WSL2.' },
   { id: 'cargo', label: 'Rust', cmd: 'cargo install openmoat --locked', note: 'From crates.io, built from source.' },
 ];
@@ -90,7 +90,7 @@ const daily = [
             <button type="button" class="copy" data-copy="openmoat init" aria-label="Copy openmoat init"><span class="copy-text">Copy</span></button>
           </div>
           <figure class="term init" aria-label="openmoat init output, from docs/INSTALL.md" data-play data-seq="fade" style="--seq-step: 170ms">
-            <div class="hi">OpenMoat 0.31.0 · protecting the agents on this machine</div>
+            <div class="hi">OpenMoat 0.32.0 · protecting the agents on this machine</div>
             <div class="dim pre">  Each file is backed up first · d shows the full diff · openmoat uninstall undoes it</div>
             <div class="pre gap">  Claude Code  ~/.claude    adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
             <div class="pre">  Codex        ~/.codex     adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>

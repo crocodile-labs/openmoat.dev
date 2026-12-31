@@ -17,7 +17,7 @@ You want to read or write a rule. To change one safely, see [Change the rules](/
 
 | File | What it is | Who writes it |
 |---|---|---|
-| `~/.moat/policy.yaml` (`$MOAT_HOME/policy.yaml`) | Your policy, for every agent and project | `openmoat init` writes the default; you change it with `openmoat edit` |
+| `~/.moat/policy.yaml` (`$MOAT_HOME/policy.yaml`) | Your policy, for every agent and project | `openmoat init` writes the default; you change it with `openmoat policy edit` |
 | `~/.moat/policy.d/approved.yaml` | The rules `openmoat allow --always`, `--site` and `--dir` added | `openmoat allow`; `openmoat allow --remove <id>` takes one out |
 | `~/.moat/policy.d/packs/` | Signed policy packs you installed | `openmoat policy install` |
 | `<project>/.moat/policy.yaml` | A repository's rules, committed with the code | the repository's maintainers ([Team rules](/docs/team-rules/)) |
@@ -96,7 +96,7 @@ openmoat policy migrate --file ./policy.yaml
 
 ## Check it in your editor
 
-OpenMoat publishes a JSON Schema for policy files. With the YAML extension in VS Code (or any editor that uses the YAML language server), it completes keys and marks a misspelt one as you type. Add this first line with `openmoat edit` (the installed policy is pinned, so a line written into the file any other way counts as a change OpenMoat did not make):
+OpenMoat publishes a JSON Schema for policy files. With the YAML extension in VS Code (or any editor that uses the YAML language server), it completes keys and marks a misspelt one as you type. Add this first line with `openmoat policy edit` (the installed policy is pinned, so a line written into the file any other way counts as a change OpenMoat did not make):
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/crocodile-labs/openmoat/main/crates/openmoat-core/policies/policy-v1.schema.json
