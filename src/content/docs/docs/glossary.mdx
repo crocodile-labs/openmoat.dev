@@ -29,7 +29,7 @@ A page or a message uses a word you have not met yet.
 | Term | Means |
 |---|---|
 | **policy** | `~/.moat/policy.yaml`: your rules, for every agent and project. [The policy file](/docs/policy-file/) |
-| **rule**, **rule id** | A named group of patterns in `deny`, `allow`, `review` or `defer` (`secrets-paths`); the id is shown in every message and in the audit log. [The four verdicts](/docs/policy-file/verdicts/) |
+| **rule**, **rule id** | A named group of patterns in `deny`, `allow`, `review` or `defer` (`secrets-paths`); the id is shown in every message and in the audit log. From 0.33.0 each of OpenMoat's rules also has a severity (`info`, `low`, `medium`, `high` or `critical`) and a category (such as `credentials` or `exfiltration`), published in [spec/facts/rules.json](https://github.com/crocodile-labs/openmoat/blob/main/spec/facts/rules.json), so findings rank the same in the consoles and the CLI; a rule of your own is `medium` for a deny, `low` for a review. [The four verdicts](/docs/policy-file/verdicts/) |
 | **defaults**, `default`, `default.net`, `default.fetch` | What decides when no rule matches; the rule shown is then `default`, or `default.net` for a host and `default.fetch` for a fetch. [The four verdicts](/docs/policy-file/verdicts/) |
 | **project**, `${project}` | The git repository the agent runs in, or the folder itself when there is none; never your home folder. [The project folder](/docs/the-project/) |
 | `project-fs`, `dev-shell` | The default rules that allow reading and editing the project, and builds, tests and everyday git. [Use it in your projects](/docs/your-projects/) |

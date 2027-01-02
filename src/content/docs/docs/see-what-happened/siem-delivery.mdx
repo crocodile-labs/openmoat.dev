@@ -20,7 +20,7 @@ You want every OpenMoat decision on a machine in your SIEM or log collector as i
 
 - **The audit log is the queue.** Each sink keeps its place in the log (`~/.moat/delivery/<sink>.json`); nothing is copied anywhere else on disk.
 - **The hook never waits for it.** After `openmoat guard` has answered the agent, it starts a delivery run in the background if none is going and a sink is due. That run sends the events after each sink's place, in batches.
-- **A sink that is down is tried again later**, waiting 5 seconds, doubling to 15 minutes. One that answers with an error retrying cannot fix (`401`, `404`, …) is paused until you run `openmoat audit deliver flush`.
+- **A sink that is down is tried again later**, waiting 5 seconds, doubling to 15 minutes. One that answers with an error retrying cannot fix (`401`, `404`, …) is paused for an hour, then tried once more by itself, and once an hour while it still refuses (from 0.33.0; before, it stayed paused until `openmoat audit deliver flush`). Its place in the log does not move, so nothing is lost; `openmoat audit deliver status` shows `paused: HTTP 401 · tries again at <time>`.
 - **A sink more than `max_backlog` events behind skips the oldest.** The skip is recorded in the audit log (rule `audit-delivery-overflow`) and sent to the sink as a gap with its next request; the skipped events stay in the local log.
 
 ## Set it up
@@ -122,10 +122,51 @@ Refuse a timestamp far from your own clock to refuse a replayed body.
 
 All three take `--format json`. A failed test, a stopped flush and a configuration that is not honoured exit 64.
 
+## OpenMoat Cloud (from 0.33.0)
+
+OpenMoat Cloud is your organisation's console for the machines that use OpenMoat. A machine joins it with one command and sends it **metadata only** unless you turn more on: which agent made a call, the kind of tool, the verdict, the rule ids, the time, and keyed hashes of the session and of the action. A keyed hash is an HMAC-SHA-256 under your organisation's key, so Cloud can count equal commands without reading them. It is a delivery sink like the ones above, written for you.
+
+**From the onboarding page.** After you create a workspace, Cloud's onboarding page shows the command to run, with a pairing code made for you:
+
+```console
+$ openmoat cloud enrol acme-labs --pair 7KQM-4TXD
+Your code   KQ7M-WDJB
+Approve only if your onboarding page shows the same code and this computer, maya-mbp.
+
+⠋ Waiting for approval on your onboarding page… 9:41
+  ctrl+c cancel
+
+  Analytics
+    sessions, tokens per model, check time, answers to held calls; never text
+
+Share analytics? [y/N]
+
+✓ maya-mbp is connected to Acme Labs
+  Sending decision metadata now. Never your code, prompts or file contents.
+  Stop any time with openmoat cloud leave.
+```
+
+Approve on the page only when its code and computer name are the ones in your terminal, and deny anything else. The one question is whether to share analytics too; Enter is no. The command accepts only the Cloud sink it wrote and starts sending at once; any other pending change stays for `openmoat doctor --accept`. The code works once, for ten minutes.
+
+**In a browser**, for a second machine or a server you reach over SSH:
+
+```bash
+openmoat cloud enrol acme-labs     # sign in in the browser, confirm what Cloud receives
+openmoat doctor --accept           # starts sending
+openmoat cloud status --check      # what is shared, and whether Cloud still accepts the token
+openmoat cloud leave               # revoke the token, remove the sink, the token and the key
+```
+
+The machine token and the organisation key are kept in `~/.moat/delivery/`, readable by you only; agents can read neither, and the default policy denies agents `openmoat cloud enrol` and `cloud leave`. Both commands refuse to run without a terminal or from an agent. A self-hosted or dedicated Cloud's console shows the command with `--api <its API>`; `OPENMOAT_CLOUD_API` sets the same. With `inventory: true`, which `cloud enrol` writes, the sink also sends which agents are installed and how each is protected, with config files by name, never a path or a file's content.
+
+**Who holds the organisation key.** For Personal and Teams, Cloud makes it, keeps it encrypted and sends it to each machine at sign-in. For Business and Enterprise, your administrator installs it at `/Library/Application Support/OpenMoat/org.key` (macOS), `/etc/openmoat/org.key` (Linux) or `C:\ProgramData\OpenMoat\org.key` (Windows), and Cloud never has it.
+
+What else a machine enrolled in Cloud can do: answer held calls in the Cloud console ([Approve from your phone](/docs/remote-approvals/#in-the-openmoat-cloud-console-from-0330)), have Cloud witness its audit checkpoints ([Signed checkpoints](/docs/see-what-happened/signed-checkpoints/#your-openmoat-cloud-as-the-witness-from-0330)), fetch the team's bundle ([Team mode](/docs/team-rules/team-mode/#fetch-a-bundle-over-https-from-0330)), and, from CI, send the merge check's counts ([Check a pull request](/docs/check-a-pull-request/#send-the-result-to-openmoat-cloud-from-0330)). Every field of the Cloud sink and each `share:` group: [DELIVERY.md "OpenMoat Cloud"](https://github.com/crocodile-labs/openmoat/blob/main/docs/DELIVERY.md#openmoat-cloud).
+
 ## Limits
 
 - **What the tests run.** OpenMoat's tests run a local HTTP server as an OTLP endpoint and a local HTTPS server as a webhook, and check the body, the signature, a retry after `503`, a pause after `401` and the gap after a full backlog. No vendor's service and no OpenTelemetry Collector build is run by those tests: run `openmoat audit deliver test` against yours before you rely on it.
-- **Delivery runs when an agent's hook runs** or when you run `flush`. A machine where no agent runs sends nothing new.
+- **Delivery runs when an agent's hook runs** or when you run `flush` (and, from 0.33.0, once `openmoat cloud enrol --pair` accepts its sink). A machine where no agent runs sends nothing new.
 - **OTLP over protobuf or gRPC, HTTP proxies and more than four sinks are not supported.** An intake that accepts protobuf only refuses the JSON; OpenMoat pauses the sink and `status` shows the answer.
 - **Brokered secrets are masked by value only when their source is a file.** Delivery never runs a `command` source's program ([short-lived tokens](/docs/keep-tokens-safe/short-lived-tokens/)); the audit log's own patterns still apply to every text.
 - **Keychain values** are read by the background run too; on macOS the first read may ask, so run `openmoat audit deliver test` once from your terminal.

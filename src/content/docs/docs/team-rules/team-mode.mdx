@@ -133,9 +133,44 @@ openmoat team update            # reads the folder `team join` used
 openmoat team leave             # shows what leaving widens, asks, removes the layer
 ```
 
-- **`team join`** trusts the key for team bundles only, verifies the signature and every file, shows what the bundle changes, installs a copy of the exact bytes that verified under `~/.moat/team/` and re-pins the lock. It refuses a URL: OpenMoat fetches nothing, so you clone first.
+- **`team join`** trusts the key for team bundles only, verifies the signature and every file, shows what the bundle changes, installs a copy of the exact bytes that verified under `~/.moat/team/` and re-pins the lock. It takes a folder, so clone a repository first; a bundle on a web server or in OpenMoat Cloud is [fetched with `--from`](#fetch-a-bundle-over-https-from-0330).
 - **`team update`** refuses another team's bundle and a serial that is not above the installed one, so an old bundle cannot be put back. A bundle that only adds rules or raises settings installs at once; one that removes a rule or drops a setting waits for your `y`.
 - All three refuse while the lock shows drift and are denied to agents. A change to the installed files is drift: every call is denied until you look (`openmoat doctor`).
+- **With the [authenticator gate](/docs/self-protection/loosening-gate/) on** (from 0.33.0), `team join` and `team update` ask for a code when the bundle widens your policy or changes a setting the check cannot rank, and `team leave` always asks.
+
+## Fetch a bundle over HTTPS (from 0.33.0)
+
+`--from` takes the address of the bundle's descriptor instead of a folder: OpenMoat Cloud's, for a machine enrolled in it, or any folder served over HTTPS with a `descriptor.json` beside the bundle's files.
+
+```bash
+openmoat team join --from https://api.openmoat.dev/v1/team-bundle/descriptor.json \
+  --signer "security@acme.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA…"
+openmoat team update --from https://api.openmoat.dev/v1/team-bundle/descriptor.json
+openmoat team update --from https://api.openmoat.dev/v1/team-bundle/descriptor.json --fetch-only   # for a scheduled job
+```
+
+- **The same checks as a folder:** the team's key, every digest, a higher serial, no allow rules, and your answer when it widens your policy. The key never comes from the server: get it from your team another way. A server that is taken over can keep a new bundle from you; it cannot sign one or put an older one back.
+- **HTTPS only**, no redirects, at most 1 MiB a file and 32 rule files a bundle. The machine's Cloud token goes only to the Cloud it is enrolled with.
+- **`--fetch-only`** verifies a newer bundle and keeps it in `~/.moat/team/pending/` without a terminal; no rule changes until you run `openmoat team update` yourself. `openmoat inventory` shows it as `policy.team.pending_serial`.
+
+## Rules for every account (from 0.33.0)
+
+On macOS and Linux the computer's administrator can put a signed bundle in force for every account, with no person accepting it: the same folder, installed as root. No account's own policy, approval, pack or trusted repository can lift its deny rules, reviews, settings or required levels.
+
+```bash
+sudo /opt/openmoat/bin/openmoat managed install /path/to/acme-openmoat \
+  --signer "security@acme.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA…"
+openmoat managed status      # any account: what is in force, and whose it is
+sudo /opt/openmoat/bin/openmoat managed status --check --signer "$SIGNER" --serial 7   # for a scheduled job; exits 1 on a finding
+```
+
+- **Run a program only root can write**, such as one in `/opt/openmoat/bin`; OpenMoat refuses to install from a place another account can write. Update the program on every machine before you publish a bundle that uses a newer rule.
+- **The serial only rises**, a new signing key needs `--replace-signer`, and a bundle that loosens the installed one is refused unless you add `--allow-widening <its serial>`.
+- **A layer file that another account could have written, or that cannot be read, denies every call**, and `openmoat run` does not start. `openmoat status` and `openmoat doctor` have a line for the layer; `openmoat inventory` names it `policy.managed`.
+- **`--hooks`** also installs OpenMoat's hook for every account where Claude Code and GitHub Copilot CLI load an administrator's hooks from, which an account without administrator rights cannot remove or turn off with `disableAllHooks`. Run `openmoat init` as each account that uses one of the two agents first: an account without it is denied every call. `openmoat managed status --check --hooks` reports a hook that is missing, changed or turned off.
+- **`openmoat managed remove`**, as root, takes the hooks away, then the layer; `managed remove --hooks` takes only the hooks.
+
+**What it does not stop:** it holds an agent only while OpenMoat's hook is in place, and for agents other than Claude Code and GitHub Copilot CLI that hook is in the developer's own files. Where developers have sudo, a change to the layer is detected, not prevented. Windows has no such layer yet. What still gets around the hook for every account: [TEAM.md "A hook for every account"](https://github.com/crocodile-labs/openmoat/blob/main/docs/TEAM.md#a-hook-for-every-account).
 
 ## Inventory
 

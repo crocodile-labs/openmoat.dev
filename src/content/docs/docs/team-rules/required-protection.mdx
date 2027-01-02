@@ -27,6 +27,7 @@ require:
 |---|---|
 | `hook-only` | OpenMoat's hook decides the agent's calls |
 | `hook-and-os-sandbox` | the hook decides, and an OS sandbox from OpenMoat holds the commands the agent runs: the agent's own sandbox as OpenMoat set it up (Claude Code, Codex and Cursor; not on native Windows), or `openmoat run` |
+| `openmoat-run` (from 0.33.0) | the call comes from inside `openmoat run`, whose sandbox holds the whole agent; an agent's own sandbox does not count ([below](#only-openmoat-run-the-openmoat-run-level-from-0330)) |
 
 An entry in `agents` (a host id, as `openmoat status --format json` names it) takes the place of `protection` for that agent. An id OpenMoat does not know is an error, so a typo cannot drop an agent's level.
 
@@ -68,6 +69,25 @@ Your policy, the project's [repository policy](/docs/team-rules/repository-polic
 A repository or a pack can raise the level and never lower it: its `hook-only`, for every agent or for one, leaves your `hook-and-os-sandbox` in force, trusted or not. Like its deny rules, a repository's level needs no `openmoat trust`.
 
 Taking the section out of the policy is a change to a pinned file: every call is denied (`kernel-integrity`) until you re-pin.
+
+From 0.33.0, when a repository policy, a policy pack or a team bundle set the level, the deny message names whoever maintains it instead of `openmoat policy edit`, which could not change it.
+
+## Only `openmoat run`: the `openmoat-run` level (from 0.33.0)
+
+For an agent that must never work outside `openmoat run`: every call from outside a run is denied, even when the agent's own sandbox is on (ADR-175). It is off by default; your policy, a repository policy, a pack or a team bundle can ask for it.
+
+```yaml
+require:
+  run: full-boundary
+  agents:
+    gemini-cli: openmoat-run
+```
+
+- **Pair it with `run: full-boundary`** ([below](#require-openmoat-runs-full-boundary)). Alone it accepts any run that starts, the weaker Linux and Windows tiers included.
+- **Ask for it per agent.** Claude Code, Codex and Cursor must then start with `openmoat run` and their own sandbox off, because sandboxes do not nest, and `openmoat confine` writes no shim for them. The Cline CLI, OpenCode and the Antigravity CLI cannot start in a run yet, so every call of theirs is denied.
+- **Update OpenMoat on every machine first.** An older release does not load a policy that names the level: its governed calls are denied, and a team bundle that names it is not installed.
+
+An agent whose [sandboxed-start](/docs/sandboxes/sandboxed-start/) shim is in place shows in `openmoat status` and `openmoat doctor` as met when it starts through its shim, with every call of any other start denied. The guard still decides each call by where it comes from.
 
 ## Require openmoat run's full boundary
 

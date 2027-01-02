@@ -131,7 +131,7 @@ export default defineConfig({
         section('Session rules', [sub('Session taint', 'session-taint', ['data-labels']), 'injected-input', ['Private data and a way out', 'lethal-trifecta'],
           sub('Code the agent wrote', 'session-written-code', ['opaque-code']), 'runs-later', ['Look-alike packages', 'packages']]),
         section('MCP', [sub('MCP servers', 'mcp-servers', ['tool-pinning', 'gateway', 'remote-servers', 'cross-server', 'browser-pages', 'protocol-2026-07-28'])]),
-        section('See what happened', [['Audit log', 'see-what-happened'], ['Watch and why', 'see-what-happened/watch-and-why'], ['Web console', 'see-what-happened/web-console'],
+        section('See what happened', [['Audit log', 'see-what-happened'], ['Watch and why', 'see-what-happened/watch-and-why'], ['Local console', 'see-what-happened/web-console'],
           ['Provenance', 'see-what-happened/provenance'], ['Time per check', 'see-what-happened/guard-time'], ['Signed checkpoints', 'see-what-happened/signed-checkpoints'],
           ['Live delivery to a SIEM', 'see-what-happened/siem-delivery'], 'compliance-evidence']),
         section('Teams and CI', [sub('Team rules and packs', 'team-rules', ['repository-policy', 'policy-packs', 'team-mode', 'required-protection']),
@@ -150,7 +150,7 @@ export default defineConfig({
         {
           label: 'Releases',
           collapsed: true,
-          items: ['docs/releases', ...['v0-32-0', 'v0-31-0', 'v0-30-0','v0-29-0', 'v0-28-0', 'v0-27-0', 'v0-26-0', 'v0-25-0', 'v0-24-0', 'v0-23-1', 'v0-23-0', 'v0-22-1', 'v0-22-0', 'v0-21-0', 'v0-20-0', 'v0-19-0', 'v0-18-0', 'v0-17-0', 'v0-16-0', 'v0-15-0', 'v0-14-0', 'v0-13-0', 'v0-12-1', 'v0-12-0', 'v0-11-0', 'v0-10-1','v0-10-0', 'v0-9-0', 'v0-8-0', 'v0-7-0', 'v0-6-0', 'v0-5', 'v0-1-to-0-4']
+          items: ['docs/releases', ...['v0-33-0', 'v0-32-0', 'v0-31-0', 'v0-30-0','v0-29-0', 'v0-28-0', 'v0-27-0', 'v0-26-0', 'v0-25-0', 'v0-24-0', 'v0-23-1', 'v0-23-0', 'v0-22-1', 'v0-22-0', 'v0-21-0', 'v0-20-0', 'v0-19-0', 'v0-18-0', 'v0-17-0', 'v0-16-0', 'v0-15-0', 'v0-14-0', 'v0-13-0', 'v0-12-1', 'v0-12-0', 'v0-11-0', 'v0-10-1','v0-10-0', 'v0-9-0', 'v0-8-0', 'v0-7-0', 'v0-6-0', 'v0-5', 'v0-1-to-0-4']
             .map((v) => `docs/releases/${v}`)],
         },
       ],

@@ -27,6 +27,7 @@ Two facts hold for every allow below:
 |---|---|---|---|
 | Your agent's own "allow" answer | one deferred call, as your agent decides | as your agent decides | in your agent |
 | `openmoat allow --last` | the exact command or files of the last OpenMoat review; a command only in the project it was held in | that agent session, 24 h | expires |
+| `openmoat allow <call-id>` (from 0.33.0) | exactly the held call with that id, as `--last` does for the newest | that agent session, 24 h | expires |
 | `openmoat allow --last --always` | that command, also with extra arguments; or exactly those files | until removed | `openmoat allow --remove <id>` |
 | `openmoat allow "<command>" --always` | that command, also with extra arguments | until removed | `openmoat allow --remove <id>` |
 | `openmoat allow --dir <folder>` | read and write in the folder and below | until removed | `openmoat allow --remove <id>` |
@@ -40,6 +41,8 @@ Every rule `openmoat allow` adds is in `~/.moat/policy.d/approved.yaml`, with it
 ## `openmoat allow --last`
 
 <Demo name="allow" caption={"A real `openmoat allow --last` in a throwaway home after `openmoat init`. The held call and its retry are sent with Claude Code's own hook payloads from OpenMoat's test fixtures, the way the agent's hook sends them."} />
+
+With two calls held at once, the newest may not be the one you read. From 0.33.0, when an approval channel is connected, each held call has an id: the six characters the agent's message, your phone and the console show (`request 5be1c0`). Give it to approve exactly that call: `openmoat allow 5be1c0`, or `openmoat allow 5be1c0 --always` for a permanent rule. It shows the call and asks first, with the same refusals as `--last`. Without a channel no call is held under an id, and `--last` is the way.
 
 <Impact opens={["The one call OpenMoat just held for review, in that agent session"]} keeps={["A new session needs review again; other commands and files are not covered", "The same command in another repository needs review again"]} think={["Low risk: you saw the exact call"]} />
 

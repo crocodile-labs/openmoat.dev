@@ -8,8 +8,8 @@
 // the counters tick. Only transform and opacity move; the rows have a fixed height and the
 // list a reserved one, so nothing shifts. The panel pauses when the tab is hidden or the
 // hero is off screen. Without JavaScript, or with reduced motion, it is a still, complete
-// panel. A live browser console is designed, not built (`openmoat serve` is read-only and
-// does not refresh by itself), so the panel keeps its "to build" chip.
+// panel. Since 0.33.0 `openmoat serve` opens the local console (Live activity among its
+// screens, docs/USAGE.md "In a browser"); this panel is not it, so it says "sample data".
 type V = 'allow' | 'deny' | 'review' | 'defer';
 type Row = { agent: string; call: string; v: V; rule: string };
 const shown: Row[] = [
@@ -48,7 +48,7 @@ const count = (v: V) => shown.filter((r) => r.v === v).length;
   <div class="panel-bar">
     <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="card-title"><span class="live" aria-hidden="true"></span>Decisions</span>
-    <span class="tobuild">live console: to build</span>
+    <span class="tobuild">sample data</span>
     <span class="meta"><span data-calls>{shown.length}</span> calls · today</span>
   </div>
   <div class="grid">

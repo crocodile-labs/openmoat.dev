@@ -19,9 +19,9 @@ export const install = [
   { id: 'windows', label: 'Windows', cmd: 'irm https://raw.githubusercontent.com/crocodile-labs/openmoat/main/scripts/install.ps1 | iex', then: 'In PowerShell. Checks the SHA-256 (and the build attestation when gh is signed in), asks before it changes your PATH, then offers to run' },
 ];
 
-export const release = { href: '/docs/releases/v0-32-0/', version: '0.32.0', hero: 'Shows a hand-edited policy before it is accepted', text: 'shows a policy edited by hand as a diff before it is accepted, ends a Claude Code session’s proxy credential with the session, and checks the build attestation at install' };
+export const release = { href: '/docs/releases/v0-33-0/', version: '0.33.0', hero: 'Opens the local console in your browser', text: 'opens the local console with openmoat serve, lets a machine join OpenMoat Cloud with metadata only, checks a whole repository before an agent opens it, and adds new default rules' };
 // A recent change this page mentions, marked with the release that brought it.
-export const next = { version: '0.32.0', install: 'Since 0.32.0, the one-line installers also check the release’s build attestation when the GitHub CLI is signed in, and install nothing if it fails.' };
+export const next = { version: '0.33.0', install: 'Since 0.33.0, each release also attaches its own install.sh and install.ps1, which install that release and can be checked once and pinned.' };
 
 export const verdicts: { v: Verdict; label: string; when: string; then: string; example: string; rule: string }[] = [
   { v: 'allow', label: 'allow', when: 'Normal development work', then: 'The call runs.', example: 'cargo test', rule: 'dev-shell' },

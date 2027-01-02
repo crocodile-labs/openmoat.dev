@@ -60,6 +60,9 @@ openmoat policy check "cat ~/.ssh/id_rsa"
 | `python -c "import os; print(os.environ['GITHUB_TOKEN'])"`, `node -e "console.log(process.env.GITHUB_TOKEN)"` | deny: `env-secrets`, a read of that variable |
 | `python -c "import os; print(os.environ)"`, `python3 -c 'print(__import__("os").environ)'` | deny: `env-dump`, the whole environment |
 | `echo $SENTRY_URL` | **defer**: the name does not look like a secret |
+| `jq -n env`, `npm run env` | deny: `env-dump` (from 0.33.0) |
+| `docker run --env-file=.env …`, `aws secretsmanager get-secret-value`, `kubectl get secret -o yaml` | review: `secret-output` (from 0.33.0, after `openmoat policy upgrade`) |
+| `rg -g '.e*'`, `rg -uu`, `grep -r --include='.npm*'`, an agent's own search tool with a name filter that may match `.env` | review: `hidden-reads` (from 0.33.0, after `openmoat policy upgrade`); a filter that names `.env` is denied |
 
 Variable names that are denied: anything ending in `_KEY`, `_TOKEN`, `_SECRET`, `_PASSWORD`, `_PASS`, `_PASSWD`, `_PWD`, `_CREDENTIALS` or `_DSN`, anything starting with `AWS_`, the connection strings `DATABASE_URL`, `*_DATABASE_URL`, `REDIS_URL`, `MONGODB_URI` and `MONGO_URL`, and `GITHUB_TOKEN`, `NPM_TOKEN`, `PGPASSWORD`. Other `*_URL` variables are not.
 

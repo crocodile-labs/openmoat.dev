@@ -44,7 +44,7 @@ You are setting OpenMoat up for the first time on a machine. Already have 0.7 or
    3. **PATH, only if you say yes.** When that folder is not on your PATH, it asks before it adds one `export PATH=…` line to your shell's startup file.
    4. **`openmoat init`, only if you say yes.** It asks `Run openmoat init now? [Y/n]`. With no person at the terminal (CI, a container) it asks nothing, changes nothing else and prints the command to run.
 
-   `sh -s -- --no-init` or `--no-modify-path` skip a question, and `OPENMOAT_VERSION=0.32.0` installs that release instead of the latest.
+   `sh -s -- --no-init` or `--no-modify-path` skip a question, and `OPENMOAT_VERSION=0.33.0` installs that release instead of the latest.
 
    To install only an archive whose build attestation was verified, add `--require-attestation` or set `OPENMOAT_REQUIRE_ATTESTATION=1`. Then a missing, signed-out or too old `gh` stops the script before it downloads anything:
 
@@ -54,6 +54,20 @@ You are setting OpenMoat up for the first time on a machine. Already have 0.7 or
    ```
 
    The script is served from the repository's `main` branch: to read it first, download it (`curl -fsSLO <url>`), then run `sh install.sh`.
+
+   **A pinned install (from 0.33.0).** Each release also attaches its own copy of `install.sh` and `install.ps1`, which installs that release unless `OPENMOAT_VERSION` names another, with a `SHA256SUMS` file and a build attestation for both. Check the copy once, then use the same file on every machine:
+
+   ```bash
+   v=0.33.0
+   curl --proto '=https' --tlsv1.2 -fsSLO "https://github.com/crocodile-labs/openmoat/releases/download/v$v/install.sh"
+   curl --proto '=https' --tlsv1.2 -fsSLO "https://github.com/crocodile-labs/openmoat/releases/download/v$v/SHA256SUMS"
+   sha256sum -c SHA256SUMS --ignore-missing       # macOS: shasum -a 256 -c SHA256SUMS --ignore-missing
+   gh attestation verify install.sh --repo crocodile-labs/openmoat \
+     --signer-workflow crocodile-labs/openmoat/.github/workflows/release.yml --deny-self-hosted-runners
+   sh install.sh --require-attestation            # installs v0.33.0 and checks its archive's attestation too
+   ```
+
+   The copy on `main` keeps installing the latest release ([INSTALL.md "A pinned, verified install"](https://github.com/crocodile-labs/openmoat/blob/main/docs/INSTALL.md#a-pinned-verified-install)).
 
    </TabItem>
    <TabItem label="Windows">
@@ -94,22 +108,26 @@ You are setting OpenMoat up for the first time on a machine. Already have 0.7 or
    openmoat init
    ```
 
-   `openmoat init` writes the default policy to `~/.moat`, then lists the agents it finds ({agents.map((a) => a.name).join(', ')}) and asks once for each, after one line per file it would change (`d` shows the full diff; the line counts below are an example):
+   `openmoat init` finds the agents whose configuration is on this machine ({agents.map((a) => a.name).join(', ')}), names them and, since 0.33.0, asks one question for all of them (`d` shows the full diff of every file it would change; `n` changes nothing, not even `~/.moat`):
 
    ```text
-   Found these agents:
-     Claude Code  /Users/you/.claude (changes settings.json)
-     Codex        /Users/you/.codex (changes hooks.json, config.toml)
-     /Users/you/.claude/settings.json: edited, +310 -0 lines; sets env, hooks, permissions, sandbox
-   Protect Claude Code (/Users/you/.claude)? [Y/n/d]
-     /Users/you/.codex/hooks.json: new file, +23 -0 lines; sets hooks
-     /Users/you/.codex/config.toml: edited, +12 -0 lines; sets sandbox_workspace_write
-   Protect Codex (/Users/you/.codex)? [Y/n/d]
+   OpenMoat 0.33.0 · protecting the agents on this machine
+
+     OpenMoat found 3 agents: Claude Code, Codex, Cursor
+     Protect them? Each file is backed up first.  [Y/n/d] y
+
+   ✔ 3 agents protected
+     Codex: open Codex and trust OpenMoat's hooks in /hooks; Codex runs a changed hook only then
+     Restart your agents (a new session reads the new settings)
+
+   Try it: openmoat policy check "cat ~/.ssh/id_rsa"
+   Undo any time: openmoat uninstall
    ```
 
-   It backs up every file before it changes it, does not ask about an agent whose files already have everything, and ends with the agents protected and only the steps left to you (such as trusting the hook in Codex) and `Undo anytime: openmoat uninstall`.
+   It backs up every file before it changes it, leaves out an agent whose files already have everything (`already set up ✔`), and ends with only the steps this run leaves to you.
 
-   - `openmoat init --verbose` also prints each file written with its hook entries and the backups.
+   - `openmoat init --verbose` also prints what each agent would get and every file it would change, then each agent's protection, each hook entry written and the backups.
+   - Decoy keys and sandboxed start stay off unless you ask: `openmoat init --decoys`, `openmoat init --sandboxed-start`. `openmoat init --strict` writes a new policy with strict mode on.
    - It also finds the Claude Code the VS Code extension bundles ([Editors](/docs/editors/)).
    - `openmoat init --hosts claude-code,codex` skips the questions; `--dry-run` shows what would change.
    - Run it in your own terminal: without a terminal and without `--hosts` or `--yes`, it sets up `~/.moat` but changes no agent's files.
