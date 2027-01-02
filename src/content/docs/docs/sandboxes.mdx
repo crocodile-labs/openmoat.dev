@@ -58,7 +58,7 @@ Since 0.26.0:
 
 Since 0.27.0:
 
-- **Confine by default, at your yes.** `openmoat init` asks per hook-only agent whether typing its name should start it in `openmoat run`'s sandbox, with the score it has and would have (`hook only 0/100 → openmoat run 100/100`); the default is no. `openmoat confine` and `openmoat confine --off` change it later, and `openmoat status` shows each agent's score ([Confine agents by default](/docs/sandboxes/confine/)).
+- **Confine by default, at your request.** `openmoat init --sandboxed-start` (since 0.33.0; before, `openmoat init` asked per agent) makes typing a hook-only agent's name start it in `openmoat run`'s sandbox, with the score it has and would have (`hook only 0/100 → openmoat run 100/100`); it is off unless you ask. `openmoat confine` and `openmoat confine --off` change it for one agent, and `openmoat status` shows each agent's score ([Confine agents by default](/docs/sandboxes/confine/)).
 - **OpenClaw's Gateway under `openmoat run --listen`**, on Linux with a network namespace only; macOS and Windows refuse `--listen` ([Confine agents by default](/docs/sandboxes/confine/#openclaw-under-openmoat-run---listen)).
 
 Since 0.28.0:

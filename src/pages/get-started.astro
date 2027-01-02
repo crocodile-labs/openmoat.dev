@@ -2,7 +2,7 @@
 // Get started: a guided setup in four steps, a sticky stepper on the left and one card
 // per step. Facts and output come from the openmoat repository:
 //   install lines: docs/INSTALL.md "Install" (and README.md "Install")
-//   the `openmoat init` output: docs/INSTALL.md "Set up with openmoat init" (0.32.0)
+//   the `openmoat init` output: docs/INSTALL.md "Set up with openmoat init" (0.33.0)
 //   the policy check verdict: a real run with the default policy (src/data/landing.ts)
 //   the doctor rows: crates/openmoat-cli/src/commands/doctor.rs (policy, lock, audit log
 //     lines) and its last line when nothing needs you, "All good." (doctor/human.rs)
@@ -20,7 +20,7 @@ const ways = [
 ];
 const steps = [
   { id: 'step-install', title: 'Install', hint: 'One line in your own terminal' },
-  { id: 'step-protect', title: 'Protect your agents', hint: 'openmoat init asks per agent' },
+  { id: 'step-protect', title: 'Protect your agents', hint: 'openmoat init asks once' },
   { id: 'step-check', title: 'Check it works', hint: 'A verdict and a health check' },
   { id: 'step-daily', title: 'Use it every day', hint: 'Five commands worth knowing' },
 ];
@@ -29,7 +29,7 @@ const daily = [
   { cmd: 'openmoat why --last', text: 'Why the newest call was stopped, and where the rule is.', href: '/docs/blocked/', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01' },
   { cmd: 'openmoat allow --last', text: 'Let a held call through. Only you, never the agent.', href: '/docs/allow-reference/', icon: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5' },
   { cmd: 'openmoat policy edit', text: 'Change your rules; the diff is shown first.', href: '/docs/change-the-rules/', icon: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', badge: '0.32.0' },
-  { cmd: 'openmoat serve', text: 'Status and decisions in your browser, read-only.', href: '/docs/see-what-happened/web-console/', icon: 'M3 5h18v12H3zM8 21h8M12 17v4' },
+  { cmd: 'openmoat serve', text: 'The local console in your browser; it changes nothing.', href: '/docs/see-what-happened/web-console/', icon: 'M3 5h18v12H3zM8 21h8M12 17v4' },
 ];
 ---
 <Page title="Get started with OpenMoat" description="Install OpenMoat, protect the coding agents on your machine with openmoat init, and see it decide. Nothing changes until you say yes, and openmoat uninstall puts it all back.">
@@ -84,26 +84,23 @@ const daily = [
         <section id="step-protect" class="card step" data-revealaria-labelledby="t-protect">
           <p class="eyebrow">Step 2</p>
           <h2 id="t-protect">Protect your agents</h2>
-          <p class="sub">It finds your agents and asks once per agent; <kbd>d</kbd> shows the diff.</p>
+          <p class="sub">It finds your agents and asks one question for all of them; <kbd>d</kbd> shows the diff.</p>
           <div class="code solo">
             <code><span class="p" aria-hidden="true">$ </span>openmoat init</code>
             <button type="button" class="copy" data-copy="openmoat init" aria-label="Copy openmoat init"><span class="copy-text">Copy</span></button>
           </div>
           <figure class="term init" aria-label="openmoat init output, from docs/INSTALL.md" data-play data-seq="fade" style="--seq-step: 170ms">
-            <div class="hi">OpenMoat 0.32.0 · protecting the agents on this machine</div>
-            <div class="dim pre">  Each file is backed up first · d shows the full diff · openmoat uninstall undoes it</div>
-            <div class="pre gap">  Claude Code  ~/.claude    adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
-            <div class="pre">  Codex        ~/.codex     adds hook + sandbox settings  Protect? [Y/n/d] <span class="ok">y</span></div>
-            <div class="pre">  OpenClaw     ~/.openclaw  already set up                <span class="ok">✔</span></div>
+            <div class="hi">OpenMoat 0.33.0 · protecting the agents on this machine</div>
+            <div class="pre gap">  OpenMoat found 3 agents: Claude Code, Codex, Cursor</div>
+            <div class="pre">  Protect them? Each file is backed up first.  [Y/n/d] <span class="ok">y</span></div>
             <div class="ok gap">✔ 3 agents protected</div>
-            <div class="pre dim gap">  Agent        Protection</div>
-            <div class="pre">  Claude Code  <span class="ok">✔</span> hook + OS sandbox</div>
-            <div class="pre">  Codex        <span class="ok">✔</span> hook + OS sandbox</div>
-            <div class="pre">  OpenClaw     <span class="ok">✔</span> hook only</div>
-            <div class="dim gap">Backups saved · undo everything: openmoat uninstall</div>
+            <div class="pre dim">  Codex: open Codex and trust OpenMoat's hooks in /hooks; Codex runs a changed hook only then</div>
+            <div class="pre dim">  Restart your agents (a new session reads the new settings)</div>
+            <div class="pre gap">Try it: openmoat policy check "cat ~/.ssh/id_rsa"</div>
+            <div class="dim">Undo any time: openmoat uninstall</div>
           </figure>
           <ul class="chips facts">
-            <li class="chip"><span class="dotc" aria-hidden="true"></span>Asks before each change</li>
+            <li class="chip"><span class="dotc" aria-hidden="true"></span>Asks before it changes anything</li>
             <li class="chip"><span class="dotc" aria-hidden="true"></span>Backs up every file first</li>
             <li class="chip"><span class="dotc" aria-hidden="true"></span><code>openmoat uninstall</code> undoes it</li>
           </ul>

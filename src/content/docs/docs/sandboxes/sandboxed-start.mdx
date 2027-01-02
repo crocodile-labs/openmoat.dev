@@ -1,6 +1,6 @@
 ---
 title: "Start agents sandboxed"
-description: "At your yes, openmoat init writes a small shim per hook-only agent and puts its folder first on PATH, so typing the agent's name starts it in openmoat run's OS sandbox."
+description: "openmoat init --sandboxed-start writes a small shim per hook-only agent and puts its folder first on PATH, so typing the agent's name starts it in openmoat run's OS sandbox."
 sidebar:
   label: "Start agents sandboxed"
 ---
@@ -9,12 +9,12 @@ import { Aside } from '@astrojs/starlight/components';
 import FeatureTop from '../../../../components/FeatureTop.astro';
 
 <FeatureTop
-  does={"OpenMoat writes no OS sandbox for hook-only agents, so typing `gemini` starts it with the hook only, and `openmoat run` had to be typed every time. At your yes, `openmoat init` writes a shim per agent in `~/.moat/bin` and puts that folder first on `PATH`, so typing the agent's name starts it in `openmoat run`'s sandbox."}
+  does={"OpenMoat writes no OS sandbox for hook-only agents, so typing `gemini` starts it with the hook only, and `openmoat run` had to be typed every time. `openmoat init --sandboxed-start` writes a shim per agent in `~/.moat/bin` and puts that folder first on `PATH`, so typing the agent's name starts it in `openmoat run`'s sandbox."}
   when={[["On a laptop", "/docs/solutions/on-a-laptop/"], ["Unattended agents", "/docs/solutions/unattended-agents/"]]}
-  cmd={"openmoat init"}
-  out={"  Sandboxed start  make typing gemini, opencode start it in `openmoat run`'s sandbox? It writes 2 shim(s) to ~/.moat/bin and 2 lines to ~/.zshrc  [y/N/d] y\n✔ sandboxed start  gemini, opencode: shims in ~/.moat/bin; ~/.zshrc puts it first on PATH (backup ~/.zshrc.moat-backup); open a new shell to use it"}
-  outNote={"The question and the answer as INSTALL.md in the openmoat repository shows them. `init` asks only at a terminal; Enter is no, and `d` shows each shim and the added lines whole before you answer."}
-  change={"Say yes at `openmoat init`; a no is not recorded, so the next `init` asks again. `openmoat uninstall --hosts <agent>` removes one agent's shim."}
+  cmd={"openmoat init --sandboxed-start"}
+  out={"  Gemini CLI       hook only 0/100 → openmoat run 100/100: typing `gemini` starts it confined; the real Gemini CLI passed OpenMoat's weekly run under `openmoat run` on Linux\n✔ sandboxed start  gemini: shims in ~/.moat/bin; ~/.zshrc puts it first on PATH (backup ~/.zshrc.moat-backup); open a new shell to use it"}
+  outNote={"The lines as INSTALL.md in the openmoat repository shows them. Since 0.33.0 `openmoat init` no longer asks about sandboxed start: typing the flag is your yes, at a terminal only. Before, `init` asked `[y/N/d]`."}
+  change={"Run `openmoat init --sandboxed-start`, or `openmoat confine <agent-id>` for one agent, in your own terminal; while it is off, the `openmoat` home screen shows one tip line naming the flag. `openmoat uninstall --hosts <agent>` removes one agent's shim."}
   limits={"It works only from a shell that read the added line, and only when you type the agent's name: a program started by its full path, by an editor or by another tool starts outside the sandbox, as before."}
   related={[["openmoat run", "/docs/sandboxes/openmoat-run/"], ["OS sandboxes", "/docs/sandboxes/"], ["Scrubbed environment", "/docs/sandboxes/scrubbed-environment/"], ["Supported agents", "/docs/agents/"]]}
 />
@@ -47,16 +47,16 @@ export PATH="$HOME/.moat/bin:$PATH"
 | bash | `~/.bash_profile` on macOS, `~/.bashrc` elsewhere |
 | another shell | none: `init` writes the shims and prints the line for you to add |
 
-Since 0.31.0 (ADR-136) the question's default (what Enter answers) is yes only where `openmoat run` scores 100/100 on this machine and the real agent passed OpenMoat's weekly run under `openmoat run` on this system: goose and GitHub Copilot CLI on Linux and macOS, and Gemini CLI on Linux ([run 46683097482](https://github.com/crocodile-labs/openmoat/actions/runs/46683097482)). For every other agent Enter is no, as it was for every agent before 0.31.0. A line above the question says what Enter answers and why:
+Since 0.33.0 there is no question: `openmoat init --sandboxed-start` sets up every agent offered, and each agent's line still says whether its real release passed OpenMoat's weekly run under `openmoat run` on this system. From 0.31.0 to 0.32.0 (ADR-136) the question's default (what Enter answered) was yes only where `openmoat run` scores 100/100 on this machine and the real agent passed OpenMoat's weekly run under `openmoat run` on this system: goose and GitHub Copilot CLI on Linux and macOS, and Gemini CLI on Linux ([run 46683097482](https://github.com/crocodile-labs/openmoat/actions/runs/46683097482)). For every other agent Enter was no, as it was for every agent before 0.31.0. A line above the question said what Enter answered and why:
 
 ```text
                    default no: the real pi has not yet passed OpenMoat's weekly run under `openmoat run` on Linux
   pi               hook only 0/100 → openmoat run 100/100: typing `pi` starts it confined?  [y/N/d]
 ```
 
-`y` is always a yes, and any other answer a no. `openmoat confine` and `openmoat status` also say whether the real agent passed that run on this system (`score.confined_run_checked` in `--format json`).
+`y` was always a yes, and any other answer a no. `openmoat confine` and `openmoat status` also say whether the real agent passed that run on this system (`score.confined_run_checked` in `--format json`).
 
-Nothing changes how an agent starts until a new shell reads that line. The default policy's `shell-rc` rule keeps agents from writing these files; only `init`, run by you after the question, writes them.
+Nothing changes how an agent starts until a new shell reads that line. The default policy's `shell-rc` rule keeps agents from writing these files; only `init` or `openmoat confine`, run by you, writes them.
 
 ## Which agents
 
@@ -70,7 +70,7 @@ Offered where `openmoat run` works (macOS 13 and later, Linux), for each agent s
 | OpenClaw | since 0.27.0, on Linux with a network namespace only: the shim confines `openclaw gateway` alone, with `openmoat run --listen` ([Confine agents by default](/docs/sandboxes/confine/#openclaw-under-openmoat-run---listen)); not offered on macOS and Windows, which refuse `--listen` |
 | Qwen Code, Crush | offered since 0.26.0 |
 
-Since 0.27.0 `openmoat init` shows each agent's protection score with the question (`hook only 0/100 → openmoat run 100/100`), and `openmoat confine` sets up or takes back a shim without `init` ([Confine agents by default](/docs/sandboxes/confine/)).
+Since 0.27.0 `openmoat init` shows each agent's protection score on its line (`hook only 0/100 → openmoat run 100/100`), and `openmoat confine` sets up or takes back a shim without `init` ([Confine agents by default](/docs/sandboxes/confine/)).
 
 On Linux without a network namespace for the run, an agent that needs a `--write` path outside the project is not offered either.
 

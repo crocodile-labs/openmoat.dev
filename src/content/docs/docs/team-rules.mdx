@@ -46,7 +46,7 @@ A pack is signed with `ssh-keygen -Y sign -n openmoat-pack`, the signer's key is
 
 ## Team mode
 
-Since 0.27.0, a team can also publish a signed bundle of rules and required settings that every person joins once with `openmoat team join`; it can deny and hold, never allow. `openmoat inventory` reports one machine's agents, hooks and pins as JSON or OCSF, and `--check` exits 1 when the machine differs from the bundle. No server: [Team mode](/docs/team-rules/team-mode/).
+Since 0.27.0, a team can also publish a signed bundle of rules and required settings that every person joins once with `openmoat team join`; it can deny and hold, never allow. Since 0.33.0 the bundle can be fetched over HTTPS, and a computer's administrator can install it for every account with `openmoat managed install`. `openmoat inventory` reports one machine's agents, hooks and pins as JSON or OCSF, and `--check` exits 1 when the machine differs from the bundle. No server: [Team mode](/docs/team-rules/team-mode/).
 
 ## Keep Claude Code's hooks on for everyone
 
@@ -63,7 +63,8 @@ Claude Code's [managed settings](https://code.claude.com/docs/en/managed-setting
 | `openmoat policy trust-key <key.pub> --name <who>` | Trust an SSH key to sign packs and repository policies. Terminal only | `openmoat policy trust-key alice.pub --name alice@example.com` |
 | `openmoat policy install <pack.yaml> [--sig <file>] [--name <name>]` | Install a pack once its signature verifies. Terminal only | `openmoat policy install team.yaml` |
 | `openmoat policy remove <name>` | Take a pack out. Terminal only | `openmoat policy remove team` |
-| `openmoat team join <folder> --signer "<line>"` · `team update` · `team leave` | Install, update or remove a team's signed bundle (from 0.27.0). Terminal only | `openmoat team update` |
+| `openmoat team join <folder> --signer "<line>"` · `team update` · `team leave` | Install, update or remove a team's signed bundle (from 0.27.0; `--from <url>` over HTTPS from 0.33.0). Terminal only | `openmoat team update` |
+| `openmoat managed install <folder> --signer "<line>"` | An administrator's policy layer for every account, run as root on macOS and Linux (from 0.33.0) | `openmoat managed status` |
 | `openmoat inventory [--format json\|ocsf] [--check <folder>] [--deliver]` | This machine's agents, hooks and pins; exit 1 on drift from the bundle (from 0.27.0) | `openmoat inventory --format ocsf` |
 | `ssh-keygen -Y sign -f <key> -n openmoat-pack <file>` | Sign a pack (`-n openmoat-repo-policy` for a repository policy) | `ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n openmoat-pack team.yaml` |
 

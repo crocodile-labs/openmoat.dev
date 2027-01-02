@@ -44,7 +44,7 @@ Since 0.26.0:
 
 Since 0.27.0:
 
-- **`openmoat confine`:** typing a hook-only agent's name can start it in `openmoat run`, at your yes in `openmoat init` or later with `openmoat confine <agent>` ([Confine agents by default](/docs/sandboxes/confine/)).
+- **`openmoat confine`:** typing a hook-only agent's name can start it in `openmoat run`, with `openmoat init --sandboxed-start` or `openmoat confine <agent>` ([Confine agents by default](/docs/sandboxes/confine/)).
 - **`--listen PORT`:** the sandbox may bind and accept on that one port, on loopback alone, for OpenClaw's Gateway: `openmoat run --listen 18789 --write ~/.openclaw -- openclaw gateway`. Linux with a network namespace only; refused on Linux without one, on macOS and on Windows ([OpenClaw under --listen](/docs/sandboxes/confine/#openclaw-under-openmoat-run---listen)).
 - **Minted credentials (preview):** the run's proxy can mint short-lived GitHub, AWS and Google Cloud credentials and hand them to git and the AWS tools through their credential helpers ([Minted credentials](/docs/keep-tokens-safe/minted-credentials/)).
 

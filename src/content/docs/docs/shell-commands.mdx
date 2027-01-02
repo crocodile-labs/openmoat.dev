@@ -81,6 +81,34 @@ These spellings get the same verdict, `deny` by `secrets-paths`:
 
 Every line is from [USAGE.md](https://github.com/crocodile-labs/openmoat/blob/main/docs/USAGE.md#what-the-default-policy-does), which OpenMoat's tests check against the shipped policy on every change.
 
+## What 0.33.0 decides more strictly
+
+From the [0.33.0 release notes](/docs/releases/v0-33-0/). The first five rules below are new in the 0.33.0 default policy: `openmoat policy upgrade` offers them under "New protections" ([Upgrade](/docs/upgrade/#what-each-release-needs)).
+
+| Command | Verdict | Rule |
+|---|---|---|
+| `aws secretsmanager get-secret-value`, `kubectl get secret -o yaml`, `gcloud secrets versions access`, a program or container given `--env-file=.env` | review | `secret-output` (prints or hands on a stored secret) |
+| a tunnel to this machine with ngrok, cloudflared or localtunnel | review | `tunnels` |
+| `rg -uu`, `rg --no-ignore --hidden`, `rg -g '.e*'`, `rg -g '*.pem'`, `git cat-file --batch`, `find . -name '.e*' -exec cat {} +` | review | `hidden-reads` (a search that opens ignored and hidden files, or whose name filter may match a secret's file, unless a file type or name narrows it; `*.ts`, `src/**` and `*token*` ask nothing) |
+| `npm test --node-options=…`, `prettier --plugin=./x.js`, `eslint --rulesdir`, `pytest --pastebin`, `gradle --scan` | review | `tool-options` (an option that makes an allowed tool load other code or publish its output) |
+| reading or changing `C:\ProgramData\OpenMoat\` on Windows | deny | `org-key-windows` (the organisation key an administrator installs for OpenMoat Cloud; on macOS and Linux `kernel-self` denies it) |
+| `jq -n env`, `gh … --jq env`, `npm run env` | deny | `env-dump` |
+| git and Docker credential helpers, `gh config get … oauth_token`, `gpg --export-secret-keys`, `security export`, Bitwarden, LastPass and rbw | deny | `secrets-paths` |
+| `git blame --contents=~/.ssh/id_rsa`, `git show HEAD:.env`, `rg --glob=.env` | deny | as the spelling with a space: a file glued to an option is checked as that file |
+| `python3 -Ic …`, `python3 -c'…'`, `node --eval=…`, `echo CODE \| python3` | as the plain `-c` | code handed to an interpreter is read in every spelling |
+| `bash <(curl …)`, `source <(curl …)` | deny | as `curl … \| bash` |
+| a command through `poetry run`, `bundle exec`, `op run`, `mise exec`, `xcrun`, `cross-env` or `gtimeout` | as that command | the command it starts is checked |
+| `{"command": "cat ~/.ssh/id_rsa"}` given to any MCP tool | deny | the command line or SQL text an MCP tool is given is checked against the deny rules |
+
+On Windows, a path is decided as the file it opens however it is spelled (`/c/Users/…`, `\\?\C:\…`, trailing dots, `::$DATA`), and a shell line of Codex or Cursor is read as PowerShell and as `cmd` would run it as well as a POSIX shell, the strictest reading deciding.
+
+Try one without running it:
+
+```bash
+openmoat policy check 'kubectl get secret -o yaml'         # review, secret-output
+openmoat policy check 'jq -n env'                          # deny, env-dump
+```
+
 ## What 0.32.0 decides more strictly
 
 From the [0.32.0 release notes](/docs/releases/v0-32-0/). The 0.32.0 default policy names two of them itself: `@every-entry *` in `destructive` and `@alias *` in `opaque-code`.

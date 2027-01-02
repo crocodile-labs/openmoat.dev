@@ -1,6 +1,6 @@
 ---
 title: "Confine agents by default"
-description: "openmoat init asks per hook-only agent whether typing its name should start it in openmoat run's sandbox, showing the score it has and would have; openmoat confine changes it later; status shows each agent's score; OpenClaw's Gateway runs confined with --listen on Linux only."
+description: "openmoat confine, or openmoat init --sandboxed-start, makes typing a hook-only agent's name start it in openmoat run's sandbox, showing the score it has and would have; status shows each agent's score; OpenClaw's Gateway runs confined with --listen on Linux only."
 sidebar:
   label: "Confine agents by default"
 ---
@@ -11,11 +11,9 @@ import FeatureTop from '../../../../components/FeatureTop.astro';
 Since 0.27.0.
 
 <FeatureTop
-  does={"For each hook-only agent `openmoat run` can confine on this machine, `openmoat init` asks whether typing the agent's name should start it confined, with the protection score it has and would have. The answer is no unless you type `y`. `openmoat confine` turns it on later, `openmoat confine --off` takes it back, and `openmoat status` shows each agent's score."}
+  does={"For each hook-only agent `openmoat run` can confine on this machine, typing the agent's name can start it confined, with the protection score it has and would have. Since 0.33.0 `openmoat init` no longer asks: `openmoat init --sandboxed-start` turns it on for every such agent, `openmoat confine` for the ones you name, `openmoat confine --off` takes it back, and `openmoat status` shows each agent's score."}
   when={[["On a laptop", "/docs/solutions/on-a-laptop/"], ["Unattended agents", "/docs/solutions/unattended-agents/"]]}
   cmd={"openmoat confine gemini-cli"}
-  out={"  Gemini CLI       hook only 0/100 → openmoat run 100/100: typing `gemini` starts it confined?  [y/N/d]"}
-  outNote={"The question `openmoat init` asks per agent, as USAGE.md shows it. `openmoat confine` does the same without `init`."}
   change={"`openmoat confine <agent>…` or `--all`; `openmoat confine --off <agent>…` or `--all`. Both are for a person at a terminal."}
   limits={"Confining stays your choice: until you say yes, each such agent's row says `protection 0/100`. OpenClaw's Gateway runs confined only on Linux with a network namespace."}
   related={[["Start agents sandboxed", "/docs/sandboxes/sandboxed-start/"], ["openmoat run", "/docs/sandboxes/openmoat-run/"], ["Protection score and strict mode", "/docs/sandboxes/protection-score/"], ["OpenClaw", "/docs/agents/openclaw/"]]}
@@ -45,7 +43,7 @@ openmoat confine gemini-cli        # or several ids, or --all
 openmoat confine --off gemini-cli  # or --all
 ```
 
-`openmoat init --yes` and `--format json` ask nothing, so nothing is confined without your answer.
+Nothing is confined unless you type one of these commands, or `openmoat init --sandboxed-start`, in your own terminal; `openmoat init --yes` and `--format json` confine nothing.
 
 ## The score in status
 
@@ -72,7 +70,7 @@ The sandboxed-start shim confines `openclaw gateway` alone. Every other `opencla
 
 ## Limits
 
-- **Confining stays your choice.** `init` asks per agent with the default no (since 0.31.0, yes for goose and GitHub Copilot CLI on Linux and macOS and for Gemini CLI on Linux, where the real agents passed OpenMoat's weekly run under `openmoat run`); Antigravity CLI, the Cline CLI and OpenCode are not offered `openmoat run` since 0.31.0, with the reason in `openmoat status`; until you confine an agent, its row says `protection 0/100`.
+- **Confining stays your choice.** Since 0.33.0 `init` does not ask (from 0.31.0 to 0.32.0 it asked per agent, with the default yes for goose and GitHub Copilot CLI on Linux and macOS and for Gemini CLI on Linux); Antigravity CLI, the Cline CLI and OpenCode are not offered `openmoat run` since 0.31.0, with the reason in `openmoat status`; until you confine an agent, its row says `protection 0/100`.
 - **Most `openmoat run` commands are proved with a stand-in program, not the real agent.** Since 0.31.0 the weekly job also runs the real goose and GitHub Copilot CLI (Linux, macOS) and Gemini CLI (Linux) under `openmoat run`, and checks that a decoy key outside the project could not be read; the other agents have not passed that run yet. A directory an agent writes that its documentation does not name shows up as a refused write; add it with another `--write`.
 - **OpenClaw: the Gateway only, preview.** Its browser tool's own control port is not granted, so the browser tool does not start in the sandbox, and a Gateway installed as a launchd or systemd service does not go through the shim. Linux without a network namespace, macOS and Windows refuse `--listen`.
 

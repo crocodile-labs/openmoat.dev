@@ -166,9 +166,9 @@ The check is a GitHub Action, listed on GitHub Marketplace as [OpenMoat merge ch
            with:
              fetch-depth: 0             # the base and head commits and what they share
              persist-credentials: false
-         - uses: crocodile-labs/openmoat@670585b129ac7471b2f18bcc48e38583e759a21a # v0.32.0
+         - uses: crocodile-labs/openmoat@85d7e9fdaf4c29d13f8822b5bdc4246ece91f44c # v0.33.0
            with:
-             version: 0.32.0            # the same release, without the leading v
+             version: 0.33.0            # the same release, without the leading v
              fail-on: review            # review (default), deny or never
              # policy: ci/openmoat.yaml # read as the pull request's base has it
    ```
@@ -193,10 +193,59 @@ The check is a GitHub Action, listed on GitHub Marketplace as [OpenMoat merge ch
 | `fail-on` | `review` | fail the step on anything found (`review`), only on `deny`, or `never` |
 | `policy` | the default policy | a policy file in the repository, read as the base has it |
 | `base`, `head` | the pull request's base and head commits | the revisions to compare |
+| `mode` | `diff` | `repo` (from 0.33.0) runs `openmoat policy check-repo` on the checked-out tree instead ([below](#check-a-whole-repository-from-0330)) |
 | `provenance` | `review` | what provenance notes say the change's agents wrote: warnings (`review`), notices (`info`) or nothing (`off`); never fails the step. The Action fetches `refs/notes/openmoat` from `origin` first; with `persist-credentials: false` that works only for a public repository |
 | `token` | `github.token` | what `gh attestation verify` reads the attestation with |
 
 Use the `pull_request` event, not `pull_request_target`: the check needs no secrets, and `pull_request_target` runs with the base repository's token while it reads code from the pull request. Under GitHub Actions, `--format github` (workflow annotations) is the default.
+
+## Check a whole repository (from 0.33.0)
+
+`openmoat policy check-repo [<dir>]` checks what a working tree already holds that steers a coding agent, before anyone opens it with one: hidden text and planted commands in instruction files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, …), agents' project hooks, allow rules for a whole tool, auto-started and unpinned MCP servers, risky GitHub workflows, tokens anywhere in the tree, and the repository's own `.moat/policy.yaml`.
+
+```bash
+openmoat policy check-repo                    # the current directory
+openmoat policy check-repo ~/src/cloned --format json
+```
+
+It reads the tree and nothing else: it runs nothing, reaches no network, follows no symbolic link and leaves `.git` out. What it could not read (a file past 4 MiB, more than 20,000 files, a settings file that does not parse) is `repo-unchecked`, never a clean result. A finding says what it found and where, never the text. Exit codes, `--policy` and `--format` are `check-diff`'s. In the Action, `mode: repo` runs it on the checked-out tree.
+
+| Area | Rule ids |
+|---|---|
+| Instruction files | `instr-hidden-text`, `instr-command` |
+| Agent settings | `settings-hook`, `settings-broad-allow`, `settings-mcp-auto`, `settings-bypass` |
+| MCP servers | `mcp-unpinned`, `mcp-remote-host`, `mcp-inline-secret` |
+| GitHub workflows | `wf-untrusted-checkout`, `wf-write-all`, `wf-unpinned-action`, `wf-agent-untrusted`, `wf-injection` |
+| The tree | `repo-secret`, `repo-policy`, `repo-link`, `repo-unchecked` |
+
+Each rule's level, fix, severity and category: [MERGE_CHECK.md "Checking a whole repository"](https://github.com/crocodile-labs/openmoat/blob/main/docs/MERGE_CHECK.md#checking-a-whole-repository). Only GitHub workflows, and Claude Code's settings keys, are read.
+
+## Send the result to OpenMoat Cloud (from 0.33.0)
+
+`--deliver <file>` sends the result to your organisation's OpenMoat Cloud: the counts of findings denied and held for review, the policy widenings, each rule id with how often it fired, the policy file's SHA-256, the time and a keyed hash of the repository. Never a file name, a line or a reason.
+
+The file has the shape of `delivery.yaml` and is read as the pull request's base has it, so a pull request cannot turn sending on. It sends only when its Cloud sink lists `check_diff`:
+
+```yaml
+# ci/openmoat-delivery.yaml
+version: 1
+machine: ci
+sinks:
+  - id: cloud
+    cloud: https://api.openmoat.dev
+    org: acme-labs
+    share: [check_diff]
+```
+
+```yaml
+      - run: openmoat policy check-diff --base "$BASE" --deliver ci/openmoat-delivery.yaml
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          OPENMOAT_CLOUD_TOKEN: ${{ secrets.OPENMOAT_CLOUD_TOKEN }}
+          OPENMOAT_CLOUD_REPOSITORY_KEY: ${{ secrets.OPENMOAT_CLOUD_REPOSITORY_KEY }}
+```
+
+`OPENMOAT_CLOUD_TOKEN` is the CI token made for this in Cloud; `OPENMOAT_CLOUD_REPOSITORY_KEY` makes the same repository hash an enrolled machine makes, so CI never holds the organisation key. Sending never changes the exit code: a result not sent is one line on stderr. A pull request from a fork gets no secrets, so its check runs and says the token is missing.
 
 ## The change cannot loosen its own check
 
@@ -226,6 +275,8 @@ Paths are compared without letter case and as Windows opens them (trailing dots 
 | `--policy <file>` | Check against that policy instead of the shipped default | `--policy ci/openmoat.yaml` |
 | `--format text\|json\|github` | Text, one JSON document, or workflow annotations | `--format json` |
 | `--provenance review\|info\|off` | How provenance notes are shown (default `review`); never changes the exit code | `--provenance info` |
+| `--deliver <file>` | Send the result's counts to OpenMoat Cloud (from 0.33.0); never changes the exit code | `--deliver ci/openmoat-delivery.yaml` |
+| `openmoat policy check-repo [<dir>]` | Check a whole working tree before an agent opens it (from 0.33.0) | `openmoat policy check-repo ~/src/cloned` |
 
 ## Limits
 

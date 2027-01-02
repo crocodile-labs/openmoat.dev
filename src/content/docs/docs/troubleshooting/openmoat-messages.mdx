@@ -6,17 +6,17 @@ sidebar:
   order: 2
 ---
 
-Errors from `openmoat` itself start with `moat:`. Lines from `openmoat status` and `openmoat doctor` start with the part they check (`policy`, `repo policy`, `lock`, an agent's name).
+Errors from `openmoat` itself start with `openmoat:` (before 0.33.0, `moat:`; the rule line of a block message keeps its `moat: <verdict> [rule]` form). Lines from `openmoat status` and `openmoat doctor` start with the part they check (`policy`, `repo policy`, `lock`, an agent's name).
 
 ## Commands that refuse
 
 | Message | Means | Run |
 |---|---|---|
-| ``moat: `openmoat allow` must be run by a person in a terminal, not from a hook or script`` (the same for `policy edit`, `trust`, `uninstall`, `secret add`, `sandbox sync`, `doctor --accept`, `audit anchor`, `mcp …`, `proxy uninstall`) | There is no terminal: a script, a hook or an agent's shell ran it | Run it in a terminal of your own |
-| ``moat: `openmoat allow` must be run by a person, not by an agent: it was started from `<agent>`. Run it in a terminal of your own`` | An agent is among the programs that started it, a terminal wrapper included | Run it in a terminal of your own, not one inside the agent or the Cursor editor |
-| `moat: refusing to <do this> while the policy lock shows drift (kernel-integrity):` | A pinned file changed; OpenMoat changes nothing over it | `openmoat doctor`, then `openmoat doctor --accept` |
-| `moat: … has no .moat/policy.yaml` (`openmoat trust`) | The project has no repository policy at its root | Run it in the repository, or name it: `openmoat trust ~/code/app` |
-| `moat: … is not in a project: it is the home directory, one of its ancestors or a filesystem root` (`openmoat trust`) | Run in your home folder or above it | Run it in the project folder |
+| ``openmoat: `openmoat allow` must be run by a person in a terminal, not from a hook or script`` (the same for `policy edit`, `trust`, `uninstall`, `secret add`, `sandbox sync`, `doctor --accept`, `audit anchor`, `mcp …`, `proxy uninstall`) | There is no terminal: a script, a hook or an agent's shell ran it | Run it in a terminal of your own |
+| ``openmoat: `openmoat allow` must be run by a person, not by an agent: it was started from `<agent>`. Run it in a terminal of your own`` | An agent is among the programs that started it, a terminal wrapper included | Run it in a terminal of your own, not one inside the agent or the Cursor editor |
+| `openmoat: refusing to <do this> while the policy lock shows drift (kernel-integrity):` | A pinned file changed; OpenMoat changes nothing over it | `openmoat doctor`, then `openmoat doctor --accept` |
+| `openmoat: … has no .moat/policy.yaml` (`openmoat trust`) | The project has no repository policy at its root | Run it in the repository, or name it: `openmoat trust ~/code/app` |
+| `openmoat: … is not in a project: it is the home directory, one of its ancestors or a filesystem root` (`openmoat trust`) | Run in your home folder or above it | Run it in the project folder |
 
 ## Status and doctor lines
 
@@ -49,9 +49,9 @@ Errors from `openmoat` itself start with `moat:`. Lines from `openmoat status` a
 | `moat proxy: … (proxy-port)` | An allowed host on a port no rule names | Add `host:port` ([a port other than 443 or 80](/docs/troubleshooting/policies-and-network/#a-connection-to-a-port-other-than-443-or-80-is-refused)) |
 | `moat proxy: … the proxy cannot prompt, so a host the hook would hold for review or leave to the agent is refused (…)` | A host the policy does not allow | `openmoat allow --site <host>` |
 | `moat proxy: … is a cloud metadata service (proxy-address)` | Refused whatever the policy says | Nothing |
-| ``moat: `openmoat run` needs macOS 13 or later; this Mac has macOS …, whose `sandbox-exec` cannot read the sandbox profile. The agent was not started.`` | macOS 12 or earlier | Start the agent without `openmoat run`; the hooks still apply |
-| ``moat: `openmoat run` needs an operating-system sandbox OpenMoat can generate (Seatbelt on macOS, Landlock on Linux); there is none on windows.`` | Windows | Use WSL2, or the agent's own sandbox |
-| ``moat: `openmoat run` confines the agent to a project: start it in the project, not in your home directory, one of its ancestors or a filesystem root`` | Started in `~` or `/` | Start it in the project folder |
-| ``moat: `openmoat run --netns=require`: the agent cannot get a network of its own here, so it does not start.`` | Linux without a usable bubblewrap | Install bubblewrap and allow unprivileged user namespaces |
-| ``moat: bubblewrap cannot create its namespaces here, so `openmoat run --isolate` refuses: …`` | Linux, `--isolate`, no user namespaces (Ubuntu 24.04 AppArmor, for one) | Allow unprivileged user namespaces for `bwrap` |
-| ``moat: `openmoat run --isolate` runs on Linux only (bubblewrap); there is no Isolated tier on …`` | `--isolate` on Windows (on macOS it refuses and names what is missing) | Use plain `openmoat run` |
+| ``openmoat: `openmoat run` needs macOS 13 or later; this Mac has macOS …, whose `sandbox-exec` cannot read the sandbox profile. The agent was not started.`` | macOS 12 or earlier | Start the agent without `openmoat run`; the hooks still apply |
+| ``openmoat: `openmoat run` needs an operating-system sandbox OpenMoat can generate (Seatbelt on macOS, Landlock on Linux); there is none on windows.`` | Windows | Use WSL2, or the agent's own sandbox |
+| ``openmoat: `openmoat run` confines the agent to a project: start it in the project, not in your home directory, one of its ancestors or a filesystem root`` | Started in `~` or `/` | Start it in the project folder |
+| ``openmoat: `openmoat run --netns=require`: the agent cannot get a network of its own here, so it does not start.`` | Linux without a usable bubblewrap | Install bubblewrap and allow unprivileged user namespaces |
+| ``openmoat: bubblewrap cannot create its namespaces here, so `openmoat run --isolate` refuses: …`` | Linux, `--isolate`, no user namespaces (Ubuntu 24.04 AppArmor, for one) | Allow unprivileged user namespaces for `bwrap` |
+| ``openmoat: `openmoat run --isolate` runs on Linux only (bubblewrap); there is no Isolated tier on …`` | `--isolate` on Windows (on macOS it refuses and names what is missing) | Use plain `openmoat run` |

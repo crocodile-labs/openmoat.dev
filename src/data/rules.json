@@ -70,6 +70,13 @@
     "why": "an agent that can change its own checks is no longer checked"
   },
   {
+    "id": "org-key-windows",
+    "verdict": "deny",
+    "reason": "OpenMoat protects the organisation key an administrator installs",
+    "title": "reading or changing OpenMoat Cloud's organisation key",
+    "why": "with it a process can test guesses against your organisation's command hashes"
+  },
+  {
     "id": "agent-folders",
     "verdict": "deny",
     "reason": "renaming or removing this folder moves agent settings OpenMoat protects",
@@ -215,6 +222,34 @@
     "reason": "a program OpenMoat cannot read may open any file or variable",
     "title": "running a program OpenMoat cannot read",
     "why": "it may open any file or variable"
+  },
+  {
+    "id": "hidden-reads",
+    "verdict": "review",
+    "reason": "reads files where secrets such as .env and private keys may be kept",
+    "title": "searching files that may hold secrets",
+    "why": "ignored files, hidden ones and keys are where secrets are kept, and what the search finds is printed"
+  },
+  {
+    "id": "tool-options",
+    "verdict": "review",
+    "reason": "the option makes this tool load other code or publish its output",
+    "title": "a tool option that loads other code or publishes output",
+    "why": "the command looks like a test or a build, and the option makes it do something else"
+  },
+  {
+    "id": "secret-output",
+    "verdict": "review",
+    "reason": "prints or hands on a stored secret",
+    "title": "printing a stored secret",
+    "why": "once printed, the value stays in the agent's context"
+  },
+  {
+    "id": "tunnels",
+    "verdict": "review",
+    "reason": "gives the internet a way in to a port of this machine",
+    "title": "opening a tunnel from the internet to this machine",
+    "why": "anyone who learns the address reaches what listens on that port"
   },
   {
     "id": "obfuscated",

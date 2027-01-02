@@ -1,0 +1,103 @@
+---
+title: "OpenMoat 0.33.0"
+description: "OpenMoat opens the local console with openmoat serve, lets a machine join OpenMoat Cloud with metadata only, approves one held call by its id, checks a whole repository before an agent opens it, adds an administrator's policy for every account and five new default rules, asks one question at openmoat init, and attaches pinned installers to each release."
+sidebar:
+  label: "0.33.0"
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Released 2027-01-01. [GitHub release v0.33.0](https://github.com/crocodile-labs/openmoat/releases/tag/v0.33.0).
+
+<Aside type="caution" title="Upgrading">
+
+Update every `openmoat` on the machine together: the audit log moves to schema version 17, and an older `openmoat` then refuses to open it, so restart a running `openmoat proxy`, `openmoat approvals listen` and any agent with a wrapped MCP server. Run `openmoat init` again in your own terminal for the Antigravity CLI, GitHub Copilot CLI, and on Windows Codex, Gemini CLI and Qwen Code (then trust both hooks again in Codex's `/hooks`). Run `openmoat policy upgrade` for the new default rules. Errors now start with `openmoat:`, the held-call prompt is `[s]ession (24 h) / [a]lways / [n]o`, `openmoat init` asks one question, and `openmoat serve` opens the local console, whose API under `/api/v1/` replaces `/api/status`, `/api/show`, `/api/report` and `/api/why` (**Breaking** for scripts that call them). All the steps: [Upgrade](/docs/upgrade/#what-each-release-needs).
+
+</Aside>
+
+The headline changes, grouped; every change is in the [CHANGELOG](https://github.com/crocodile-labs/openmoat/blob/main/CHANGELOG.md#0330---2027-01-01).
+
+## Security
+
+### New default rules
+
+`openmoat policy upgrade` offers them under "New protections" ([What 0.33.0 decides more strictly](/docs/shell-commands/#what-0330-decides-more-strictly)).
+
+- **`secret-output` (review):** commands that print a stored secret as part of ordinary work, such as `aws secretsmanager get-secret-value`, `kubectl get secret -o yaml`, `gcloud secrets versions access` and `pulumi … --show-secrets`, and a program or container handed a `.env` with `--env-file=.env` ([#1010](https://github.com/crocodile-labs/openmoat/pull/1010))
+- **`tunnels` (review):** a tunnel to this machine with ngrok, cloudflared or localtunnel ([#1010](https://github.com/crocodile-labs/openmoat/pull/1010))
+- **`hidden-reads` (review):** a search told to open ignored and hidden files (`rg -uu`), or whose name filter may match a secret's file (`rg -g '.e*'`, `rg -g '*.pem'`), in the shell and in the agents' own search tools; a filter that names `.env` is denied ([#1010](https://github.com/crocodile-labs/openmoat/pull/1010), [#1014](https://github.com/crocodile-labs/openmoat/pull/1014), [#1015](https://github.com/crocodile-labs/openmoat/pull/1015))
+- **`tool-options` (review):** options that make an allowed tool load other code or publish its output, such as `npm test --node-options=…`, `prettier --plugin=./x.js` and `pytest --pastebin` ([#1010](https://github.com/crocodile-labs/openmoat/pull/1010))
+- **`org-key-windows` (deny):** reading or changing the organisation key an administrator installs for OpenMoat Cloud on Windows, in any spelling; on macOS and Linux `kernel-self` denies it ([#930](https://github.com/crocodile-labs/openmoat/pull/930))
+- **More in existing rules:** `kernel-self` denies agents `openmoat cloud enrol`, `cloud leave`, `managed install` and `managed remove`; `env-dump` covers `jq -n env` and `npm run env`; `secrets-paths` covers git and Docker credential helpers, `gpg --export-secret-keys`, `security export`, Bitwarden, LastPass and rbw; more shell set-up files are denied with the shell start-up files; and writing more CI, editor and package manager files needs review in every session ([Self-protection](/docs/self-protection/)) ([#928](https://github.com/crocodile-labs/openmoat/pull/928), [#1009](https://github.com/crocodile-labs/openmoat/pull/1009), [#1010](https://github.com/crocodile-labs/openmoat/pull/1010))
+
+### Calls decided as what they do
+
+- **Every spelling of the same thing.** Code handed to an interpreter after other options, glued to its option or piped in (`python3 -Ic`, `node --eval=…`, `echo CODE | python3`); a file glued to an option (`git blame --contents=~/.ssh/id_rsa`, `git show HEAD:.env`); a process substitution that is run (`bash <(curl …)`); and the command that `poetry run`, `bundle exec`, `op run`, `xcrun`, `cross-env` and others start are decided as the plain spelling is ([#1009](https://github.com/crocodile-labs/openmoat/pull/1009), [#1010](https://github.com/crocodile-labs/openmoat/pull/1010))
+- **MCP tools given a command or SQL.** A command line or SQL text given to an MCP tool (`{"command": "cat ~/.ssh/id_rsa"}`) is checked against the deny rules, whatever the tool is called, in the hooks and in the JavaScript SDK ([#1010](https://github.com/crocodile-labs/openmoat/pull/1010), [#1014](https://github.com/crocodile-labs/openmoat/pull/1014), [#1015](https://github.com/crocodile-labs/openmoat/pull/1015))
+- **A `/` no longer takes a call out of a rule.** `*` and `?` match `/` in the `mcp` patterns of `deny` and `review` rules and in `when:` tests; no call is decided less strictly than before ([#1019](https://github.com/crocodile-labs/openmoat/pull/1019))
+- **Windows paths in every spelling.** A path is decided as the file it opens, however it is spelled (`/c/Users/…`, `\\?\C:\…`, trailing dots and spaces, `::$DATA`), and a shell line of Codex or Cursor is read as PowerShell and `cmd` would run it as well as a POSIX shell, the strictest reading deciding ([#997](https://github.com/crocodile-labs/openmoat/pull/997))
+
+### Hooks that block when they fail
+
+- **Antigravity CLI** on Linux and macOS: the hook command answers a deny itself when OpenMoat's hook crashes, is killed or is missing ([#997](https://github.com/crocodile-labs/openmoat/pull/997))
+- **Codex on Windows** starts Windows PowerShell by its full path, so a `powershell.exe` in a cloned project cannot run in the hook's place ([#1007](https://github.com/crocodile-labs/openmoat/pull/1007))
+- **Gemini CLI and Qwen Code on Windows:** a killed hook now says why it blocks ([#1007](https://github.com/crocodile-labs/openmoat/pull/1007))
+- **GitHub Copilot CLI's** entries set `BASH_ENV`, `SHELLOPTS` and `SHLVL`, so the shell the hook starts in cannot end before the hook runs ([#1015](https://github.com/crocodile-labs/openmoat/pull/1015))
+- **Strict mode on Windows** denies every call of the Antigravity CLI outside `openmoat run`, and of Claude Code before 2.1.310 ([Strict mode](/docs/sandboxes/protection-score/)) ([#1007](https://github.com/crocodile-labs/openmoat/pull/1007))
+
+### An administrator's policy for every account
+
+- **`openmoat managed install <folder> --signer <entry>`**, run as root on macOS and Linux, puts a team's signed bundle in force for every account; no account's own policy, approval, pack or trusted repository can lift its rules. `--hooks` also installs the hook for every account in Claude Code and GitHub Copilot CLI, which an account without administrator rights cannot remove or turn off. `openmoat managed status --check` is for a scheduled job. [Rules for every account](/docs/team-rules/team-mode/#rules-for-every-account-from-0330) ([#1007](https://github.com/crocodile-labs/openmoat/pull/1007), [#1014](https://github.com/crocodile-labs/openmoat/pull/1014), [#1015](https://github.com/crocodile-labs/openmoat/pull/1015))
+
+### Confirmations
+
+- **`openmoat cloud enrol --pair`** shows the sign-in's own code and this computer's name, to compare with the machine Cloud's onboarding page asks about before you approve it there ([#997](https://github.com/crocodile-labs/openmoat/pull/997))
+- **With the authenticator gate on,** `openmoat team join` and `team update` ask for a code when a bundle widens your policy, and `team leave` always asks ([#1019](https://github.com/crocodile-labs/openmoat/pull/1019))
+
+## Added
+
+### On this machine
+
+- **The local console.** `openmoat serve` opens the Inbox, Findings, Analytics, Sessions, Live activity, Agents, Approvals, Policies, MCP servers and Secrets of this machine in your browser, with no account and nothing sent anywhere; metadata only unless `--full-text`. It changes nothing. [Local console](/docs/see-what-happened/web-console/) ([#933](https://github.com/crocodile-labs/openmoat/pull/933))
+- **`openmoat allow <call-id>`** approves exactly one held call, by the id the agent's message, your phone and the console show (`openmoat allow 5be1c0`). [Allow it](/docs/allow-reference/) ([#953](https://github.com/crocodile-labs/openmoat/pull/953))
+- **`openmoat mcp serve`,** OpenMoat's own MCP server: an agent asks what the policy decides for a call before it makes it (`check_call`, `list_rules`, `explain_rule`). It reads only the policy and changes nothing. [Ask from the agent](/docs/check-a-command/#ask-from-the-agent-openmoat-mcp-serve-from-0330) ([#981](https://github.com/crocodile-labs/openmoat/pull/981))
+- **The `openmoat-run` level.** With `openmoat-run` under `require:`, every call from outside `openmoat run` is denied, even with the agent's own sandbox on. Update every machine first: an older release does not load a policy that names it. [Required protection](/docs/team-rules/required-protection/#only-openmoat-run-the-openmoat-run-level-from-0330) ([#1007](https://github.com/crocodile-labs/openmoat/pull/1007))
+- **`openmoat init --strict`** writes the new policy with `sandbox.strict: true` ([#922](https://github.com/crocodile-labs/openmoat/pull/922))
+- **Rule severity and category.** Every rule has a severity (`info` to `critical`) and a category, published in the rule facts, so findings rank the same in the consoles and the CLI. [Glossary](/docs/glossary/) ([#989](https://github.com/crocodile-labs/openmoat/pull/989))
+- **Commits of a push in the audit log.** The full ids of the commits a `git push` sends are recorded in the call's row (audit schema 15) ([#976](https://github.com/crocodile-labs/openmoat/pull/976))
+
+### Repositories and CI
+
+- **`openmoat policy check-repo [<dir>]`** checks what a repository already holds that steers a coding agent, before anyone opens it with one: hidden text and planted commands in instruction files, agents' hooks, allow rules for a whole tool, auto-started and unpinned MCP servers, risky GitHub workflows, tokens and the repository's own policy. It runs nothing; the GitHub Action gains `mode: repo`. [Check a whole repository](/docs/check-a-pull-request/#check-a-whole-repository-from-0330) ([#976](https://github.com/crocodile-labs/openmoat/pull/976))
+- **Pinned installers.** Each release attaches its own `install.sh` and `install.ps1`, which install that release, with a `SHA256SUMS` and a build attestation, so a script can be checked once and pinned. [Quick start](/docs/quickstart/) ([#952](https://github.com/crocodile-labs/openmoat/pull/952), [#953](https://github.com/crocodile-labs/openmoat/pull/953))
+
+### OpenMoat Cloud
+
+The optional service for teams. Nothing is sent to it unless you enrol a machine.
+
+- **`openmoat cloud enrol <org>`** joins a machine to your organisation's OpenMoat Cloud, metadata only unless you turn more on: verdicts, rule ids, times and keyed hashes, not your commands or files. `--pair <code>` is the command the onboarding page shows; `Share analytics? [y/N]` is the one question. `openmoat cloud status --check` says whether Cloud still accepts the machine token, and `openmoat cloud leave` removes it all. [OpenMoat Cloud](/docs/see-what-happened/siem-delivery/#openmoat-cloud-from-0330) ([#928](https://github.com/crocodile-labs/openmoat/pull/928), [#955](https://github.com/crocodile-labs/openmoat/pull/955), [#957](https://github.com/crocodile-labs/openmoat/pull/957), [#985](https://github.com/crocodile-labs/openmoat/pull/985))
+- **Approvals in the Cloud console.** `openmoat approvals connect console` sends each held call to Cloud, where allowed members answer it; two approvers by default (`openmoat approvals require`), and the machine checks every answer itself. [In the Cloud console](/docs/remote-approvals/#in-the-openmoat-cloud-console-from-0330) ([#1016](https://github.com/crocodile-labs/openmoat/pull/1016))
+- **The Cloud witness.** `openmoat audit witness add <name> --cloud` adds your Cloud's witness key, and `openmoat audit checkpoint --witness cloud` asks it to cosign. [Signed checkpoints](/docs/see-what-happened/signed-checkpoints/#your-openmoat-cloud-as-the-witness-from-0330) ([#1012](https://github.com/crocodile-labs/openmoat/pull/1012), [#1021](https://github.com/crocodile-labs/openmoat/pull/1021))
+- **Team bundles over HTTPS.** `openmoat team join --from <url>` and `team update --from <url>` fetch a team's signed bundle from Cloud or any web server, checked as a bundle in a folder is; the team's key still comes from you. [Fetch a bundle](/docs/team-rules/team-mode/#fetch-a-bundle-over-https-from-0330) ([#1019](https://github.com/crocodile-labs/openmoat/pull/1019))
+- **The merge check's counts from CI.** `openmoat policy check-diff --deliver <file>` sends the numbers of findings and rule ids, never a file name, line or reason. [Send the result](/docs/check-a-pull-request/#send-the-result-to-openmoat-cloud-from-0330) ([#1011](https://github.com/crocodile-labs/openmoat/pull/1011))
+- **The machine's inventory** (which agents are installed and how each is protected, config files by name, never a path or content) and `openmoat cloud mcp connect` for Cloud's Hosted MCP ([#987](https://github.com/crocodile-labs/openmoat/pull/987), [#993](https://github.com/crocodile-labs/openmoat/pull/993))
+
+## Changed
+
+- **`openmoat init` asks one question** for every agent it finds, `Protect them? Each file is backed up first. [Y/n/d]`, and no longer asks about decoy keys or sandboxed start: `openmoat init --decoys` and `openmoat init --sandboxed-start` turn them on. [Quick start](/docs/quickstart/) ([#922](https://github.com/crocodile-labs/openmoat/pull/922))
+- **Breaking for scripts: `openmoat serve`'s API.** Its earlier pages and `/api/status`, `/api/show`, `/api/report` and `/api/why` are replaced by the console and its API under `/api/v1/`; the commands' `--format json` prints the same JSON as before ([#933](https://github.com/crocodile-labs/openmoat/pull/933))
+- **Errors start with `openmoat:`** instead of `moat:`; the rule line of a block message keeps `moat: <verdict> [rule]` ([#936](https://github.com/crocodile-labs/openmoat/pull/936))
+- **The held-call prompt** of `openmoat` alone is `Allow? [s]ession (24 h) / [a]lways / [n]o`; `o` and `once` still answer it for this release ([#952](https://github.com/crocodile-labs/openmoat/pull/952))
+- **Colours at a terminal:** done lines green, rows that need you yellow, widenings and errors red; unchanged with `NO_COLOR` or when the output is not a terminal ([#945](https://github.com/crocodile-labs/openmoat/pull/945))
+- **A paused delivery sink is tried again** once an hour instead of staying paused until `openmoat audit deliver flush`. [Send to a SIEM](/docs/see-what-happened/siem-delivery/) ([#980](https://github.com/crocodile-labs/openmoat/pull/980))
+
+## Fixed
+
+- A call on a busy machine is no longer denied (`kernel-error`) because other guards were writing to the audit log at the same moment ([#1003](https://github.com/crocodile-labs/openmoat/pull/1003))
+- Claude Code's own bookkeeping tools (`TaskStop`, `ToolSearch`, …) no longer taint the session, which held every later file write for review ([#1017](https://github.com/crocodile-labs/openmoat/pull/1017))
+- Python that edits the files its command line names is decided as a read and a write of them, instead of held as `opaque-code` ([#1017](https://github.com/crocodile-labs/openmoat/pull/1017))
+- A directory grant (`openmoat allow --dir`) no longer slows every decision ([#1020](https://github.com/crocodile-labs/openmoat/pull/1020))
+- `openmoat inventory --check`, `status` and `doctor` no longer report an agent as below the required level when its sandboxed-start shim starts it in `openmoat run`; a `protection-required` deny names who can lower the level ([#1007](https://github.com/crocodile-labs/openmoat/pull/1007))
+
+All changes, with their pull requests: [CHANGELOG](https://github.com/crocodile-labs/openmoat/blob/main/CHANGELOG.md#0330---2027-01-01).

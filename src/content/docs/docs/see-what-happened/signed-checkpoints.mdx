@@ -60,6 +60,7 @@ Both rows are chained, keyed and covered by checkpoints. A changed input is reco
 |---|---|
 | `openmoat audit checkpoint [--new-key] [--witness <url>] [--format json]` | sign a checkpoint of the log now; makes the signing key when missing; from 0.31.0 `--witness` asks that witness to cosign it, sending the checkpoint and a consistency proof only (terminal only) |
 | `openmoat audit witness add <name> <key>` · `remove <name>` · `list [--format json]` | from 0.31.0: the witness keys `audit verify` checks cosignatures with; `add` and `remove` terminal only |
+| `openmoat audit witness add <name> --cloud` · `openmoat audit checkpoint --witness cloud` | from 0.33.0: the witness key of the OpenMoat Cloud this machine is enrolled in, asked of it · ask it to cosign (terminal only) |
 | `openmoat audit verify [<file>] --checkpoint <file> --pubkey <key or file>` | check a signed checkpoint without the audit key |
 | `openmoat audit anchor --git <repo>` · `--file <path>` | record the log's head outside it; writes a checkpoint beside it |
 
@@ -79,6 +80,17 @@ openmoat audit verify --checkpoint ~/.moat/checkpoints/<file>.txt --pubkey '<pub
 ```
 
 `audit verify` prints a line for each witness whose cosignature verifies, fails on one that does not, and says when none is there. Run `--witness` again now and then: each run covers the events up to then. Checkpoints are not sent to Rekor or any public log.
+
+### Your OpenMoat Cloud as the witness (from 0.33.0)
+
+On a machine enrolled in OpenMoat Cloud ([OpenMoat Cloud](/docs/see-what-happened/siem-delivery/#openmoat-cloud-from-0330)), the Cloud can be the witness, with no key copied by hand either way:
+
+```bash
+openmoat audit witness add my-cloud --cloud     # your Cloud's witness key, asked of it with this machine's token
+openmoat audit checkpoint --witness cloud       # your Cloud cosigns, at <your API>/v1/witness
+```
+
+The Cloud receives this log's public key with the machine's inventory, never the signing key (ADR-179, ADR-182). The request to a witness carries the machine's Cloud token only when the witness address is on the enrolled Cloud's own API; every other witness receives no token. The key is pinned when you add it: if your Cloud's witness key changes, its cosignatures stop verifying until you add the new one.
 
 ## After an upgrade
 
